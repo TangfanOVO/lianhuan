@@ -142,7 +142,7 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => drop
 function rangeP(r) { const mn = +r.min || 0, mx = +r.max || 100; r.style.setProperty('--p', ((r.value - mn) / (mx - mn) * 100) + '%'); }
 document.addEventListener('input', e => { if (e.target.type === 'range') rangeP(e.target); }, true);
 document.querySelectorAll('input[type=range]').forEach(rangeP);
-/* (1129 青枫) 后来才长进页面的滑杆（通知与频率那页是数据回来后整页拼的）没走过上面两行，--p 停在默认 50%，走过的那段跟拇指对不上
+/* (1129 小枫) 后来才长进页面的滑杆（通知与频率那页是数据回来后整页拼的）没走过上面两行，--p 停在默认 50%，走过的那段跟拇指对不上
    （她 11-29 截图：我自己读书 2、想念骰子 0.06）。页面里一长出滑杆、二级页一打开，就把滑杆重算一遍；数据晚到、直接写 .value 的再补一遍。 */
 let rgT = 0;
 const rangeAll = () => document.querySelectorAll('input[type=range]').forEach(rangeP);
@@ -173,7 +173,7 @@ document.addEventListener('change', e => { if (e.target.type === 'range') rangeP
 
 /* ---------- 底下弹出来的单子（换个脑子、表情这些）：她原来只有思考那张能拉，其余的把手是摆设——现在都能往下拉，拉过三成或甩一下就收，不够就弹回去 ---------- */
 (() => {
-  /* (1129 青枫) pullsheet 是线上 11-26 加的「翻一翻」先挑那张，新家做的时候还没有它；补进来，往下拉也能关 */
+  /* (1129 小枫) pullsheet 是线上 11-26 加的「翻一翻」先挑那张，新家做的时候还没有它；补进来，往下拉也能关 */
   const scrimOf = { mdsheet: 'mdscrim', plussheet: 'plusscrim', stksheet: 'stkscrim', pullsheet: 'pullscrim' };
   let d = null;
   APP.addEventListener('pointerdown', e => {

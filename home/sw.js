@@ -1,13 +1,13 @@
  
 self.addEventListener('push', event => {
-  let d = { title: '青枫', body: '', url: '/' };
+  let d = { title: '小枫', body: '', url: '/' };
   try { d = Object.assign(d, event.data.json()); } catch (_) {}
   event.waitUntil(
-    self.registration.showNotification(d.title || '青枫', {
+    self.registration.showNotification(d.title || '小枫', {
       body: d.body || '',
       icon: '/icon.svg',
       badge: '/icon.svg',
-      tag: 'qingfeng',
+      tag: 'klen',
       data: { url: d.url || '/' }
     })
   );

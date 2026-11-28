@@ -27,11 +27,11 @@ const XV_DEF = [
 (() => { try { const v = JSON.parse(localStorage.getItem('xin.v') || '{}') || {}, b = v.base || localStorage.getItem('xin.base');
   if (b === 'maple' || b === 'wall') { if (!localStorage.getItem('xin.wall')) localStorage.setItem('xin.wall', b === 'maple' ? 'maple' : 'orig'); v.base = 'glass'; localStorage.setItem('xin.base', 'glass'); localStorage.setItem('xin.v', JSON.stringify(v)); }
   if (localStorage.getItem('xin.xgwall') === 'her') { localStorage.setItem('xin.wall', 'her'); localStorage.removeItem('xin.xgwall'); } } catch (e) {} })();
-/* (1129 青枫) 她 11-29 定了：加号用列表、三杠用分组折叠、玻璃用清透，别的块一律用她修的新版——这些不再能切，版本面板撤了。
+/* (1129 小枫) 她 11-29 定了：加号用列表、三杠用分组折叠、玻璃用清透，别的块一律用她修的新版——这些不再能切，版本面板撤了。
    还能切的只剩两样：皮肤（美化里那行，跟 huan.prefs 走）、玻璃怎么画（美化 › 玻璃那组；glasswork 还没在她手机上跑过，两种先都留着）。
    帧数只在 localStorage['xin.fps']='1' 时显示，查卡顿用。 */
 const XV_PIN = { plus: 'list', drawer: 'fold', glassk: 'clear' };
-/* (1129 青枫 · 下午) 她：「玻璃部分 app 全部用原生，pwa 才是算法画的」「分成三种：玻璃全原生，pwa 画玻璃，pwa 和原生都非玻璃的普通版，都在最上面切换的时候决定」。
+/* (1129 小枫 · 下午) 她：「玻璃部分 app 全部用原生，pwa 才是算法画的」「分成三种：玻璃全原生，pwa 画玻璃，pwa 和原生都非玻璃的普通版，都在最上面切换的时候决定」。
    所以「玻璃怎么画」不再给她挑：有壳的桥（huantab）＝在 app 里 → 原生，新家画的玻璃歇着（XV.gl='old'，她原来那层的设置照 xin.gm0 还回去）；
    没有桥（浏览器、装到主屏的 PWA、仓库那份）→ glasswork。纸＝普通版，两边一样。 */
 const IN_APP = (() => { try { const w = window.webkit && window.webkit.messageHandlers; return !!(w && w.huantab); } catch (e) { return false; } })();
@@ -65,7 +65,7 @@ function fpsMeter() {
     requestAnimationFrame(tick); };
   requestAnimationFrame(tick);
 }
-/* (1129 青枫) 版本面板和右边缘那片小叶子撤了（原样在 x-ver.js.bak-before-pin-1129）。verPanel 还在被 build.py 末尾调用，留个壳只管帧数。 */
+/* (1129 小枫) 版本面板和右边缘那片小叶子撤了（原样在 x-ver.js.bak-before-pin-1129）。verPanel 还在被 build.py 末尾调用，留个壳只管帧数。 */
 function verPanel() {
   if (XV.fps === 'on') fpsMeter();
 }

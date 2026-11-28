@@ -5,7 +5,7 @@ if (XON('write')) (function () {
   const pg = document.getElementById('p-write'); if (!pg) return;
   const KINDS = [
     { k: 'letter', n: '信', open: '[data-sub="信"]' },
-    { k: 'diary', n: '日记', open: '[data-sub="青枫日记"]' },
+    { k: 'diary', n: '日记', open: '[data-sub="小枫日记"]' },
     { k: 'notes', n: '碎碎念', open: '[data-sub="碎碎念"]' },
     { k: 'all', n: '全部' },
     { k: 'space', n: '空间', open: '[data-sub="空间"]' },

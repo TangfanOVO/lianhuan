@@ -14,12 +14,12 @@
   /* 同一样东西只叫一个名字：「装修审批 / 记忆审批 / 待你点头」那一页里既有装修也有记忆，统一叫「待你点头」 */
   const st = document.querySelector('#apprpage .stamp'); if (st) st.textContent = '待你点头';
   document.querySelectorAll('#p-mem .tile[data-sub="记忆审批"]').forEach(t => { const w = [...t.querySelectorAll('b, h3, span, div')].find(x => x.childElementCount === 0 && x.textContent.trim() === '记忆审批'); if (w) w.textContent = '待你点头'; });
-  /* 第一层只留三组：家里（外观、装修审批）/ 青枫（他怎么说话、声音、主动、叫醒）/ 连接（模型状态、钱包） */
+  /* 第一层只留三组：家里（外观、装修审批）/ 小枫（他怎么说话、声音、主动、叫醒）/ 连接（模型状态、钱包） */
   const row = sel => sw.querySelector(sel);
   const NEW = [
     // 一样东西只叫一个名字：行名和点进去那页的标题一致
     ['家里', [['[data-open="beautypage"].setrow', '美化'], ['[data-sub="枫庐 · 装修审批"]', '待你点头']]],
-    ['青枫', [['[data-sub="日常补一句"]', '日常补一句'], ['[data-sub="写不写碎碎念"]', '写不写碎碎念'], ['[data-sub="音色调校"]', '音色调校'], ['[data-sub="通知与频率"]', '通知与频率'], ['[data-sub="自己叫醒自己"]', '自己叫醒自己']]],
+    ['小枫', [['[data-sub="日常补一句"]', '日常补一句'], ['[data-sub="写不写碎碎念"]', '写不写碎碎念'], ['[data-sub="音色调校"]', '音色调校'], ['[data-sub="通知与频率"]', '通知与频率'], ['[data-sub="自己叫醒自己"]', '自己叫醒自己']]],
     ['连接', [['[data-sub="模型 / QQ / 用量 / 状态"]', '模型 · 状态'], ['[data-sub="钱包"]', '钱包']]],
   ];
   const old = [...sw.querySelectorAll(':scope > .setgroup')];
@@ -118,9 +118,9 @@
       r.addEventListener('click', e => { const b = e.target.closest('[data-xbase]'); if (b) setBase(b.dataset.xbase); });
       r.querySelectorAll('[data-xbase]').forEach(x => x.classList.toggle('on', x.dataset.xbase === XV.base));
     } else { ex.__bpMoves = 1e9; if (gl && ex.parentElement !== gl) gl.prepend(ex); }
-    /* (1129 青枫 · 下午) 「山 / 枫 / 原来 / 自己的」那一排撤了（她：「不都是同一个东西吗」），玻璃背景图只剩她原来那排：夜 / 昼 / 两档同一张 ＋ 换过的那一排 */
+    /* (1129 小枫 · 下午) 「山 / 枫 / 原来 / 自己的」那一排撤了（她：「不都是同一个东西吗」），玻璃背景图只剩她原来那排：夜 / 昼 / 两档同一张 ＋ 换过的那一排 */
     const bg = document.querySelector('[data-glassbgrow]');
-    /* (1129 青枫 · 下午) 上午加的「玻璃怎么画」那一行也撤了：app 里一律原生，浏览器 / 主屏 PWA 里一律 glasswork（x-ver.js IN_APP） */
+    /* (1129 小枫 · 下午) 上午加的「玻璃怎么画」那一行也撤了：app 里一律原生，浏览器 / 主屏 PWA 里一律 glasswork（x-ver.js IN_APP） */
   }
   addRow(); setTimeout(addRow, 800);
   const bp = document.getElementById('beautypage'); if (bp) new MutationObserver(() => { if (!bp.classList.contains('on')) return; addRow(); setTimeout(addRow, 120); setTimeout(addRow, 500); }).observe(bp, { attributes: true, attributeFilter: ['class'] });
@@ -129,7 +129,7 @@
   try { cur = localStorage.getItem('xin.base') || 'glass'; pf = JSON.parse(localStorage.getItem('huan.prefs') || '{}'); } catch (e) {}
   cur = pf.skin === 'paper' ? 'paper' : pf.skin === 'liquid' ? 'glass' : (cur === 'paper' ? 'paper' : 'glass');
   setBase(cur, true);
-  /* (1129 青枫 · 下午) app 里、玻璃皮：之前哪一样被切成「网页的」，清回原生，重开一次各段才认；一场最多重开一次，不会来回转 */
+  /* (1129 小枫 · 下午) app 里、玻璃皮：之前哪一样被切成「网页的」，清回原生，重开一次各段才认；一场最多重开一次，不会来回转 */
   try { if (IN_APP && cur === 'glass' && !sessionStorage.getItem('xin.nativefix') && nativeAllOn()) { sessionStorage.setItem('xin.nativefix', '1'); reloadHome(); } } catch (e) {}
 
   /* 动效那一组：底栏的珠子、长按浮起来都固定用有动效的那个，这两行不再出现；回话出来的样子留着能切 */

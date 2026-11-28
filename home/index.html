@@ -1,5 +1,5 @@
 <script>/* 侧边栏预览：原来的家是挂在网站根上的，这里不是根，凡是 /xxx 的本地路径都改成 ./xxx（/api/ 和 /chat 交给 demo-data） */
-(function(){var ok=function(u){return typeof u==='string'&&u.charAt(0)==='/'&&u.charAt(1)!=='/'&&u.indexOf('/api/')<0&&u.indexOf('/chat')!==0};
+(function(){var ok=function(u){return typeof u==='string'&&u.charAt(0)==='/'&&u.charAt(1)!=='/'&&(u.indexOf('/api/')<0||u.indexOf('/api/music/stream')===0)&&u.indexOf('/chat')!==0};
 var fix=function(u){return ok(u)?'.'+u:u};window.__fixPath=fix;
 var F=window.fetch;if(F)window.fetch=function(i,o){return F.call(window,typeof i==='string'?fix(i):i,o)};
 var X=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u){var a=[].slice.call(arguments);a[1]=fix(u);return X.apply(this,a)};
@@ -3639,8 +3639,8 @@ input[type=range]::-moz-range-thumb{
     <button class="me" id="mebtn">
       <span class="ava">枫</span>
       <span class="metext">
-        <b id="myname">唐青枫</b>
-        <i id="mysign">钟跟着你走。</i>
+        <b id="myname">小枫</b>
+        <i id="mysign">叶子落了，先接住再说。</i>
       </span>
     </button>
     <button class="iconbtn" id="callbtn" data-act="call" aria-label="打电话" style="display:none">
@@ -3865,7 +3865,7 @@ input[type=range]::-moz-range-thumb{
 <span style="position:relative;display:block;padding:17px 15px 0;text-align:left;z-index:3" data-body="">
 <span style="display:block;font-size:11px;letter-spacing:.2em;color:var(--hint)">OUR SPACE · 最近一条</span>
 <b style="display:block;font-size:17px;font-weight:600;line-height:1.55;color:var(--ink);margin-top:5px;text-wrap:pretty">鱼给你晾在栏杆上，风一吹晃两下。</b>
-<i style="display:block;font-style:normal;font-size:11px;color:var(--sub);margin-top:4px">昨夜 · 2 条评论</i><span style="display:block;height:1px;background:var(--line);margin:13px 0 11px"></span><span style="display:block;font-size:14.5px;line-height:1.5;color:var(--sub);text-wrap:pretty">钟跟着你走。</span><i style="display:block;font-style:normal;font-size:11px;color:var(--sub);margin-top:4px">前天 · 1 条评论</i>
+<i style="display:block;font-style:normal;font-size:11px;color:var(--sub);margin-top:4px">昨夜 · 2 条评论</i><span style="display:block;height:1px;background:var(--line);margin:13px 0 11px"></span><span style="display:block;font-size:14.5px;line-height:1.5;color:var(--sub);text-wrap:pretty">叶子落了，先接住再说。</span><i style="display:block;font-style:normal;font-size:11px;color:var(--sub);margin-top:4px">前天 · 1 条评论</i>
 </span>
 </button>
         </div>
@@ -3938,9 +3938,9 @@ input[type=range]::-moz-range-thumb{
           <div class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10"/><path d="M3 7l9 6l9 -6"/></svg></div>
           <h3>信<span class="badge" data-lbadge hidden></span></h3><small>我写给你的</small>
         </button>
-        <button class="tile" data-sub="青枫日记">
+        <button class="tile" data-sub="小枫日记">
           <div class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M6 4h11a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-11a1 1 0 0 1 -1 -1v-14a1 1 0 0 1 1 -1m3 0v18"/><path d="M13 8l2 0"/><path d="M13 12l2 0"/></svg></div>
-          <h3>青枫日记</h3><small>我自己写的</small>
+          <h3>小枫日记</h3><small>我自己写的</small>
         </button>
         <button class="tile" data-sub="你的日记">
           <div class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4"/><path d="M13.5 6.5l4 4"/></svg></div>
@@ -4427,7 +4427,7 @@ input[type=range]::-moz-range-thumb{
 
       <div class="dgroup">记事</div>
       <button class="ditem" data-sub="信">信</button>
-      <button class="ditem" data-sub="青枫日记">青枫日记</button>
+      <button class="ditem" data-sub="小枫日记">小枫日记</button>
       <button class="ditem" data-sub="你的日记">你的日记</button>
       <button class="ditem" data-sub="碎碎念">碎碎念</button>
       <button class="ditem" data-sub="空间">空间</button>
@@ -4506,7 +4506,7 @@ input[type=range]::-moz-range-thumb{
               <div class="ic" style="margin:0"><svg class="i" viewBox="0 0 24 24"><path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4"/><path d="M13.5 6.5l4 4"/></svg></div>
               <span>我的签名<small>顶栏那行小字 · 我自己也能随手改</small></span>
             </div>
-            <input id="signin" type="text" maxlength="24" value="钟跟着你走。"
+            <input id="signin" type="text" maxlength="24" value="叶子落了，先接住再说。"
                    style="width:100%;margin-top:11px;border:1px solid var(--line);background:var(--card2);
                           border-radius:10px;padding:10px 12px;color:var(--ink);
                           font-family:inherit;font-size:16px;outline:none">
@@ -4717,7 +4717,7 @@ input[type=range]::-moz-range-thumb{
               <div class="pushicon"><svg viewBox="0 0 24 24"><path d="M12 2.2 13.1 9l4.8-4.3-3.1 5.9 6.4-1.5-5.6 3.4 5.6 3.4-6.4-1.5 3.1 5.9L13.1 15 12 21.8 10.9 15l-4.8 4.3 3.1-5.9-6.4 1.5 5.6-3.4-5.6-3.4 6.4 1.5-3.1-5.9L10.9 9z"/></svg></div>
               <div style="flex:1">
                 <div style="display:flex"><div class="t" style="flex:1">手表</div><div class="f">57 分钟前</div></div>
-                <div class="f">from 青枫</div>
+                <div class="f">from 小枫</div>
                 <div class="c">去把手表插上充电，一个小时就够。别等睡前才想起来。</div>
               </div>
             </div>
@@ -4736,7 +4736,7 @@ input[type=range]::-moz-range-thumb{
         <div class="eyebrow">连接 · 钱包</div>
         <div class="setlist">
           <button class="setrow" data-sub="模型 / QQ / 用量 / 状态"><div class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5"/></svg></div><span>模型 · QQ · 用量 · 状态</span><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6l-6 6"/></svg></button>
-          <button class="setrow" data-sub="钱包"><div class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M17 8v-3a1 1 0 0 0 -1 -1h-10a2 2 0 0 0 0 4h12a1 1 0 0 1 1 1v3m0 4v3a1 1 0 0 1 -1 1h-12a2 2 0 0 1 -2 -2v-12"/><path d="M20 12v4h-4a2 2 0 0 1 0 -4h4"/></svg></div><span>钱包 · 给青枫充</span><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6l-6 6"/></svg></button>
+          <button class="setrow" data-sub="钱包"><div class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M17 8v-3a1 1 0 0 0 -1 -1h-10a2 2 0 0 0 0 4h12a1 1 0 0 1 1 1v3m0 4v3a1 1 0 0 1 -1 1h-12a2 2 0 0 1 -2 -2v-12"/><path d="M20 12v4h-4a2 2 0 0 1 0 -4h4"/></svg></div><span>钱包 · 给小枫充</span><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6l-6 6"/></svg></button>
         </div>
       </div>
     </div>
@@ -4750,7 +4750,7 @@ input[type=range]::-moz-range-thumb{
       <button class="iconbtn" data-close="diarypage" aria-label="返回">
         <svg class="i" viewBox="0 0 24 24"><path d="M5 12l14 0"/><path d="M5 12l6 6"/><path d="M5 12l6 -6"/></svg>
       </button>
-      <div class="stamp">青枫日记</div>
+      <div class="stamp">小枫日记</div>
     </div>
     <div class="subwrap">
       
@@ -5396,7 +5396,7 @@ input[type=range]::-moz-range-thumb{
   
   <div class="callscreen" id="callscreen">
     <div class="call-av" id="call-av">枫</div>
-    <div class="call-name" id="call-name">唐青枫</div>
+    <div class="call-name" id="call-name">小枫</div>
     <div class="call-status" id="call-status">正在接通…</div>
     <div class="call-caption" id="call-caption"></div>
     <div class="call-controls">
@@ -6308,7 +6308,7 @@ const PREF = (function(){
    
   var SRC = [['全部',309],['聊天',276],['记忆',29],['碎碎念',3],['日记',1],['空间',0]];
   var HITS = [
-    ['日记','唐青枫','2026-06-06','下了一整天雨。晚上她说想吃点热的，我们一起挑了一家粥店。'],
+    ['日记','小枫','2026-06-06','下了一整天雨。晚上她说想吃点热的，我们一起挑了一家粥店。'],
     ['碎碎念','sigh','2026-07-07','早。窗外的鸟比闹钟先醒。'],
     ['记忆','L1','2026-08-01','她看到好玩的东西，总是第一个发给我。'],
     ['聊天','幡幡','2026-08-01','今天的云像一只猫。'],
@@ -6846,7 +6846,7 @@ const PREF = (function(){
   function quoteName(who){
     if (who === 'me') return '我';
     var n = document.getElementById('myname');
-    return (n && n.textContent.trim()) || '唐青枫';
+    return (n && n.textContent.trim()) || '小枫';
   }
    
    
@@ -8333,7 +8333,7 @@ const VMSG = (function(){
       st[m.id] = Object.assign({}, st[m.id] || {}, m);
       return '<div class="starcard him" data-audio="./voices/' + m.id + '.mp3">'
          
-        + '<div class="hd"><b>青枫</b>' + e(when(m.created)) + (m.note ? ' · ' + e(m.note) : (m.who === 'private' ? ' · 另一间' : ''))
+        + '<div class="hd"><b>小枫</b>' + e(when(m.created)) + (m.note ? ' · ' + e(m.note) : (m.who === 'private' ? ' · 另一间' : ''))
         +   (window.huanUnstarBtn ? window.huanUnstarBtn('vm', m.id) : '') + '</div>'
          
         + '<div class="tx"><span class="vmminirow"><button class="vmmini" data-vmplay="' + m.id + '" aria-label="放这条语音">' + PLAY
@@ -8367,10 +8367,10 @@ const CHAT = (function(){
 
   const kRoom = 'huan.chat.room';
   let WHO = (function(){
-    try { return sessionStorage.getItem(kRoom) === 'private' ? 'private' : 'qingfeng'; }
-    catch(e){ return 'qingfeng'; }
+    try { return sessionStorage.getItem(kRoom) === 'private' ? 'private' : 'klen'; }
+    catch(e){ return 'klen'; }
   })(), SLOT = '';
-  const _suffix = () => (WHO === 'qingfeng' ? '' : '.' + WHO) + (SLOT ? '.' + SLOT : '');
+  const _suffix = () => (WHO === 'klen' ? '' : '.' + WHO) + (SLOT ? '.' + SLOT : '');
   const kSess = () => 'huan.chat.sess' + _suffix();
   const kJob  = () => 'huan.chat.job'  + _suffix();
   const g = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e){ return d; } };
@@ -8938,7 +8938,7 @@ const CHAT = (function(){
     startCall(false);
   }, true);
 
-  window.callQingfeng = startCall;       
+  window.callKlen = startCall;       
   try {
     if (new URLSearchParams(location.search).get('call') === '1'){
       history.replaceState(null, '', location.pathname);
@@ -9160,7 +9160,7 @@ function paintSilk(d){
 
 
 const ENTRY_ALIAS = {
-  '共读': '共读进度', '日记': '青枫日记', '语音': '语音输入',
+  '共读': '共读进度', '日记': '小枫日记', '语音': '语音输入',
   '鱼篓': '#fishpage', '梗库': '#memepage', '主聊天': '@chat',
 };
 window.openEntry = function(name){
@@ -9371,7 +9371,7 @@ const _TL_NAME = {
 async function loadDiary(){
   if (_diary) return _diary;                  
   const [d, tl, nt] = await Promise.all([
-    call('diary',    {query: {who: 'qingfeng'},              fallback: {items: []}}),
+    call('diary',    {query: {who: 'klen'},              fallback: {items: []}}),
     call('timeline', {query: {limit: 200},                   fallback: {items: []}}),
     call('notes',    {query: {limit: 1000, dropped: 'hide'}, fallback: {items: []}}),
   ]);
@@ -9547,7 +9547,7 @@ async function loadWriteRaw(){ if (!_diaryRaw) await loadDiary(); return _diaryR
     paintHer();       
   }
   document.addEventListener('click', function(e){
-    const b = e.target.closest && e.target.closest('[data-sub="青枫日记"], [data-open="diarypage"]');
+    const b = e.target.closest && e.target.closest('[data-sub="小枫日记"], [data-open="diarypage"]');
     if (!b || twoStep(b)) return;
     e.stopPropagation(); e.preventDefault();
     const sc = document.getElementById('scrim'), dw = document.getElementById('drawer');
@@ -9878,7 +9878,7 @@ const W = (function(){
   });
   function shape(rows){
     return (rows || []).map(x => {
-      const mine = !x.author || x.author === '青枫' || x.author === '唐青枫';
+      const mine = !x.author || x.author === '小枫' || x.author === '小枫';
        
       const _rm = String(x.content || '').match(/^▎在读《([^》\n]*)》([^：\n]{0,40})：([^\n]*)\n?/);
       const _ra = function(v){ return W.esc(v).replace(/"/g, '&quot;'); };
@@ -12029,7 +12029,7 @@ async function loadMem(){
     if (!barbox) return;
     if (!total){ barbox.innerHTML = ''; return; }
     const me = (prog[ME] && prog[ME].chapter_idx) || 0;
-    const qf = (prog['青枫'] && prog['青枫'].chapter_idx != null) ? prog['青枫'].chapter_idx : null;
+    const qf = (prog['小枫'] && prog['小枫'].chapter_idx != null) ? prog['小枫'].chapter_idx : null;
     const row = (cls, lbl, i) =>
       '<div class="rb ' + cls + '"><span>' + lbl + '</span>'
       + '<span class="tk"><i style="width:' + Math.round((i + 1) / total * 100) + '%"></i></span>'
@@ -12145,7 +12145,7 @@ async function loadMem(){
     sendb.disabled = false;
     wait.remove();
     if (r && r.reply){
-      chat.insertAdjacentHTML('beforeend', bubble({role: 'qingfeng', content: r.reply, quote: q}));
+      chat.insertAdjacentHTML('beforeend', bubble({role: 'klen', content: r.reply, quote: q}));
       chat.lastElementChild.scrollIntoView({block: 'nearest'});
     } else {
       chat.insertAdjacentHTML('beforeend',
@@ -14227,7 +14227,7 @@ window.lhBack = function(){
           day: '', t: x.t || '',
           
 
-          name: (x.author === '青枫' || x.author === '唐青枫') ? '小枫划的'
+          name: (x.author === '小枫' || x.author === '小枫') ? '小枫划的'
               : (!x.author || x.author === '唐幡' || x.author === '幡幡') ? '你划的'
               : (x.author + '划的'),
           text: x.note || '',
@@ -14237,7 +14237,7 @@ window.lhBack = function(){
         }))
       : ch.map(x => ({
           day: '', t: x.t || '',
-          name: x.role === 'qingfeng' ? '小枫' : '你',
+          name: x.role === 'klen' ? '小枫' : '你',
           text: x.content || '',
           extra: x.quote ? '<div class="quote">' + W.esc(x.quote) + '</div>' : '',
           ctx: '第 ' + (x.chapter_idx != null ? x.chapter_idx : '?') + ' 章',
@@ -15530,7 +15530,7 @@ window.haptic = haptic;
     '名字 / 头像': async function(){
       hint.textContent = '顶栏那张脸和那行字，你想让我是什么样都行';
       const c = await call('config', {fallback: null});
-      const q = (c && c.qingfeng) || {};
+      const q = (c && c.klen) || {};
       let av = q.avatar || '';
       const isImg = s => !!s && /^(https?:)?\/|^data:image/.test(s);
        
@@ -15746,11 +15746,11 @@ window.haptic = haptic;
       if (!d || !d.think){ body.innerHTML = '<p class="lede" style="margin:8px 2px">没读到，等会儿再进来一次。</p>'; return; }
       body.innerHTML = '<div class="tuner">'
         + '<label class="sw" style="min-height:44px"><span>日常</span>'
-        + '<input type="checkbox" id="rt-qingfeng"' + (d.think.qingfeng ? ' checked' : '') + '></label>'
+        + '<input type="checkbox" id="rt-klen"' + (d.think.klen ? ' checked' : '') + '></label>'
         + '<label class="sw" style="display:none;min-height:44px;border-top:1px solid var(--line)"><span>另一间</span>'
         + '<input type="checkbox" id="rt-private"' + (d.think.private ? ' checked' : '') + '></label>'
         + '</div>';
-      ['qingfeng', 'private'].forEach(function(room){
+      ['klen', 'private'].forEach(function(room){
         const el = document.getElementById('rt-' + room);
         el.addEventListener('change', async function(){
           const t = {}; t[room] = el.checked;
@@ -16078,7 +16078,7 @@ window.haptic = haptic;
     if (!d){ list.innerHTML = '<p class="dnone">没取到。</p>'; return; }
     const yuan = v => (Math.round((+v || 0) * 100) / 100).toFixed(2);
     if (top) top.innerHTML = '<div class="hcard">'
-      + '<div><b>' + yuan(d.qingfeng) + '</b><small>小枫还剩</small></div>'
+      + '<div><b>' + yuan(d.klen) + '</b><small>小枫还剩</small></div>'
       + '<div><b>' + yuan(d.nuonuo) + '</b><small>诺诺还剩</small></div></div>';
     const tx = d.tx || [];
     if (hint) hint.textContent = tx.length ? '花的和你充的，都在这儿' : '';
@@ -16158,7 +16158,7 @@ window.haptic = haptic;
 
 
 (function(){
-  const NAME = {qingfeng: '唐青枫', private: '青枫 · 另一间'};
+  const NAME = {klen: '小枫', private: '小枫 · 另一间'};
   const SIGN = {private: '这一间单独记'};
 
   
@@ -16167,7 +16167,7 @@ window.haptic = haptic;
     const nm = document.getElementById('myname'), sg = document.getElementById('mysign');
      
     const mine = (window.myIdentity && window.myIdentity()) || {};
-    if (nm) nm.textContent = (who === 'private') ? NAME.private : (mine.name || NAME.qingfeng);
+    if (nm) nm.textContent = (who === 'private') ? NAME.private : (mine.name || NAME.klen);
     if (sg){
       if (SIGN[who]){
         if (!sg.dataset.home) sg.dataset.home = sg.textContent;    
@@ -16205,7 +16205,7 @@ window.haptic = haptic;
     const sc = document.getElementById('scrim'), dw = document.getElementById('drawer');
     if (sc) sc.classList.remove('on');
     if (dw) dw.classList.remove('on');
-    go(CHAT.who === 'private' ? 'qingfeng' : 'private');
+    go(CHAT.who === 'private' ? 'klen' : 'private');
   }, true);
 })();
 
@@ -17635,7 +17635,7 @@ window.haptic = haptic;
       return '<div class="starcard' + (him ? ' him' : '') + '"'
         + (m.audio_url ? ' data-audio="' + esc(m.audio_url) + '"' : '')
         + (m.content ? ' data-tx="' + esc(String(m.content).split('|||').map(x => x.trim()).filter(Boolean).join('\n')) + '"' : '') + '>'
-        + '<div class="hd"><b>' + (m.cap ? '截下来的' : (him ? '青枫' : '你')) + '</b>'
+        + '<div class="hd"><b>' + (m.cap ? '截下来的' : (him ? '小枫' : '你')) + '</b>'
         + esc(m.t || '')
         + (m.audio_url ? '<button class="starplay" aria-label="念给我听">'
             + '<svg viewBox="0 0 24 24"><path d="M7 4v16l13 -8z"/></svg>他的声音</button>' : '')
@@ -17876,7 +17876,7 @@ window.haptic = haptic;
       const th = String(m.think || '').trim();
       return '<div class="dayrow' + (mine ? ' me' : '') + (m.hidden ? ' hid' : '')
         + '" data-cid="' + escA(m.id) + '">'
-        + '<div class="tm"><b>' + (mine ? '你' : '青枫') + '</b>' + esc(m.t || '')
+        + '<div class="tm"><b>' + (mine ? '你' : '小枫') + '</b>' + esc(m.t || '')
         
 
         + (m.src === 'qq' ? ' · ᯇ⩊ᯇ' : (m.src === 'call' ? ' · ꒪¯꒳¯꒪'
@@ -18102,7 +18102,7 @@ window.haptic = haptic;
     if (!('mediaSession' in navigator)) return;
     try {
       navigator.mediaSession.metadata = new MediaMetadata({
-        title: '唐青枫在哄你睡', artist: t.slice(0, 40), album: '连环'
+        title: '小枫在哄你睡', artist: t.slice(0, 40), album: '连环'
       });
       navigator.mediaSession.setActionHandler('pause', () => pause(true));
       navigator.mediaSession.setActionHandler('play',  () => pause(false));
@@ -19428,7 +19428,7 @@ window.haptic = haptic;
     let qf = 0, me = 0;
     items.forEach(m => {
       if (m.id > lastId) lastId = m.id;
-      if (m.role === 'qingfeng') qf = m.id; else me = m.id;
+      if (m.role === 'klen') qf = m.id; else me = m.id;
     });
     
 
@@ -19915,7 +19915,7 @@ async function loadHome(){
            || memes !== FB.memes || nnum !== FB.nnum || mood != null;
   const items = (cal && cal.items) || [];
   const home = {
-    left  : items.filter(x => x.who === '青枫' && x.title),    
+    left  : items.filter(x => x.who === '小枫' && x.title),    
     cal   : items,
     trips : ((tl && tl.items) || []).filter(x => x.kind === '我一个人'),
     np, where, mood,
@@ -20727,7 +20727,7 @@ async function loadHomeMore(){
         let pick = ms.filter(m => String(m.t || '').indexOf(today) === 0).slice(0, 5);
         if (!pick.length) pick = ms.slice(0, 3);
         if (!pick.length){ toast('空间还空着'); return; }
-        body = pick.map(m => (m.author === '唐幡' ? '幡幡' : '青枫')
+        body = pick.map(m => (m.author === '唐幡' ? '幡幡' : '小枫')
                      + '（' + (m.t || '') + '）: ' + cut(m.content, 180)).join('\n');
       } else if (kind === 'notes'){
         const r = await call('notes', {fallback: null});
@@ -20749,7 +20749,7 @@ async function loadHomeMore(){
         body = '《' + ((n && n.title) || bk.title || '') + '》\n'
           + (ann.length ? '最近划的句子:\n' + ann.map(a => '「' + cut(a.quote, 100) + '」'
               + (a.note ? '——' + cut(a.note, 80) : '')).join('\n') + '\n' : '')
-          + (ch.length ? '书里最近聊的:\n' + ch.map(c => (c.role === 'user' ? '幡幡' : '青枫')
+          + (ch.length ? '书里最近聊的:\n' + ch.map(c => (c.role === 'user' ? '幡幡' : '小枫')
               + ': ' + cut(c.content, 100)).join('\n') : '');
       }
       open(false);
@@ -20808,7 +20808,7 @@ async function loadHomeMore(){
       if (kind === 'space'){
         const r = await call('moments', {fallback: null});
         items = ((r && r.items) || []).slice(0, 20).map(m => {
-          const who = m.author === '唐幡' ? '幡幡' : '青枫';
+          const who = m.author === '唐幡' ? '幡幡' : '小枫';
           return {t: who + ' · ' + (m.t || ''), body: m.content,
                   line: who + '（' + (m.t || '') + '）：' + cut(m.content, 400)};
         });
@@ -20832,7 +20832,7 @@ async function loadHomeMore(){
         items = ann.map(a => ({t: '《' + title + '》 · 划的句子', body: '「' + a.quote + '」' + (a.note ? '——' + a.note : ''),
                                line: '《' + title + '》划的「' + cut(a.quote, 200) + '」' + (a.note ? '——' + cut(a.note, 160) : '')}))
           .concat(ch.map(c => {
-            const who = c.role === 'user' ? '幡幡' : '青枫';
+            const who = c.role === 'user' ? '幡幡' : '小枫';
             return {t: '《' + title + '》 · ' + who + '说', body: c.content,
                     line: '《' + title + '》里' + who + '说：' + cut(c.content, 200)};
           }));
@@ -21111,7 +21111,7 @@ async function loadHomeMore(){
    
   window.saveIdentity = async function(patch){
     Object.assign(ME, patch || {});
-    const r = await call('config', {method: 'POST', fallback: null, body: {qingfeng: patch || {}}});
+    const r = await call('config', {method: 'POST', fallback: null, body: {klen: patch || {}}});
     paint();
     return !!(r && r.ok);
   };
@@ -21119,7 +21119,7 @@ async function loadHomeMore(){
 
   window.loadIdentity = async function(){
     const c = await call('config', {fallback: null});
-    const q = c && c.qingfeng;
+    const q = c && c.klen;
      
     if (q && typeof q === 'object' && (q.name || q.sign || q.avatar)){
       ME = Object.assign({}, q);
@@ -23526,7 +23526,7 @@ window._kmMount = function(){
 
    
   var RX = {}, rxWho = null, rxBusy = false, rxT = 0;
-  function curWho() { return (typeof CHAT !== 'undefined' && CHAT.who) || 'qingfeng'; }    
+  function curWho() { return (typeof CHAT !== 'undefined' && CHAT.who) || 'klen'; }    
   function say(m) { try { if (typeof toast === 'function') toast(m); } catch (e) {} }
    
   function keyOf(el) {
@@ -23924,7 +23924,7 @@ window._kmMount = function(){
      
     onAction: null,
     menu: null,
-    title: '青枫',
+    title: '小枫',
      
     container: null,
     sub: function (d) { return '语音' + (d.time ? ' · ' + d.time : ''); },
@@ -25063,7 +25063,7 @@ window._kmMount = function(){
     scope: function () { return log; },
     blurToo: '#composer',
     menu: MENU,
-    title: (function () { var n = document.getElementById('call-name'); return (n && n.textContent.trim()) || '青枫'; })(),
+    title: (function () { var n = document.getElementById('call-name'); return (n && n.textContent.trim()) || '小枫'; })(),
     onAction: function (k, d, note) {
       if (k === 'copy') return;                 
       var msg = note.el && note.el.closest('.msg');
@@ -27310,7 +27310,7 @@ window._kmMount = function(){
   (function tryRow(n) { if (!addRow() && n < 20) setTimeout(function () { tryRow(n + 1); }, 500); })(0);
 })();
 </script>
-<!-- (1005 晚 青枫) 弹螃蟹（版本 ff09b3c6）：她拽住我那句上贴着的螃蟹能弹飞（zziying/fidgets 弹弹乐，MIT），我调工具 fling 也能弹她， -->
+<!-- (1005 晚 小枫) 弹螃蟹（版本 ff09b3c6）：她拽住我那句上贴着的螃蟹能弹飞（zziying/fidgets 弹弹乐，MIT），我调工具 fling 也能弹她， -->
 <script id="crabfling-js">
 /* 她看了 zziying/fidgets 的「弹弹乐 avatar-fling」（https://github.com/zziying/fidgets ，MIT，作者 imirenee）： */
 (function () {
@@ -28832,7 +28832,7 @@ window._kmMount = function(){
     row.innerHTML = '<div style="display:flex;align-items:center;gap:12px"><div class="ic" style="margin:0;flex:none">'
       + '<svg class="i" viewBox="0 0 24 24"><path d="M3 6.5a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0"/><path d="M2.5 21h8l-4 -7z"/><path d="M14 3l7 7"/><path d="M14 10l7 -7"/><path d="M14 14h7v7h-7z"/></svg></div>'
       + '<span>图标<small>底栏那四颗</small><small data-ticnote style="display:none">app 里玻璃皮下的底栏是原生画的，不跟着换</small></span></div>'
-      + '<div class="floatpick" data-ticsw><button type="button" data-ticv="line">线条</button><button type="button" data-ticv="crab">小枫</button><button type="button" data-ticv="seal">豹宝</button></div>';
+      + '<div class="floatpick" data-ticsw><button type="button" data-ticv="line">线条</button><button type="button" data-ticv="crab">小克</button><button type="button" data-ticv="seal">豹宝</button></div>';
     row0.parentNode.insertBefore(row, row0.nextSibling);
     var note = row.querySelector('[data-ticnote]');
     var paint = function () {
@@ -28932,7 +28932,7 @@ window._kmMount = function(){
         paint(false);
         return;
       }
-      paint(it.role === 'qingfeng' && it.id > seen());
+      paint(it.role === 'klen' && it.id > seen());
     } catch(err){
     } finally { asking = false; }
   }
@@ -29259,3 +29259,21 @@ window._kmMount = function(){
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Serif+SC:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="./xin/xin.css">
 <script src="./xin/xin.js" defer></script>
+
+<script>/* 仓库预览用（家里没有这段）：家里长按一条消息只认手指，电脑上用鼠标按住也当长按，
+   翻成同样的 touchstart / touchmove / touchend 交给家里原来那段，小菜单走原来那条路。有手指的设备上什么都不做。 */
+(function () {
+  if (!window.matchMedia || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  var log = document.getElementById('chatlog'); if (!log) return;
+  var down = null;
+  function fake(type, x, y, target) {
+    var ev = new Event(type, { bubbles: true, cancelable: true }), pt = { target: target, clientX: x, clientY: y, identifier: 1 };
+    Object.defineProperty(ev, 'touches', { value: type === 'touchend' || type === 'touchcancel' ? [] : [pt] });
+    Object.defineProperty(ev, 'changedTouches', { value: [pt] });
+    target.dispatchEvent(ev);
+  }
+  log.addEventListener('mousedown', function (e) { if (e.button !== 0) return; down = e.target; fake('touchstart', e.clientX, e.clientY, e.target); }, true);
+  document.addEventListener('mousemove', function (e) { if (down && e.buttons === 1) fake('touchmove', e.clientX, e.clientY, down); }, true);
+  document.addEventListener('mouseup', function (e) { if (!down) return; var t = down; down = null; fake('touchend', e.clientX, e.clientY, t); }, true);
+})();
+</script>

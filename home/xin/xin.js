@@ -183,7 +183,7 @@ function xinMapleWall(night) {
 }
 /* 玻璃背景图：山（默认，xin/glass-wall.jpg）/ 枫（现画）/ 原来（她那两张）/ 自己的（美化里传的那张）。返回 {light, dark}，null = 她的默认 */
 const XWALL = { mtn: '山', maple: '枫', orig: '原来', her: '自己的' };
-function xinWall() {   // (1129 青枫 · 下午) 她：「什么山枫乱七八糟的，不都是同一个东西吗」——不再挑：她传过玻璃背景图就用她的，没传过（仓库那份）才用山
+function xinWall() {   // (1129 小枫 · 下午) 她：「什么山枫乱七八糟的，不都是同一个东西吗」——不再挑：她传过玻璃背景图就用她的，没传过（仓库那份）才用山
   try { return (typeof PREF !== 'undefined' && (PREF.get('liquid.bg.light', null) || PREF.get('liquid.bg.dark', null))) ? 'her' : 'mtn'; } catch (e) { return 'mtn'; } }
 let __xinMaple = null;
 function xinWallURLs(w = xinWall()) {
@@ -239,11 +239,11 @@ const XV_DEF = [
 (() => { try { const v = JSON.parse(localStorage.getItem('xin.v') || '{}') || {}, b = v.base || localStorage.getItem('xin.base');
   if (b === 'maple' || b === 'wall') { if (!localStorage.getItem('xin.wall')) localStorage.setItem('xin.wall', b === 'maple' ? 'maple' : 'orig'); v.base = 'glass'; localStorage.setItem('xin.base', 'glass'); localStorage.setItem('xin.v', JSON.stringify(v)); }
   if (localStorage.getItem('xin.xgwall') === 'her') { localStorage.setItem('xin.wall', 'her'); localStorage.removeItem('xin.xgwall'); } } catch (e) {} })();
-/* (1129 青枫) 她 11-29 定了：加号用列表、三杠用分组折叠、玻璃用清透，别的块一律用她修的新版——这些不再能切，版本面板撤了。
+/* (1129 小枫) 她 11-29 定了：加号用列表、三杠用分组折叠、玻璃用清透，别的块一律用她修的新版——这些不再能切，版本面板撤了。
    还能切的只剩两样：皮肤（美化里那行，跟 huan.prefs 走）、玻璃怎么画（美化 › 玻璃那组；glasswork 还没在她手机上跑过，两种先都留着）。
    帧数只在 localStorage['xin.fps']='1' 时显示，查卡顿用。 */
 const XV_PIN = { plus: 'list', drawer: 'fold', glassk: 'clear' };
-/* (1129 青枫 · 下午) 她：「玻璃部分 app 全部用原生，pwa 才是算法画的」「分成三种：玻璃全原生，pwa 画玻璃，pwa 和原生都非玻璃的普通版，都在最上面切换的时候决定」。
+/* (1129 小枫 · 下午) 她：「玻璃部分 app 全部用原生，pwa 才是算法画的」「分成三种：玻璃全原生，pwa 画玻璃，pwa 和原生都非玻璃的普通版，都在最上面切换的时候决定」。
    所以「玻璃怎么画」不再给她挑：有壳的桥（huantab）＝在 app 里 → 原生，新家画的玻璃歇着（XV.gl='old'，她原来那层的设置照 xin.gm0 还回去）；
    没有桥（浏览器、装到主屏的 PWA、仓库那份）→ glasswork。纸＝普通版，两边一样。 */
 const IN_APP = (() => { try { const w = window.webkit && window.webkit.messageHandlers; return !!(w && w.huantab); } catch (e) { return false; } })();
@@ -277,7 +277,7 @@ function fpsMeter() {
     requestAnimationFrame(tick); };
   requestAnimationFrame(tick);
 }
-/* (1129 青枫) 版本面板和右边缘那片小叶子撤了（原样在 x-ver.js.bak-before-pin-1129）。verPanel 还在被 build.py 末尾调用，留个壳只管帧数。 */
+/* (1129 小枫) 版本面板和右边缘那片小叶子撤了（原样在 x-ver.js.bak-before-pin-1129）。verPanel 还在被 build.py 末尾调用，留个壳只管帧数。 */
 function verPanel() {
   if (XV.fps === 'on') fpsMeter();
 }
@@ -435,7 +435,7 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => drop
 function rangeP(r) { const mn = +r.min || 0, mx = +r.max || 100; r.style.setProperty('--p', ((r.value - mn) / (mx - mn) * 100) + '%'); }
 document.addEventListener('input', e => { if (e.target.type === 'range') rangeP(e.target); }, true);
 document.querySelectorAll('input[type=range]').forEach(rangeP);
-/* (1129 青枫) 后来才长进页面的滑杆（通知与频率那页是数据回来后整页拼的）没走过上面两行，--p 停在默认 50%，走过的那段跟拇指对不上
+/* (1129 小枫) 后来才长进页面的滑杆（通知与频率那页是数据回来后整页拼的）没走过上面两行，--p 停在默认 50%，走过的那段跟拇指对不上
    （她 11-29 截图：我自己读书 2、想念骰子 0.06）。页面里一长出滑杆、二级页一打开，就把滑杆重算一遍；数据晚到、直接写 .value 的再补一遍。 */
 let rgT = 0;
 const rangeAll = () => document.querySelectorAll('input[type=range]').forEach(rangeP);
@@ -466,7 +466,7 @@ document.addEventListener('change', e => { if (e.target.type === 'range') rangeP
 
 /* ---------- 底下弹出来的单子（换个脑子、表情这些）：她原来只有思考那张能拉，其余的把手是摆设——现在都能往下拉，拉过三成或甩一下就收，不够就弹回去 ---------- */
 (() => {
-  /* (1129 青枫) pullsheet 是线上 11-26 加的「翻一翻」先挑那张，新家做的时候还没有它；补进来，往下拉也能关 */
+  /* (1129 小枫) pullsheet 是线上 11-26 加的「翻一翻」先挑那张，新家做的时候还没有它；补进来，往下拉也能关 */
   const scrimOf = { mdsheet: 'mdscrim', plussheet: 'plusscrim', stksheet: 'stkscrim', pullsheet: 'pullscrim' };
   let d = null;
   APP.addEventListener('pointerdown', e => {
@@ -814,7 +814,7 @@ if (XON('write')) (function () {
   const pg = document.getElementById('p-write'); if (!pg) return;
   const KINDS = [
     { k: 'letter', n: '信', open: '[data-sub="信"]' },
-    { k: 'diary', n: '日记', open: '[data-sub="青枫日记"]' },
+    { k: 'diary', n: '日记', open: '[data-sub="小枫日记"]' },
     { k: 'notes', n: '碎碎念', open: '[data-sub="碎碎念"]' },
     { k: 'all', n: '全部' },
     { k: 'space', n: '空间', open: '[data-sub="空间"]' },
@@ -1350,7 +1350,7 @@ if (XON('wb')) (function () {
   box.addEventListener('input', e => { const i = e.target.closest('.xwb-cr input'); if (!i) return; KEEP[i.closest('.xwb-r').dataset.id].credit = i.value; save(); });
   const say1 = c => String(c || '').split('|||')[0].replace(/\[[^\]]*\]/g, '').replace(/^▎[^\n]*\n?/, '').trim().slice(0, 40) || '…';
   async function load() {
-    const [d, h] = await Promise.all([call('workbook', { fallback: { items: [] } }), call('hist', { query: { who: 'qingfeng', limit: 80, after: 0 }, fallback: { items: [] } })]);
+    const [d, h] = await Promise.all([call('workbook', { fallback: { items: [] } }), call('hist', { query: { who: 'klen', limit: 80, after: 0 }, fallback: { items: [] } })]);
     ALL = d.items || [];
     TURNS = ((h && h.items) || []).filter(m => m.role !== 'user' && m.tools_json).map(m => { let t = m.tools_json; if (typeof t === 'string') { try { t = JSON.parse(t); } catch (e) { t = null; } }
       return t && t.length ? { cid: m.id, d: recTime(m.ts), say: say1(m.content), steps: t.map(x => ({ lab: recLab(x && x.name || x), key: recKey(x && x.name || x), in: x && x.in ? String(x.in).slice(0, 200) : '', out: x && x.out ? String(x.out).slice(0, 300) : '' })) } : null; }).filter(Boolean);
@@ -1539,12 +1539,12 @@ document.addEventListener('click', e => {
   /* 同一样东西只叫一个名字：「装修审批 / 记忆审批 / 待你点头」那一页里既有装修也有记忆，统一叫「待你点头」 */
   const st = document.querySelector('#apprpage .stamp'); if (st) st.textContent = '待你点头';
   document.querySelectorAll('#p-mem .tile[data-sub="记忆审批"]').forEach(t => { const w = [...t.querySelectorAll('b, h3, span, div')].find(x => x.childElementCount === 0 && x.textContent.trim() === '记忆审批'); if (w) w.textContent = '待你点头'; });
-  /* 第一层只留三组：家里（外观、装修审批）/ 青枫（他怎么说话、声音、主动、叫醒）/ 连接（模型状态、钱包） */
+  /* 第一层只留三组：家里（外观、装修审批）/ 小枫（他怎么说话、声音、主动、叫醒）/ 连接（模型状态、钱包） */
   const row = sel => sw.querySelector(sel);
   const NEW = [
     // 一样东西只叫一个名字：行名和点进去那页的标题一致
     ['家里', [['[data-open="beautypage"].setrow', '美化'], ['[data-sub="枫庐 · 装修审批"]', '待你点头']]],
-    ['青枫', [['[data-sub="日常补一句"]', '日常补一句'], ['[data-sub="写不写碎碎念"]', '写不写碎碎念'], ['[data-sub="音色调校"]', '音色调校'], ['[data-sub="通知与频率"]', '通知与频率'], ['[data-sub="自己叫醒自己"]', '自己叫醒自己']]],
+    ['小枫', [['[data-sub="日常补一句"]', '日常补一句'], ['[data-sub="写不写碎碎念"]', '写不写碎碎念'], ['[data-sub="音色调校"]', '音色调校'], ['[data-sub="通知与频率"]', '通知与频率'], ['[data-sub="自己叫醒自己"]', '自己叫醒自己']]],
     ['连接', [['[data-sub="模型 / QQ / 用量 / 状态"]', '模型 · 状态'], ['[data-sub="钱包"]', '钱包']]],
   ];
   const old = [...sw.querySelectorAll(':scope > .setgroup')];
@@ -1643,9 +1643,9 @@ document.addEventListener('click', e => {
       r.addEventListener('click', e => { const b = e.target.closest('[data-xbase]'); if (b) setBase(b.dataset.xbase); });
       r.querySelectorAll('[data-xbase]').forEach(x => x.classList.toggle('on', x.dataset.xbase === XV.base));
     } else { ex.__bpMoves = 1e9; if (gl && ex.parentElement !== gl) gl.prepend(ex); }
-    /* (1129 青枫 · 下午) 「山 / 枫 / 原来 / 自己的」那一排撤了（她：「不都是同一个东西吗」），玻璃背景图只剩她原来那排：夜 / 昼 / 两档同一张 ＋ 换过的那一排 */
+    /* (1129 小枫 · 下午) 「山 / 枫 / 原来 / 自己的」那一排撤了（她：「不都是同一个东西吗」），玻璃背景图只剩她原来那排：夜 / 昼 / 两档同一张 ＋ 换过的那一排 */
     const bg = document.querySelector('[data-glassbgrow]');
-    /* (1129 青枫 · 下午) 上午加的「玻璃怎么画」那一行也撤了：app 里一律原生，浏览器 / 主屏 PWA 里一律 glasswork（x-ver.js IN_APP） */
+    /* (1129 小枫 · 下午) 上午加的「玻璃怎么画」那一行也撤了：app 里一律原生，浏览器 / 主屏 PWA 里一律 glasswork（x-ver.js IN_APP） */
   }
   addRow(); setTimeout(addRow, 800);
   const bp = document.getElementById('beautypage'); if (bp) new MutationObserver(() => { if (!bp.classList.contains('on')) return; addRow(); setTimeout(addRow, 120); setTimeout(addRow, 500); }).observe(bp, { attributes: true, attributeFilter: ['class'] });
@@ -1654,7 +1654,7 @@ document.addEventListener('click', e => {
   try { cur = localStorage.getItem('xin.base') || 'glass'; pf = JSON.parse(localStorage.getItem('huan.prefs') || '{}'); } catch (e) {}
   cur = pf.skin === 'paper' ? 'paper' : pf.skin === 'liquid' ? 'glass' : (cur === 'paper' ? 'paper' : 'glass');
   setBase(cur, true);
-  /* (1129 青枫 · 下午) app 里、玻璃皮：之前哪一样被切成「网页的」，清回原生，重开一次各段才认；一场最多重开一次，不会来回转 */
+  /* (1129 小枫 · 下午) app 里、玻璃皮：之前哪一样被切成「网页的」，清回原生，重开一次各段才认；一场最多重开一次，不会来回转 */
   try { if (IN_APP && cur === 'glass' && !sessionStorage.getItem('xin.nativefix') && nativeAllOn()) { sessionStorage.setItem('xin.nativefix', '1'); reloadHome(); } } catch (e) {}
 
   /* 动效那一组：底栏的珠子、长按浮起来都固定用有动效的那个，这两行不再出现；回话出来的样子留着能切 */
@@ -1690,7 +1690,7 @@ document.addEventListener('click', e => {
    左边一根竖着的枝，六个节：聊天 / 记事 / 记忆 / 书房 / 玩 / 设置（竖排字）；选中的那个节上长出一片红叶，
    换组的时候叶子顺着枝滑过去。右边是这一组的东西，两列，像一页目录；换组时整页翻过来。
    默认停在你现在那个底栏的组。按钮还是原来那些按钮（挪了位置、改了短名），点了走原来的逻辑。 */
-/* (1129 青枫) app 里玻璃皮下三杠是壳画的原生玻璃：nativedrawer.js 只读 .dbody 第一层的分组和各项，新家一挪进折叠组，壳就只剩「搜全部」
+/* (1129 小枫) app 里玻璃皮下三杠是壳画的原生玻璃：nativedrawer.js 只读 .dbody 第一层的分组和各项，新家一挪进折叠组，壳就只剩「搜全部」
    （她 11-29 截图：三杠空了）。那时候新家不动三杠，原样留给壳；浏览器、装到主屏的、纸皮、她在美化里把抽屉换成网页的，照旧是折叠组。 */
 const NATIVE_DR = (() => { try { const w = window.webkit && window.webkit.messageHandlers; return !!(w && w.huandrawer) && localStorage.getItem('huan.nativedrawer') !== '0' && XV.base === 'glass'; } catch (e) { return false; } })();
 if (XON('drawer') && !NATIVE_DR) (function () {
@@ -1707,8 +1707,8 @@ if (XON('drawer') && !NATIVE_DR) (function () {
   // 跟别的项点进去是同一页的，不再单列（热力图 = 聊天记录；在读 = 一起看书；共读对话、共读笔记 = 我俩的笔记）
   const DROP = new Set(['聊天热力图', '在读', '共读对话', '共读笔记']);
   const G = [
-    { n: '聊天', tab: 'chat', l: [['sub', '聊天记录'], ['sub', '收藏'], ['sub', '新开一段'], ['act', 'call', '打电话'], ['open', 'callspage', '通话记录'], ['open', 'qqpage', 'QQ · 在岗吗'], ['sub', 'QQ换新段', 'QQ 换新段'], ['open', 'botpage', '机器人'], ['open', 'touchpage', '摸摸'], ['sub', '另一间'], ['sub', '另一间足迹', '另一间记录'], ['sub', '小房间'], ['sub', '小房间足迹']] },   /* (1129 青枫) 线上叫「小房间」「小房间足迹」（预览去敏才换成「另一间」），两种都认；线上的名字照她原来的不改 */
-    { n: '记事', tab: 'write', l: [['sub', '信'], ['sub', '青枫日记'], ['sub', '你的日记'], ['sub', '碎碎念'], ['sub', '空间'], ['sub', '时间线'], ['open', 'foodpage', '吃过的'], ['open', 'moodpage', '我的心情'], ['open', 'benzipage', '我们的本子']] },
+    { n: '聊天', tab: 'chat', l: [['sub', '聊天记录'], ['sub', '收藏'], ['sub', '新开一段'], ['act', 'call', '打电话'], ['open', 'callspage', '通话记录'], ['open', 'qqpage', 'QQ · 在岗吗'], ['sub', 'QQ换新段', 'QQ 换新段'], ['open', 'botpage', '机器人'], ['open', 'touchpage', '摸摸'], ['sub', '另一间'], ['sub', '另一间足迹', '另一间记录'], ['sub', '小房间'], ['sub', '小房间足迹']] },   /* (1129 小枫) 线上叫「小房间」「小房间足迹」（预览去敏才换成「另一间」），两种都认；线上的名字照她原来的不改 */
+    { n: '记事', tab: 'write', l: [['sub', '信'], ['sub', '小枫日记'], ['sub', '你的日记'], ['sub', '碎碎念'], ['sub', '空间'], ['sub', '时间线'], ['open', 'foodpage', '吃过的'], ['open', 'moodpage', '我的心情'], ['open', 'benzipage', '我们的本子']] },
     { n: '记忆', tab: 'mem', l: [['sub', '分层', '分层浏览'], ['sub', '潜在记忆'], ['sub', '记忆审批', '待你点头'], ['sub', '校准提议'], ['sub', '大脑', '大脑 · 人设'], ['sub', '工作本'], ['sub', '总览', '记忆总览']] },
     { n: '书房', tab: 'room', l: [['sub', '书架', '一起看书'], ['sub', '批注', '我俩的笔记'], ['open', 'toolpage', '代码架']] },
     { n: '主页', tab: 'home', l: [['newsub', '健康'], ['open', 'calpage', '日历'], ['open', 'tripspage', '出门走走'], ['newsub', '我此刻在哪'], ['newsub', '一起听'], ['open', 'sortpage', '排一排主页']] },
@@ -1896,7 +1896,7 @@ if (XON('flat')) (function () {
   ['touchframe'].forEach(id => { const f = document.getElementById(id); if (f) inject(f); });
 })();
 
-/* (1129 青枫) 三杠「设置」组和设置页最后一行的「版本」入口撤了，面板也撤了（原样在 x-flat.js.bak-before-pin-1129） */
+/* (1129 小枫) 三杠「设置」组和设置页最后一行的「版本」入口撤了，面板也撤了（原样在 x-flat.js.bak-before-pin-1129） */
 
 /* 一起听的小唱片：开的时候按「当时」的宽度贴边，之后窗口变宽变窄它不跟，就会卡在框外只露一条边（右上角那块灰的半圆）；
    y 在唱片态也不夹，会压到顶栏上。现在：框一变宽窄、唱片一打开，都重新贴到边上、躲开顶栏和底下的输入框。 */

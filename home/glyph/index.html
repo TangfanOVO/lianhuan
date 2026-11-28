@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh">
 <head><script>/* 侧边栏预览：原来的家是挂在网站根上的，这里不是根，凡是 /xxx 的本地路径都改成 ./xxx（/api/ 和 /chat 交给 demo-data） */
-(function(){var ok=function(u){return typeof u==='string'&&u.charAt(0)==='/'&&u.charAt(1)!=='/'&&u.indexOf('/api/')<0&&u.indexOf('/chat')!==0};
+(function(){var ok=function(u){return typeof u==='string'&&u.charAt(0)==='/'&&u.charAt(1)!=='/'&&(u.indexOf('/api/')<0||u.indexOf('/api/music/stream')===0)&&u.indexOf('/chat')!==0};
 var fix=function(u){return ok(u)?'..'+u:u};window.__fixPath=fix;
 var F=window.fetch;if(F)window.fetch=function(i,o){return F.call(window,typeof i==='string'?fix(i):i,o)};
 var X=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u){var a=[].slice.call(arguments);a[1]=fix(u);return X.apply(this,a)};

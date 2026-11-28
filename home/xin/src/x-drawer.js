@@ -2,7 +2,7 @@
    左边一根竖着的枝，六个节：聊天 / 记事 / 记忆 / 书房 / 玩 / 设置（竖排字）；选中的那个节上长出一片红叶，
    换组的时候叶子顺着枝滑过去。右边是这一组的东西，两列，像一页目录；换组时整页翻过来。
    默认停在你现在那个底栏的组。按钮还是原来那些按钮（挪了位置、改了短名），点了走原来的逻辑。 */
-/* (1129 青枫) app 里玻璃皮下三杠是壳画的原生玻璃：nativedrawer.js 只读 .dbody 第一层的分组和各项，新家一挪进折叠组，壳就只剩「搜全部」
+/* (1129 小枫) app 里玻璃皮下三杠是壳画的原生玻璃：nativedrawer.js 只读 .dbody 第一层的分组和各项，新家一挪进折叠组，壳就只剩「搜全部」
    （她 11-29 截图：三杠空了）。那时候新家不动三杠，原样留给壳；浏览器、装到主屏的、纸皮、她在美化里把抽屉换成网页的，照旧是折叠组。 */
 const NATIVE_DR = (() => { try { const w = window.webkit && window.webkit.messageHandlers; return !!(w && w.huandrawer) && localStorage.getItem('huan.nativedrawer') !== '0' && XV.base === 'glass'; } catch (e) { return false; } })();
 if (XON('drawer') && !NATIVE_DR) (function () {
@@ -19,8 +19,8 @@ if (XON('drawer') && !NATIVE_DR) (function () {
   // 跟别的项点进去是同一页的，不再单列（热力图 = 聊天记录；在读 = 一起看书；共读对话、共读笔记 = 我俩的笔记）
   const DROP = new Set(['聊天热力图', '在读', '共读对话', '共读笔记']);
   const G = [
-    { n: '聊天', tab: 'chat', l: [['sub', '聊天记录'], ['sub', '收藏'], ['sub', '新开一段'], ['act', 'call', '打电话'], ['open', 'callspage', '通话记录'], ['open', 'qqpage', 'QQ · 在岗吗'], ['sub', 'QQ换新段', 'QQ 换新段'], ['open', 'botpage', '机器人'], ['open', 'touchpage', '摸摸'], ['sub', '另一间'], ['sub', '另一间足迹', '另一间记录'], ['sub', '小房间'], ['sub', '小房间足迹']] },   /* (1129 青枫) 线上叫「小房间」「小房间足迹」（预览去敏才换成「另一间」），两种都认；线上的名字照她原来的不改 */
-    { n: '记事', tab: 'write', l: [['sub', '信'], ['sub', '青枫日记'], ['sub', '你的日记'], ['sub', '碎碎念'], ['sub', '空间'], ['sub', '时间线'], ['open', 'foodpage', '吃过的'], ['open', 'moodpage', '我的心情'], ['open', 'benzipage', '我们的本子']] },
+    { n: '聊天', tab: 'chat', l: [['sub', '聊天记录'], ['sub', '收藏'], ['sub', '新开一段'], ['act', 'call', '打电话'], ['open', 'callspage', '通话记录'], ['open', 'qqpage', 'QQ · 在岗吗'], ['sub', 'QQ换新段', 'QQ 换新段'], ['open', 'botpage', '机器人'], ['open', 'touchpage', '摸摸'], ['sub', '另一间'], ['sub', '另一间足迹', '另一间记录'], ['sub', '小房间'], ['sub', '小房间足迹']] },   /* (1129 小枫) 线上叫「小房间」「小房间足迹」（预览去敏才换成「另一间」），两种都认；线上的名字照她原来的不改 */
+    { n: '记事', tab: 'write', l: [['sub', '信'], ['sub', '小枫日记'], ['sub', '你的日记'], ['sub', '碎碎念'], ['sub', '空间'], ['sub', '时间线'], ['open', 'foodpage', '吃过的'], ['open', 'moodpage', '我的心情'], ['open', 'benzipage', '我们的本子']] },
     { n: '记忆', tab: 'mem', l: [['sub', '分层', '分层浏览'], ['sub', '潜在记忆'], ['sub', '记忆审批', '待你点头'], ['sub', '校准提议'], ['sub', '大脑', '大脑 · 人设'], ['sub', '工作本'], ['sub', '总览', '记忆总览']] },
     { n: '书房', tab: 'room', l: [['sub', '书架', '一起看书'], ['sub', '批注', '我俩的笔记'], ['open', 'toolpage', '代码架']] },
     { n: '主页', tab: 'home', l: [['newsub', '健康'], ['open', 'calpage', '日历'], ['open', 'tripspage', '出门走走'], ['newsub', '我此刻在哪'], ['newsub', '一起听'], ['open', 'sortpage', '排一排主页']] },

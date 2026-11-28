@@ -829,9 +829,9 @@ html.xg .xv-p .xin-drop.xin-drop::before{background:var(--xin-dropbg)!important;
 .xs-wallbox{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
 .xs-wallbox [data-glassbgsw][hidden],[data-glassbgrow] [data-bghist][hidden]{display:none!important}
 
-/* (1129 青枫 · 下午) 美化 › 原生玻璃那 11 行（底栏 / 顶栏 / 二级页顶栏 / 抽屉 / 面板 / 长按菜单 / 长按浮起那条 / 打字框 / 气泡和卡片 / 提示条 / 演示页）不再一样一样挑：
+/* (1129 小枫 · 下午) 美化 › 原生玻璃那 11 行（底栏 / 顶栏 / 二级页顶栏 / 抽屉 / 面板 / 长按菜单 / 长按浮起那条 / 打字框 / 气泡和卡片 / 提示条 / 演示页）不再一样一样挑：
    app 里选玻璃＝全原生（x-ver.js nativeAllOn），浏览器里没有原生。她：「都在最上面切换的时候决定啊」 */
 html.xin :is([data-nbrow],[data-ntrow],[data-nsubtoprow],[data-ndrow],[data-nsrow],[data-nmenurow],[data-nliftrow],[data-ncrow],[data-nbedrow],[data-ntoastrow],[data-ndemorow]){display:none!important}
-/* (1129 青枫 · 下午) 她：「撤」——原生玻璃那组剩下的「玻璃的料（清透 / 乳白）」「气泡的亮（五档）」也藏掉；
+/* (1129 小枫 · 下午) 她：「撤」——原生玻璃那组剩下的「玻璃的料（清透 / 乳白）」「气泡的亮（五档）」也藏掉；
    值不动，停在她选好的（huan.glassclear、huan.bedsdr），壳照旧按它们画 */
 html.xin :is([data-glassclearrow],[data-bedsdrrow]){display:none!important}

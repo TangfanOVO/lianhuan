@@ -420,7 +420,7 @@ var CHECK = '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke=
 var RADIOS = [
   {k: 'carrier', t: '挂着', o: [['branch', '枫枝'], ['rope', '秋千']]},
   {k: 'variant', t: '那行小字', o: [['line', '一行字'], ['drop', '水滴']]},
-  {k: 'season', t: '季节', o: [[0, '青枫'], [1, '红枫']], branch: 1},
+  {k: 'season', t: '季节', o: [[0, '小枫'], [1, '红枫']], branch: 1},
   {k: 'speed', t: '切字速度', o: [[0.5, '慢'], [0.75, '中'], [1, '快']]}
 ];
 var OPTS = [

@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>出门走走（占位）</title>
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f4f1ec;color:#2b2724;font:16px system-ui,-apple-system,"PingFang SC",sans-serif;text-align:center}p{color:#8a817a;font-size:14px}a{color:#b5533a}</style><script>/* 侧边栏预览：原来的家是挂在网站根上的，这里不是根，凡是 /xxx 的本地路径都改成 ./xxx（/api/ 和 /chat 交给 demo-data） */
-(function(){var ok=function(u){return typeof u==='string'&&u.charAt(0)==='/'&&u.charAt(1)!=='/'&&u.indexOf('/api/')<0&&u.indexOf('/chat')!==0};
+(function(){var ok=function(u){return typeof u==='string'&&u.charAt(0)==='/'&&u.charAt(1)!=='/'&&(u.indexOf('/api/')<0||u.indexOf('/api/music/stream')===0)&&u.indexOf('/chat')!==0};
 var fix=function(u){return ok(u)?'..'+u:u};window.__fixPath=fix;
 var F=window.fetch;if(F)window.fetch=function(i,o){return F.call(window,typeof i==='string'?fix(i):i,o)};
 var X=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u){var a=[].slice.call(arguments);a[1]=fix(u);return X.apply(this,a)};

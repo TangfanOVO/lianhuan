@@ -89,7 +89,7 @@ if (XON('wb')) (function () {
   box.addEventListener('input', e => { const i = e.target.closest('.xwb-cr input'); if (!i) return; KEEP[i.closest('.xwb-r').dataset.id].credit = i.value; save(); });
   const say1 = c => String(c || '').split('|||')[0].replace(/\[[^\]]*\]/g, '').replace(/^▎[^\n]*\n?/, '').trim().slice(0, 40) || '…';
   async function load() {
-    const [d, h] = await Promise.all([call('workbook', { fallback: { items: [] } }), call('hist', { query: { who: 'qingfeng', limit: 80, after: 0 }, fallback: { items: [] } })]);
+    const [d, h] = await Promise.all([call('workbook', { fallback: { items: [] } }), call('hist', { query: { who: 'klen', limit: 80, after: 0 }, fallback: { items: [] } })]);
     ALL = d.items || [];
     TURNS = ((h && h.items) || []).filter(m => m.role !== 'user' && m.tools_json).map(m => { let t = m.tools_json; if (typeof t === 'string') { try { t = JSON.parse(t); } catch (e) { t = null; } }
       return t && t.length ? { cid: m.id, d: recTime(m.ts), say: say1(m.content), steps: t.map(x => ({ lab: recLab(x && x.name || x), key: recKey(x && x.name || x), in: x && x.in ? String(x.in).slice(0, 200) : '', out: x && x.out ? String(x.out).slice(0, 300) : '' })) } : null; }).filter(Boolean);

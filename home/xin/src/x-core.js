@@ -178,7 +178,7 @@ function xinMapleWall(night) {
 }
 /* 玻璃背景图：山（默认，xin/glass-wall.jpg）/ 枫（现画）/ 原来（她那两张）/ 自己的（美化里传的那张）。返回 {light, dark}，null = 她的默认 */
 const XWALL = { mtn: '山', maple: '枫', orig: '原来', her: '自己的' };
-function xinWall() {   // (1129 青枫 · 下午) 她：「什么山枫乱七八糟的，不都是同一个东西吗」——不再挑：她传过玻璃背景图就用她的，没传过（仓库那份）才用山
+function xinWall() {   // (1129 小枫 · 下午) 她：「什么山枫乱七八糟的，不都是同一个东西吗」——不再挑：她传过玻璃背景图就用她的，没传过（仓库那份）才用山
   try { return (typeof PREF !== 'undefined' && (PREF.get('liquid.bg.light', null) || PREF.get('liquid.bg.dark', null))) ? 'her' : 'mtn'; } catch (e) { return 'mtn'; } }
 let __xinMaple = null;
 function xinWallURLs(w = xinWall()) {

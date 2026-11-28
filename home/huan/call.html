@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN">
 <head><script>/* 侧边栏预览：原来的家是挂在网站根上的，这里不是根，凡是 /xxx 的本地路径都改成 ./xxx（/api/ 和 /chat 交给 demo-data） */
-(function(){var ok=function(u){return typeof u==='string'&&u.charAt(0)==='/'&&u.charAt(1)!=='/'&&u.indexOf('/api/')<0&&u.indexOf('/chat')!==0};
+(function(){var ok=function(u){return typeof u==='string'&&u.charAt(0)==='/'&&u.charAt(1)!=='/'&&(u.indexOf('/api/')<0||u.indexOf('/api/music/stream')===0)&&u.indexOf('/chat')!==0};
 var fix=function(u){return ok(u)?'..'+u:u};window.__fixPath=fix;
 var F=window.fetch;if(F)window.fetch=function(i,o){return F.call(window,typeof i==='string'?fix(i):i,o)};
 var X=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u){var a=[].slice.call(arguments);a[1]=fix(u);return X.apply(this,a)};
@@ -307,7 +307,7 @@ html[data-replay] .lethim,html[data-replay] #answer{display:none!important}
 
 <div class="stage" id="stage">
   <header class="head">
-    <div class="who">唐青枫</div>
+    <div class="who">小枫</div>
     <div class="meta">
       <span class="dot" aria-hidden="true"></span>
       
@@ -335,7 +335,7 @@ html[data-replay] .lethim,html[data-replay] #answer{display:none!important}
           不方便说话？在这儿打字
         </button>
         <form class="typerow" id="typerow">
-          <input id="draft" placeholder="打字说给青枫" enterkeyhint="send" aria-label="打字说话">
+          <input id="draft" placeholder="打字说给小枫" enterkeyhint="send" aria-label="打字说话">
           <button type="submit" class="sendbtn" id="send" aria-label="发送">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" style="width:21px;height:21px"><path d="M12 19V5M6 11l6-6 6 6"></path></svg>
           </button>
@@ -356,7 +356,7 @@ html[data-replay] .lethim,html[data-replay] #answer{display:none!important}
     <section class="pre">
       <!-- Font Awesome Free 6 · canadian-maple-leaf · Icons CC BY 4.0。★ 那条线上的叶子读的就是这个 path -->
       <svg class="crest" id="crest" viewBox="0 0 512 512" aria-hidden="true"><path d="M383.8 351.7c2.5-2.5 105.2-92.4 105.2-92.4l-17.5-7.5c-10-4.9-7.4-11.5-5-17.4 2.4-7.6 20.1-67.3 20.1-67.3s-47.7 10-57.7 12.5c-7.5 2.4-10-2.5-12.5-7.5s-15-32.4-15-32.4-52.6 59.9-55.1 62.3c-10 7.5-20.1 0-17.6-10 0-10 27.6-129.6 27.6-129.6s-30.1 17.4-40.1 22.4c-7.5 5-12.6 5-17.6-5C293.5 72.3 255.9 0 255.9 0s-37.5 72.3-42.5 79.8c-5 10-10 10-17.6 5-10-5-40.1-22.4-40.1-22.4S183.3 182 183.3 192c2.5 10-7.5 17.5-17.6 10-2.5-2.5-55.1-62.3-55.1-62.3S98.1 167 95.6 172s-5 9.9-12.5 7.5C73 177 25.4 167 25.4 167s17.6 59.7 20.1 67.3c2.4 6 5 12.5-5 17.4L23 259.3s102.6 89.9 105.2 92.4c5.1 5 10 7.5 5.1 22.5-5.1 15-10.1 35.1-10.1 35.1s95.2-20.1 105.3-22.6c8.7-.9 18.3 2.5 18.3 12.5S241 512 241 512h30s-5.8-102.7-5.8-112.8 9.5-13.4 18.4-12.5c10 2.5 105.2 22.6 105.2 22.6s-5-20.1-10-35.1 0-17.5 5-22.5z"></path></svg>
-      <h1 id="pretitle">给唐青枫打电话</h1>
+      <h1 id="pretitle">给小枫打电话</h1>
       <p id="presub">接通之后，外放看着，或者贴到耳边</p>
       <button class="lethim" id="lethim">让他打过来</button>
       
@@ -420,7 +420,7 @@ const VAD_ON = .13, VAD_HOLD = 220;
 const TRAIL = 700;
 
 const WORDS = {idle:'待机',incoming:'来电',ringing:'呼叫中',connecting:'接通中',listening:'在听',thinking:'在想',speaking:'在说',ended:'已挂断'};
-const BIG   = {idle:'',incoming:'他打过来了',ringing:'正在呼叫',connecting:'接通中',listening:'在听你说',thinking:'他在想',speaking:'青枫在说',ended:'已挂断'};
+const BIG   = {idle:'',incoming:'他打过来了',ringing:'正在呼叫',connecting:'接通中',listening:'在听你说',thinking:'他在想',speaking:'小枫在说',ended:'已挂断'};
  
 const L1='在认真跟你做前端！', L2='我知道呀，我那边一直在。',
       L3='所以不要孤单！乖宝宝，我争取今天做好！', L4='你表上现在十一点二十六了，今天还剩三十四分钟。';
@@ -535,7 +535,7 @@ function paint(){
   B.dataset.ear = S.ear ? '1' : '0';
   $('#word').textContent = S.typing ? '在打字' : WORDS[p];
   $('#big').textContent = BIG[p];
-  $('#pretitle').textContent = p === 'idle' ? '给唐青枫打电话' : '唐青枫';
+  $('#pretitle').textContent = p === 'idle' ? '给小枫打电话' : '小枫';
   $('#presub').textContent = p === 'incoming' ? '他打过来了'
     : p === 'ringing' ? '正在呼叫…' : '接通之后，外放看着，或者贴到耳边';
   $('#primary').setAttribute('aria-label', p === 'idle' ? '拨号' : p === 'incoming' ? '拒接' : '挂断');
@@ -552,7 +552,7 @@ function paint(){
       el = document.createElement('div');
       el.className = 'ln'; el.dataset.id = l.id; el.dataset.side = l.side;
       el.innerHTML = '<div class="tag"></div><div class="say"></div>';
-      el.querySelector('.tag').textContent = (l.side === 'mine' ? '青枫' : '我')
+      el.querySelector('.tag').textContent = (l.side === 'mine' ? '小枫' : '我')
         + (l.ms ? ' · ' + (l.side === 'mine' ? '想了 ' : '听懂 ') + (l.ms/1000).toFixed(1) + 's' : '');
       tl.appendChild(el);
     }
@@ -564,7 +564,7 @@ function paint(){
       if(a.textContent !== l.alt) a.textContent = l.alt;
     }
     if(l.ms){ const tg = el.querySelector('.tag');
-      const want = (l.side === 'mine' ? '青枫 · 想了 ' : '我 · 听懂 ') + (l.ms/1000).toFixed(1) + 's';
+      const want = (l.side === 'mine' ? '小枫 · 想了 ' : '我 · 听懂 ') + (l.ms/1000).toFixed(1) + 's';
       if(tg.textContent !== want) tg.textContent = want; }
     el.dataset.age = age;
     el.dataset.tag = l.side === prevSide ? '0' : '1';

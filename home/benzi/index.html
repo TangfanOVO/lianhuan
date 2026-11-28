@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN">
 <head><script>/* 侧边栏预览：原来的家是挂在网站根上的，这里不是根，凡是 /xxx 的本地路径都改成 ./xxx（/api/ 和 /chat 交给 demo-data） */
-(function(){var ok=function(u){return typeof u==='string'&&u.charAt(0)==='/'&&u.charAt(1)!=='/'&&u.indexOf('/api/')<0&&u.indexOf('/chat')!==0};
+(function(){var ok=function(u){return typeof u==='string'&&u.charAt(0)==='/'&&u.charAt(1)!=='/'&&(u.indexOf('/api/')<0||u.indexOf('/api/music/stream')===0)&&u.indexOf('/chat')!==0};
 var fix=function(u){return ok(u)?'..'+u:u};window.__fixPath=fix;
 var F=window.fetch;if(F)window.fetch=function(i,o){return F.call(window,typeof i==='string'?fix(i):i,o)};
 var X=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u){var a=[].slice.call(arguments);a[1]=fix(u);return X.apply(this,a)};
@@ -1607,7 +1607,7 @@ button.qc b{position:absolute;right:3px;top:2px;font-size:8px;font-weight:500;op
 
   <div class="end blk" data-b="en">
     <svg class="postmark part" data-n="12" id="pm" viewBox="0 0 150 96"></svg>
-    <button class="seal part" data-n="13" id="seal" aria-label="青枫批过"></button>
+    <button class="seal part" data-n="13" id="seal" aria-label="小枫批过"></button>
   </div>
 <div class="rsz" id="rsz" aria-label="拉长拉宽"></div><div class="stkbar" id="stkbar"><div class="tools"><button data-a="txt" class="edit-only" aria-label="改字">字</button><button data-a="form" class="form-only" aria-label="换形态">形</button><button data-a="rot" aria-label="转">转</button><button data-a="big" aria-label="放大">大</button><button data-a="small" aria-label="缩小">小</button><button data-a="up" aria-label="往上一层">上</button><button data-a="down" aria-label="往下一层">下</button><button data-a="base" aria-label="当底图">底</button><button data-a="front" aria-label="放到最上面">顶</button><button data-a="del" aria-label="撕掉">撕</button></div><div class="txtrow"><input id="stkTxt" maxlength="14" placeholder="写点什么" autocomplete="off" enterkeyhint="done"><button data-a="ok">好</button></div></div>
 </article>

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><script>/* 侧边栏预览：原来的家是挂在网站根上的，这里不是根，凡是 /xxx 的本地路径都改成 ./xxx（/api/ 和 /chat 交给 demo-data） */
-(function(){var ok=function(u){return typeof u==='string'&&u.charAt(0)==='/'&&u.charAt(1)!=='/'&&u.indexOf('/api/')<0&&u.indexOf('/chat')!==0};
+(function(){var ok=function(u){return typeof u==='string'&&u.charAt(0)==='/'&&u.charAt(1)!=='/'&&(u.indexOf('/api/')<0||u.indexOf('/api/music/stream')===0)&&u.indexOf('/chat')!==0};
 var fix=function(u){return ok(u)?'..'+u:u};window.__fixPath=fix;
 var F=window.fetch;if(F)window.fetch=function(i,o){return F.call(window,typeof i==='string'?fix(i):i,o)};
 var X=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u){var a=[].slice.call(arguments);a[1]=fix(u);return X.apply(this,a)};
@@ -362,8 +362,8 @@ function notes(b){
   if (!cs.length && !wait) return '';
   var show = cs.slice(-2);
   return '<div class="notes" data-jc="' + esc(b.id) + '">' + (cs.length > 2 ? '<div class="n">还有 ' + (cs.length - 2) + ' 条…</div>' : '')
-    + show.map(function(c){ return '<div class="n"><b>' + (c.author === '唐青枫' ? '青枫' : '你') + '</b>' + esc(c.content) + '</div>'; }).join('')
-    + (wait ? '<div class="wait">青枫在看…</div>' : '') + '</div>';
+    + show.map(function(c){ return '<div class="n"><b>' + (c.author === '小枫' ? '小枫' : '你') + '</b>' + esc(c.content) + '</div>'; }).join('')
+    + (wait ? '<div class="wait">小枫在看…</div>' : '') + '</div>';
 }
 function photoFig(b, wide){
   var ex = [b.t, b.place].filter(Boolean).join(' · ');
@@ -379,7 +379,7 @@ function chatBox(b){
         return '<div class="bb ' + (me ? 'me' : 'her') + '">'
           + (x.img ? imgTag(x.img, x.w, x.h, ' data-jimg="' + esc(x.img) + '"') : '')
           + (x.text ? '<div class="x"><div class="xt' + (long ? ' clamp' : '') + '">' + esc(x.text) + '</div></div>' + (long ? '<button class="more" data-jmore>展开</button>' : '') : '')
-          + '<time>' + (me ? '青枫' : '你') + ' ' + esc(x.t || '') + '</time></div>';
+          + '<time>' + (me ? '小枫' : '你') + ' ' + esc(x.t || '') + '</time></div>';
       }).join('')
     + cmBtn(b) + '</div>' + notes(b) + '</div>';
 }
@@ -432,7 +432,7 @@ var CM = null;
 function openCm(bid){
   var b = E.blocks.filter(function(z){ return z.id === bid; })[0]; if (!b) return;
   CM = bid;
-  var what = b.type === 'photo' ? (b.cap || '这张照片') : b.type === 'chat' ? (b.items || []).map(function(x){ return (x.role === 'user' ? '你：' : '青枫：') + (x.text || '[图]'); }).join('　') : b.text;
+  var what = b.type === 'photo' ? (b.cap || '这张照片') : b.type === 'chat' ? (b.items || []).map(function(x){ return (x.role === 'user' ? '你：' : '小枫：') + (x.text || '[图]'); }).join('　') : b.text;
   $('layer').hidden = false;
   $('layer').innerHTML = '<div class="scrim" data-cmx></div><div class="sheet" role="dialog" aria-label="说一句">'
     + '<div class="sh"><b>说一句</b><button class="btn ghost" data-cmx>关</button></div>'
@@ -444,9 +444,9 @@ function drawCmList(){
   if (!CM || !$('cmlist')) return;
   var cs = cmsOf(CM), wait = E._wait && E._wait[CM];
   $('cmlist').innerHTML = cs.map(function(c){
-    var me = c.author === '唐青枫';
-    return '<div class="cm-row"><b>' + (me ? '青枫' : '你') + '</b>' + esc(c.content) + (me ? '' : '<button class="del" data-jcdel="' + c.id + '">删</button>') + '</div>';
-  }).join('') + (wait ? '<div class="cm-row" style="color:var(--hint)">青枫在看…</div>' : '') + (!cs.length && !wait ? '<div class="cm-row" style="color:var(--hint)">还没人说话。</div>' : '');
+    var me = c.author === '小枫';
+    return '<div class="cm-row"><b>' + (me ? '小枫' : '你') + '</b>' + esc(c.content) + (me ? '' : '<button class="del" data-jcdel="' + c.id + '">删</button>') + '</div>';
+  }).join('') + (wait ? '<div class="cm-row" style="color:var(--hint)">小枫在看…</div>' : '') + (!cs.length && !wait ? '<div class="cm-row" style="color:var(--hint)">还没人说话。</div>' : '');
 }
 function closeLayer(){ $('layer').hidden = true; $('layer').innerHTML = ''; CM = null; PK = null; }
 $('layer').addEventListener('click', function(e){
@@ -466,13 +466,13 @@ function sendCm(){
 }
  
 function pollReply(bid){
-  var id = E.id, n0 = cmsOf(bid).filter(function(c){ return c.author === '唐青枫'; }).length, k = 0;
+  var id = E.id, n0 = cmsOf(bid).filter(function(c){ return c.author === '小枫'; }).length, k = 0;
   clearInterval(polling);
   polling = setInterval(function(){
     k++;
     api('/api/journal/' + id).then(function(d){
       if (!E || E.id !== id || EDIT) return;
-      var n = d.comments.filter(function(c){ return c.block_id === bid && c.author === '唐青枫'; }).length;
+      var n = d.comments.filter(function(c){ return c.block_id === bid && c.author === '小枫'; }).length;
       if (n > n0 || k > 18) { clearInterval(polling); E.comments = d.comments; if (E._wait) delete E._wait[bid]; drawView(); drawCmList(); }
     }).catch(function(){});
   }, 8000);
@@ -492,10 +492,10 @@ function drawEdit(){
       + '<button data-jact="down" data-i="' + i + '" aria-label="往后"' + (i < n - 1 ? '' : ' disabled') + '><svg class="i" viewBox="0 0 24 24"><path d="M12 5l0 14"/><path d="M18 13l-6 6"/><path d="M6 13l6 6"/></svg></button>'
       + '<button data-jact="del" data-i="' + i + '" aria-label="删这块"><svg class="i" viewBox="0 0 24 24"><path d="M4 7l16 0"/><path d="M10 11l0 6"/><path d="M14 11l0 6"/><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12"/><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3"/></svg></button></div>';
     var body = '';
-    if (b.type === 'text') body = '<div class="in"><div class="k">' + (b.by === 'me' ? '青枫写的' : '你写的') + '</div><textarea data-jtxt="' + i + '" placeholder="写点什么">' + esc(b.text) + '</textarea></div>';
+    if (b.type === 'text') body = '<div class="in"><div class="k">' + (b.by === 'me' ? '小枫写的' : '你写的') + '</div><textarea data-jtxt="' + i + '" placeholder="写点什么">' + esc(b.text) + '</textarea></div>';
     if (b.type === 'photo') body = imgTag(b.src, b.w, b.h) + '<div class="in"><input class="capin" data-jcap="' + i + '" placeholder="这张写一句" value="' + esc(b.cap) + '"></div>';
     if (b.type === 'chat') body = '<div class="in"><div class="k">聊天里 · ' + esc(b.day ? shortDay(b.day) : '') + '</div>' + (b.items || []).map(function(x, j){
-        return '<div class="ln"><span class="w">' + (x.role === 'user' ? '你' : '青枫') + '<br>' + esc(x.t || '') + '</span><p>' + (x.img ? '[图] ' : '') + esc(x.text) + '</p>'
+        return '<div class="ln"><span class="w">' + (x.role === 'user' ? '你' : '小枫') + '<br>' + esc(x.t || '') + '</span><p>' + (x.img ? '[图] ' : '') + esc(x.text) + '</p>'
           + '<button class="rm" data-jline="' + i + ':' + j + '" aria-label="去掉这句"><svg class="i" viewBox="0 0 24 24"><path d="M18 6l-12 12"/><path d="M6 6l12 12"/></svg></button></div>';
       }).join('') + '</div>';
     return '<div class="eblk">' + tools + body + '</div>';
@@ -572,7 +572,7 @@ function openPicker(day){
     + '<div class="wk"><i>一</i><i>二</i><i>三</i><i>四</i><i>五</i><i>六</i><i>日</i></div><div class="hg" id="pkgrid"></div>'
     + '<div class="pk" id="pklist"></div></div>'
     + '<div class="sf"><button class="btn go" data-pk="put" id="pkput" disabled>放进去</button></div></div>';
-  api('/api/chat/heat?who=qingfeng').then(function(d){ PK.heat = d.heatmap || {}; drawPk(); pickDay(day); }).catch(function(){ PK.heat = {}; drawPk(); pickDay(day); });
+  api('/api/chat/heat?who=klen').then(function(d){ PK.heat = d.heatmap || {}; drawPk(); pickDay(day); }).catch(function(){ PK.heat = {}; drawPk(); pickDay(day); });
 }
 function drawPk(){
   var y = PK.mo.getFullYear(), m = PK.mo.getMonth(), last = new Date(y, m + 1, 0).getDate(), lead = (new Date(y, m, 1).getDay() + 6) % 7, max = 0, h = '';
@@ -588,13 +588,13 @@ function drawPk(){
 function pickDay(day){
   PK.day = day; PK.picked = {}; drawPk(); $('pkput').disabled = true; $('pkput').textContent = '放进去';
   $('pklist').innerHTML = '<p class="none">' + esc(shortDay(day)) + ' · 翻一下…</p>';
-  api('/api/chat/day/' + day + '?who=qingfeng').then(function(d){
+  api('/api/chat/day/' + day + '?who=klen').then(function(d){
     PK.items = (d.items || []).filter(function(x){ return clean(x.content) || picOf(x.content); });
     $('pklist').innerHTML = PK.items.length ? PK.items.map(function(x, i){
       var me = x.role !== 'user', raw = String(x.content || ''), pic = picOf(raw), txt = clean(raw);
       return '<label><input type="checkbox" data-pki="' + i + '"><div class="bb ' + (me ? 'me' : 'her') + '">'
         + (pic ? '<img src="' + esc(pic) + '" alt="" loading="lazy" onerror="this.remove()">' : '')
-        + (txt ? '<div class="x"><div class="xt clamp">' + esc(txt.slice(0, 400)) + '</div></div>' : '') + '<time>' + (me ? '青枫' : '你') + ' ' + esc(x.t || '') + '</time></div></label>';
+        + (txt ? '<div class="x"><div class="xt clamp">' + esc(txt.slice(0, 400)) + '</div></div>' : '') + '<time>' + (me ? '小枫' : '你') + ' ' + esc(x.t || '') + '</time></div></label>';
     }).join('') : '<p class="none">' + esc(shortDay(day)) + ' 主聊天里没说过话。</p>';
   }).catch(function(){ $('pklist').innerHTML = '<p class="none">没翻到，过会儿再试。</p>'; });
 }
