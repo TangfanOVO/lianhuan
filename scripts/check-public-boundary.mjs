@@ -117,6 +117,16 @@ const reviewedTextBlobs = new Map([
 
 const SIZE_CAP = 2_000_000;
 
+/* 作者自用的那份全家（home/，Pages 上的 /app/）：作者 11-29 点头开的口子，只这一个文件夹。
+   · 图片 / 字体 / 本子贴纸 / 超过 2 MB 的本子页放行 —— 全家本来就是几百块字体切片和本子素材
+   · 不查发布前那张词表 —— 名字照留，是作者自己的决定
+   · 两个别人家的库里长得像邮箱的那两处放行（p5 的作者行、字体包 package.json 的作者行）
+   照样查：长得像密钥的、本机绝对路径、不许出门的文件类型。仓库别处一条没松。 */
+const OPEN_DIR = /^home\//;
+const OPEN_CONTACT_OK = new Set(["home/huan/p5.min.js", "home/huan/fonts/package.json"]);
+//   本子拼贴素材的出处是维基共享资源的文件页，文件名里带着 Flickr 的 11 位编号，长得像手机号 —— 扫联系方式前先把这种链接抠掉，页面别处照查
+const WIKI_SRC = /https?:\/\/(?:commons|upload)\.wikimedia\.org\/[^\s"'`]+/g;
+
 /* 发布前那一遍要查的具体词，从环境变量来，一个字不留在仓库里 */
 const markers = (process.env.LIANHUAN_PRIVATE_MARKERS ?? "")
   .split(",").map((s) => s.trim()).filter(Boolean);
@@ -158,10 +168,11 @@ for (const p of files) {
     continue;
   }
   if (blockedNames.has(name) || blockedExt.has(ext)) { bad.push(`${r}：这类文件不许出门`); continue; }
-  if ((await stat(p)).size > SIZE_CAP) { bad.push(`${r}：超过 2 MB，太大的东西要人过一遍眼`); continue; }
+  const open = OPEN_DIR.test(r);
+  if (!open && (await stat(p)).size > SIZE_CAP) { bad.push(`${r}：超过 2 MB，太大的东西要人过一遍眼`); continue; }
 
   if (binaryExt.has(ext)) {
-    if (!reviewedBinaries.some((x) => x.test(r))) { bad.push(`${r}：没过目的二进制/图片`); continue; }
+    if (!open && !reviewedBinaries.some((x) => x.test(r))) { bad.push(`${r}：没过目的二进制/图片`); continue; }
     if (ext !== ".svg") continue;                 // svg 是文本，接着往下扫内容
   }
 
@@ -176,11 +187,11 @@ for (const p of files) {
 
   if (credentialShapes.some((x) => x.test(text))) bad.push(`${r}：有一段长得像密钥`);
   if (machinePaths.some((x) => x.test(text))) bad.push(`${r}：写着本机绝对路径`);
-  for (const line of text.split("\n")) {
+  if (!OPEN_CONTACT_OK.has(r)) for (const line of (open ? text.replace(WIKI_SRC, "") : text).split("\n")) {
     if (contactAllow.some((x) => x.test(line))) continue;
     if (contactShapes.some((x) => x.test(line))) { bad.push(`${r}：有一段长得像联系方式（邮箱/手机号/IP）`); break; }
   }
-  for (const m of markers) if (text.includes(m)) { bad.push(`${r}：命中了发布前那张词表`); break; }
+  if (!open) for (const m of markers) if (text.includes(m)) { bad.push(`${r}：命中了发布前那张词表`); break; }
 }
 
 if (local.length) {

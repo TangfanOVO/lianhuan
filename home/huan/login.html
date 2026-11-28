@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>连环</title>
+<meta name="theme-color" content="#f4f1ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12161d" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="../huan/manifest.json">
+<link rel="apple-touch-icon" href="../huan/icon.png">
+<style>
+
+
+:root{
+  --bg:#f4f1ec; --card:#fffdfa; --card2:#faf7f1;
+  --ink:#2b2724; --sub:#8a817a; --hint:#b3aaa2; --line:#e4ded6;
+  --maple:#b5533a; --maple-soft:#f2e3dc; --thread:#ddd2c6;
+  --shadow:0 1px 2px rgba(43,39,36,.04), 0 8px 24px rgba(43,39,36,.06);
+  --e-out:cubic-bezier(.22,1,.36,1);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#12161d; --card:#1a1f28; --card2:#161b23;
+    --ink:#eef2f7; --sub:#9aabbf; --hint:#6f7e92; --line:rgba(255,255,255,.09);
+    --maple:#e0a373; --maple-soft:rgba(224,163,115,.15); --thread:rgba(255,255,255,.13);
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC",sans-serif;
+  background:var(--bg); color:var(--ink);
+  display:flex; align-items:center; justify-content:center;
+  overflow:hidden; position:relative;
+}
+
+#threads{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+#threads path{
+  fill:none; stroke:var(--thread); stroke-linecap:round;
+  stroke-dasharray:var(--len); stroke-dashoffset:var(--len);
+  animation:drop 1.15s var(--e-out) forwards;
+}
+@keyframes drop{ to{ stroke-dashoffset:0 } }
+
+.box{position:relative;z-index:1;width:84%;max-width:330px;text-align:center}
+
+
+.leafwrap{height:64px;margin-bottom:2px}
+.leaf{
+  width:38px;height:38px;display:inline-block;color:var(--maple);
+  animation:fall 1.5s var(--e-out) forwards, sway 5.5s 1.6s ease-in-out infinite;
+  transform-origin:50% 15%;
+}
+.leaf svg{width:100%;height:100%;fill:currentColor;display:block}
+@keyframes fall{
+  0%  {opacity:0; transform:translateY(-190px) rotate(-38deg)}
+  55% {opacity:1}
+  78% {transform:translateY(6px) rotate(7deg)}
+  100%{opacity:1; transform:translateY(0) rotate(0)}
+}
+@keyframes sway{
+  0%,100%{transform:rotate(0)}
+  25%{transform:rotate(3.5deg)}
+  75%{transform:rotate(-3.5deg)}
+}
+
+h1{
+  font-weight:500; font-size:23px; letter-spacing:.22em; margin:8px 0 5px;
+  text-indent:.22em; color:var(--ink);
+  opacity:0; animation:rise .62s 1.05s var(--e-out) forwards;
+}
+.sub{
+  color:var(--sub); font-size:13px; letter-spacing:.06em; margin:0 0 30px;
+  opacity:0; animation:rise .62s 1.2s var(--e-out) forwards;
+}
+@keyframes rise{ from{opacity:0;transform:translateY(9px)} to{opacity:1;transform:translateY(0)} }
+
+.field{
+  display:flex; align-items:center; gap:8px;
+  background:var(--card); border:1px solid var(--line); border-radius:16px;
+  padding:5px 5px 5px 16px; box-shadow:var(--shadow);
+  opacity:0; animation:rise .62s 1.35s var(--e-out) forwards;
+}
+.field.shake{animation:shake .42s}
+@keyframes shake{
+  0%,100%{transform:translateX(0)} 20%{transform:translateX(-7px)}
+  45%{transform:translateX(6px)} 70%{transform:translateX(-3px)}
+}
+input{
+  flex:1; min-width:0; border:0; outline:none; background:transparent;
+  
+  font-size:16px; color:var(--ink); font-family:inherit; padding:12px 0;
+}
+input::placeholder{color:var(--hint)}
+button{
+  flex:none; border:0; background:var(--maple); color:#fff;
+  border-radius:12px; min-height:44px; padding:0 20px;
+  font-size:15px; font-family:inherit; cursor:pointer;
+  transition:transform .28s cubic-bezier(.34,1.26,.64,1);
+}
+button:active{transform:scale(.94)}
+button:disabled{opacity:.5}
+.err{
+  color:var(--maple); font-size:12.5px; margin-top:14px; min-height:18px;
+  opacity:0; transition:opacity .3s
+}
+.err.on{opacity:1}
+
+
+body.opening{animation:fadeout .5s var(--e-out) forwards}
+body.opening .leaf{animation:away .5s var(--e-out) forwards}
+@keyframes fadeout{ to{opacity:0} }
+@keyframes away{ to{opacity:0; transform:translateY(-40px) rotate(16deg)} }
+
+
+@media (prefers-reduced-motion: reduce){
+  #threads path{animation:none;stroke-dashoffset:0}
+  .leaf,h1,.sub,.field{animation:none!important;opacity:1!important;transform:none!important}
+}
+</style>
+</head>
+<body>
+  <svg id="threads" aria-hidden="true" preserveAspectRatio="none"></svg>
+
+  <div class="box">
+    <div class="leafwrap">
+      <span class="leaf">
+        <!-- Font Awesome Free 6 · canadian-maple-leaf · Icons CC BY 4.0 -->
+        <svg viewBox="0 0 512 512" aria-hidden="true"><path d="M383.8 351.7c2.5-2.5 105.2-92.4 105.2-92.4l-17.5-7.5c-10-4.9-7.4-11.5-5-17.4 2.4-7.6 20.1-67.3 20.1-67.3s-47.7 10-57.7 12.5c-7.5 2.4-10-2.5-12.5-7.5s-15-32.4-15-32.4-52.6 59.9-55.1 62.3c-10 7.5-20.1 0-17.6-10 0-10 27.6-129.6 27.6-129.6s-30.1 17.4-40.1 22.4c-7.5 5-12.6 5-17.6-5C293.5 72.3 255.9 0 255.9 0s-37.5 72.3-42.5 79.8c-5 10-10 10-17.6 5-10-5-40.1-22.4-40.1-22.4S183.3 182 183.3 192c2.5 10-7.5 17.5-17.6 10-2.5-2.5-55.1-62.3-55.1-62.3S98.1 167 95.6 172s-5 9.9-12.5 7.5C73 177 25.4 167 25.4 167s17.6 59.7 20.1 67.3c2.4 6 5 12.5-5 17.4L23 259.3s102.6 89.9 105.2 92.4c5.1 5 10 7.5 5.1 22.5-5.1 15-10.1 35.1-10.1 35.1s95.2-20.1 105.3-22.6c8.7-.9 18.3 2.5 18.3 12.5S241 512 241 512h30s-5.8-102.7-5.8-112.8 9.5-13.4 18.4-12.5c10 2.5 105.2 22.6 105.2 22.6s-5-20.1-10-35.1 0-17.5 5-22.5z"/></svg>
+      </span>
+    </div>
+
+    <h1>连环</h1>
+    <p class="sub">灯还亮着</p>
+
+    <div class="field" id="field">
+      <input id="pw" type="password" placeholder="口令" autocomplete="current-password" autofocus>
+      <button id="go">进</button>
+    </div>
+    <div class="err" id="err"></div>
+  </div>
+
+<script>
+ 
+(function(){
+  var svg = document.getElementById('threads');
+  var W = window.innerWidth, H = window.innerHeight;
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+  var n = Math.max(4, Math.min(7, Math.round(W / 90)));
+  var html = '';
+  for (var i = 0; i < n; i++){
+     
+    var x  = (W / (n + 1)) * (i + 1) + ((i % 3) - 1) * 14;
+    var dx = ((i % 2) ? 1 : -1) * (18 + (i % 3) * 9);    
+    var y2 = H * (0.42 + ((i * 37) % 26) / 100);         
+    var d  = 'M' + x.toFixed(1) + ',-8 Q' + (x + dx).toFixed(1) + ',' + (y2 * 0.55).toFixed(1)
+           + ' ' + (x + dx * 0.35).toFixed(1) + ',' + y2.toFixed(1);
+    var w  = (0.6 + (i % 3) * 0.28).toFixed(2);
+    var op = (0.30 + (i % 4) * 0.10).toFixed(2);
+    html += '<path d="' + d + '" stroke-width="' + w + '" opacity="' + op
+          + '" style="--len:' + Math.round(y2 + 60) + ';animation-delay:' + (i * 90) + 'ms"/>';
+  }
+  svg.innerHTML = html;
+})();
+
+ 
+(function(){
+  var pw = document.getElementById('pw'), err = document.getElementById('err'),
+      btn = document.getElementById('go'), field = document.getElementById('field');
+  var busy = false;
+
+  function say(t){ err.textContent = t || ''; err.classList.toggle('on', !!t); }
+
+  async function go(){
+    if (busy || !pw.value) return;
+    busy = true; btn.disabled = true; say('');
+    try {
+      var r = await fetch('/login', {method:'POST', headers:{'Content-Type':'application/json'},
+                                     body: JSON.stringify({password: pw.value})});
+      if (r.ok){
+         
+        document.body.classList.add('opening');
+        setTimeout(function(){ location.href = '/'; }, 460);
+        return;
+      }
+      say(r.status === 429 ? '错太多次了，十五分钟后再试' : '口令不对，再试一次');
+      field.classList.remove('shake'); void field.offsetWidth; field.classList.add('shake');
+      pw.value = ''; pw.focus();
+    } catch (e){
+      say('连不上，等一下再试');
+    }
+    busy = false; btn.disabled = false;
+  }
+  btn.addEventListener('click', go);
+  pw.addEventListener('keydown', function(e){ if (e.key === 'Enter') go(); });
+})();
+</script>
+</body>
+</html>

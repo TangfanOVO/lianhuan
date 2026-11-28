@@ -69,3 +69,6 @@ apps/local/.wheels/
 # Playwright（端到端验收）的产物
 apps/local/test-results/
 apps/local/playwright-report/
+
+# 作者自用那份全家里颜文字抽屉的打包件（是要发的，不是构建产物）
+!home/kaomoji/vendor/dist/

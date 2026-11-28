@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh">
+<head><script>/* 侧边栏预览：原来的家是挂在网站根上的，这里不是根，凡是 /xxx 的本地路径都改成 ./xxx（/api/ 和 /chat 交给 demo-data） */
+(function(){var ok=function(u){return typeof u==='string'&&u.charAt(0)==='/'&&u.charAt(1)!=='/'&&u.indexOf('/api/')<0&&u.indexOf('/chat')!==0};
+var fix=function(u){return ok(u)?'..'+u:u};window.__fixPath=fix;
+var F=window.fetch;if(F)window.fetch=function(i,o){return F.call(window,typeof i==='string'?fix(i):i,o)};
+var X=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u){var a=[].slice.call(arguments);a[1]=fix(u);return X.apply(this,a)};
+[[window.HTMLImageElement,'src'],[window.HTMLMediaElement,'src'],[window.HTMLSourceElement,'src'],[window.HTMLIFrameElement,'src'],[window.HTMLScriptElement,'src'],[window.HTMLLinkElement,'href']].forEach(function(z){if(!z[0])return;var P=z[0].prototype,d=Object.getOwnPropertyDescriptor(P,z[1]);if(!d||!d.set)return;Object.defineProperty(P,z[1],{configurable:true,enumerable:d.enumerable,get:d.get,set:function(v){d.set.call(this,fix(v))}})});
+var SA=Element.prototype.setAttribute;Element.prototype.setAttribute=function(k,v){if((k==='src'||k==='href'||k==='data-audio')&&ok(v))v='..'+v;return SA.call(this,k,v)};
+var A=window.Audio;if(A){window.Audio=function(u){return arguments.length?new A(fix(u)):new A()};window.Audio.prototype=A.prototype}
+var fixT=function(n){if(n.nodeType!==1)return;var L=n.matches&&n.matches('img,audio,video,source,iframe')?[n]:[];if(n.querySelectorAll)L=L.concat([].slice.call(n.querySelectorAll('img[src^="/"],audio[src^="/"],video[src^="/"],source[src^="/"],iframe[src^="/"]')));L.forEach(function(e){var s=e.getAttribute('src');if(ok(s))SA.call(e,'src',fix(s))})};
+new MutationObserver(function(ms){ms.forEach(function(m){[].forEach.call(m.addedNodes,fixT)})}).observe(document.documentElement,{childList:true,subtree:true});
+try{var R=window.open;window.open=function(u){return R.apply(window,[fix(u)].concat([].slice.call(arguments,1)))}}catch(e){}
+})();</script>
+<script src="../demo-data.js?v=d455b850"></script>
+<meta charset="utf-8">
+
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>记忆字云 · 预览</title>
+
+<style>
+  
+  :root{
+    --bg:#12161d; --ink:#eef2f7; --sub:#9aabbf; --maple:#e0a373; --line:rgba(255,255,255,.09);
+  }
+  :root[data-light]{
+    --bg:#f4f1ec; --ink:#453d36; --sub:#776f68; --maple:#b5533a; --line:#e4ded6;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  
+
+  [hidden]{display:none!important}
+  html,body{height:100%;overflow:hidden}
+  body{background:var(--bg);color:var(--ink);
+       font-family:system-ui,-apple-system,"PingFang SC",sans-serif;
+       transition:background .3s ease,color .3s ease}
+  
+  canvas{position:absolute;inset:0;width:100%;height:100%;display:block;
+         cursor:grab;touch-action:none}
+
+  .bar{position:absolute;left:0;right:0;bottom:0;padding:0 16px calc(14px + env(safe-area-inset-bottom,0px));
+       display:flex;flex-direction:column;gap:10px;pointer-events:none;z-index:3}
+  
+  .pick{pointer-events:auto;border-top:1px solid var(--line);padding:11px 2px 2px;
+        display:flex;gap:10px;align-items:baseline;min-height:44px}
+  .pick .k{flex:0 0 auto;font-size:11px;letter-spacing:.06em;color:var(--maple);
+           font-variant-numeric:tabular-nums}
+  .pick .t{flex:1;min-width:0;font-size:13px;line-height:1.5;color:var(--sub);
+           display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .row{display:flex;gap:6px;pointer-events:auto;white-space:nowrap}
+  .btn{flex:0 0 auto;min-height:44px;padding:0 12px;border:0;background:none;cursor:pointer;
+       font:500 14px/1 system-ui,sans-serif;color:var(--maple);border-radius:8px;
+       display:inline-flex;align-items:center;transition:background .16s ease}
+  .btn.on{box-shadow:inset 0 0 0 1px var(--maple)}
+  .btn:active{background:color-mix(in srgb,var(--maple) 16%,transparent)}
+  .btn:focus-visible{outline:2px solid var(--maple);outline-offset:2px}
+</style>
+</head>
+<body>
+
+<canvas id="cv"></canvas>
+
+<div class="bar">
+  <div class="pick" id="pick" hidden><span class="k" id="pk"></span><span class="t" id="pt"></span></div>
+  <div class="row">
+    <button class="btn" id="bMode">纯看</button>
+    <button class="btn" id="bSkin">深底</button>
+    <button class="btn" id="bReset">重置</button>
+  </div>
+</div>
+
+<script src="../glyph/cloud.js"></script>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var cloud = null;
+  var css = function(k){
+    return (getComputedStyle(document.documentElement).getPropertyValue(k) || '').trim();
+  };
+   
+  function skin(){
+    return { accent: css('--maple'), ink: css('--ink') };
+  }
+
+   
+  function onPick(d){
+    if (!d || !d.memory){ $('pick').hidden = true; return; }
+    var m = d.memory;
+    $('pick').hidden = false;
+    $('pk').textContent = '#' + m.id + ' · ' + (m.day || '').slice(5);
+    $('pt').textContent = m.text;
+  }
+
+  fetch('/api/memories/cloud').then(function(r){ return r.json(); }).then(function(d){
+    var mem = d.memories || [];
+    if (!mem.length) return;
+    var s = skin();
+    cloud = GlyphCloud.create($('cv'), {
+      memories: mem,
+      accent: s.accent, lineColor: s.accent,
+      accentDim: false,                        
+      inkLight: s.ink, inkDark: s.ink,
+      centerY: window.innerWidth < 560 ? 0.42 : 0.5,
+      
+
+      depth: parseFloat(new URLSearchParams(location.search).get('depth')) || 0.1,
+       
+      linkAlpha: parseFloat(new URLSearchParams(location.search).get('link')) || undefined,
+      onSelect: onPick
+    });
+    window.__cloud = cloud;
+    addEventListener('resize', function(){
+      cloud.setCenterY(window.innerWidth < 560 ? 0.42 : 0.5);
+    });
+
+    $('bMode').addEventListener('click', function(){
+      var on = !cloud.state.pick;
+      cloud.setPick(on);
+      this.textContent = on ? '选记忆' : '纯看';
+      this.classList.toggle('on', on);
+    });
+    $('bSkin').addEventListener('click', function(){
+      var on = !cloud.state.light;
+      document.documentElement.toggleAttribute('data-light', on);
+      var s2 = skin();
+      cloud.setLight(on);
+      cloud.setAccent(s2.accent);
+      cloud.setLineColor(s2.accent);
+      cloud.setInk(s2.ink, s2.ink);
+      var q = parseFloat(new URLSearchParams(location.search).get('link'));
+      cloud.setLinkAlpha(isNaN(q) ? null : q);
+      this.textContent = on ? '浅底' : '深底';
+    });
+    $('bReset').addEventListener('click', function(){ cloud.reset(); });
+  });
+})();
+</script>
+</body>
+</html>

@@ -16,7 +16,7 @@
 >
 > - 直接用，家在你这台设备的浏览器里：**https://tangfanovo.github.io/lianhuan/local/**
 > - 积木一块块看（一台假手机，十一块）：**https://tangfanovo.github.io/lianhuan/**
-> - 整个应用的样子（没有后端的空壳，空状态是真的空）：**https://tangfanovo.github.io/lianhuan/app/**
+> - 作者自己每天在用的那份前端（动效重新调过，多了好些好玩的功能；数据是编的，每一页都能点）：**https://tangfanovo.github.io/lianhuan/app/** · 源码在 [`home/`](home/)
 >
 > 三个预览都是从这个仓库的源码构建出来的，各自的边界不一样：
 > **积木页**直接用 iframe 跑每块自己的 `demo.html`，你看到的就是你 `pack:take` 拿走的那份；

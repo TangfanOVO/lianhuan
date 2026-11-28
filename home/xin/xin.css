@@ -1,0 +1,837 @@
+/* ================= 连环 · 新家（挂在原来的家后面，原来的一个字不动）=================
+   只在 html.xin 下生效；拿掉 index.html 末尾那两行就回到原样。
+   NATIVE-GLASS：带 data-native-glass 的几样（huanthink 浮卡、huancomposer 加号叶）原生壳里换系统玻璃。 */
+html.xin{--xa:var(--maple,#b4452c);--xa-ink:var(--on-maple,#fff);--xin-dropbg:var(--xa);--xin-dropfg:var(--on-maple,#fff);--xe-page:cubic-bezier(.22,.9,.12,1);--xe-out:cubic-bezier(.16,1,.3,1);--x-serif:"LXGW WenKai","Noto Serif SC","Songti SC",serif;--x-mono:"JetBrains Mono","SF Mono",ui-monospace,monospace}
+
+html.xin[data-theme="dark"]{--xa:var(--maple,#e0704f)}
+/* 玻璃底：没挑重点色就不用红，跟着字色走；挑了就用挑的那个 */
+html.xin[data-skin="liquid"]{--xa:var(--xin-acc,var(--ink));--xa-ink:var(--xin-acc-on,#16191c)}
+html.xin[data-skin="liquid"][data-glasstone="light"]{--xa-ink:var(--xin-acc-on,#fff)}
+html.xin[data-skin="liquid"]{--xin-dropbg:rgba(255,255,255,.58);--xin-dropfg:var(--ink)}
+html.xin[data-skin="liquid"]:not([data-glasstone="light"]){--xin-dropbg:rgba(255,255,255,.2)}
+/* ---------- 不要说明文字 ---------- */
+/* 说明小字藏掉以后，它原来撑开的那段空要还给下一块，不然两块会贴在一起 */
+html.x-quiet .page > :not(.eyebrow,.lede,h2) + :is(.eyebrow,.lede) + :not(.eyebrow,.lede),html.x-quiet .page > :not(.eyebrow,.lede,h2) + .eyebrow + .lede + *{margin-top:16px!important}
+html.x-quiet .page > .eyebrow, html.x-quiet .page > .lede, html.x-quiet .dhint, html.x-quiet .setrow span small, html.x-quiet .swrow > div > span small,
+html.x-quiet .ditem small, html.x-quiet #playshint, html.xin .xs-hidden{display:none!important}
+
+/* ---------- 二级页：转场交给 xin.js ---------- */
+html.x-page .sub{transition:none!important}
+html.x-page .sub.xin-out{transform:none}
+.xin-dim{position:absolute;inset:0;z-index:15;background:rgba(24,16,10,.14);pointer-events:none;opacity:0}
+
+/* ---------- 水滴：分段和筛选，选中那格底下一颗会滑的水滴；没选中的不再套胶囊框 ---------- */
+html.x-drop .xin-drop,.xv-p .xin-drop{position:relative;isolation:isolate}
+html.x-drop .xin-drop::before,.xv-p .xin-drop::before{content:"";position:absolute;left:0;top:var(--dt,0);height:var(--dh,0);width:var(--dw,0);transform:translateX(var(--dx,0)) scaleY(var(--dy,1));border-radius:999px;background:var(--xin-dropbg);z-index:0;pointer-events:none;box-shadow:0 4px 12px rgba(40,25,15,.12),inset 0 .6px 0 rgba(255,255,255,.6);-webkit-backdrop-filter:blur(8px) saturate(1.6);backdrop-filter:blur(8px) saturate(1.6)}
+html.x-drop .xin-drop > *,.xv-p .xin-drop > *{position:relative;z-index:1}
+html.x-drop .xin-drop.xin-drop > button,html.x-drop .xin-drop.xin-drop > button.on,.xv-p .xin-drop.xin-drop > button,.xv-p .xin-drop.xin-drop > button.on{border-color:transparent!important;background:transparent!important;background-image:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.x-drop .xin-drop.xin-drop > button.on,.xv-p .xin-drop.xin-drop > button.on{color:var(--xa)!important;font-weight:600}
+html.x-drop .xin-drop.xin-drop[data-xd] > button.on,.xv-p .xin-drop.xin-drop[data-xd] > button.on{color:var(--xin-dropfg)!important}
+html.x-drop .xin-drop > button::after{display:none!important}
+
+/* ---------- 滑杆：拇指是家里那片 acer5 枫叶（x-motion.js 按重点色现画，存进 --xin-thumb）；山 · 玻璃下叶子和走过的那段跟字色走，黑白 ---------- */
+html.x-drop input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;height:30px}
+html.x-drop input[type=range]::-webkit-slider-runnable-track{height:2px;border-radius:1px;background:linear-gradient(var(--xin-leaf,var(--xa)),var(--xin-leaf,var(--xa))) 0/var(--p,50%) 100% no-repeat,var(--line)}
+html.x-drop input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-12px;border:0;background:var(--xin-thumb,radial-gradient(circle,var(--xa) 0 40%,transparent 42%)) center/contain no-repeat;filter:drop-shadow(0 2px 2.5px rgb(0 0 0 / .2));transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
+html.x-drop input[type=range]:active::-webkit-slider-thumb{transform:scale(1.3) rotate(18deg)}
+html.x-drop input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radius:0;background:var(--xin-thumb,var(--xa)) center/contain no-repeat}
+
+/* ---------- 聊天 ---------- */
+html.x-chat #chatlog .thinkbar{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;line-height:1;color:var(--hint);padding:6px 0 10px;margin:0;border:0;border-radius:0;background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.x-chat #chatlog .thinkbar svg.i{width:14px;height:14px}
+html.x-chat #chatlog .thinkbar .cv{width:12px;height:12px;opacity:.6}
+html.x-chat .toolnote{font-size:12px;margin:-2px 0 14px 4px;padding:6px 0;cursor:pointer}
+html.x-chat .toolnote span{border-bottom:1px dashed color-mix(in srgb,var(--sub) 40%,transparent)}
+html.x-plus .xin-plus-on svg{transform:rotate(45deg);transition:transform .45s cubic-bezier(.3,1.4,.5,1);color:var(--xa)}
+html.x-plus [data-sub="加号菜单"] svg{transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
+
+/* 浮卡（思考 / 工具）：两边留缝的玻璃；三档 */
+.xin-fscrim{position:absolute;inset:0;z-index:79;background:rgba(20,14,10,.10)}
+.xin-card{position:absolute;left:10px;right:10px;z-index:80;border-radius:30px;display:flex;flex-direction:column;overflow:hidden;touch-action:none;will-change:transform;
+  background:color-mix(in srgb,var(--card) 86%,transparent);-webkit-backdrop-filter:blur(26px) saturate(1.7);backdrop-filter:blur(26px) saturate(1.7);
+  box-shadow:0 18px 50px rgba(40,25,15,.18),inset 0 .6px 0 rgba(255,255,255,.7)}
+.xin-grab{width:38px;height:5px;border-radius:3px;background:var(--line);margin:9px auto 0;flex:none}
+.xin-ch{display:flex;align-items:baseline;justify-content:space-between;padding:12px 22px 6px;flex:none}
+.xin-ch b{font:600 15.5px/1.2 var(--x-serif);color:var(--ink)}
+.xin-ch span{font:500 11px/1 var(--x-mono);color:var(--hint)}
+.xin-cb{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:4px 22px 26px;font-size:15px;line-height:1.85;color:var(--sub);touch-action:pan-y}
+.xin-cb p{margin:0 0 12px}
+.xin-tool{border-top:1px solid var(--line)}
+.xin-tool:first-child{border-top:0}
+.xin-tl{width:100%;display:flex;align-items:center;gap:10px;height:52px;border:0;background:none;color:var(--ink);font:inherit;font-size:14.5px;text-align:left;cursor:pointer;padding:0}
+.xin-tl svg{color:var(--xa);flex:none}
+.xin-tl b{flex:1;font-weight:500}
+.xin-chev{width:8px;height:8px;border-right:1.5px solid var(--hint);border-bottom:1.5px solid var(--hint);transform:rotate(-45deg);transition:transform .35s cubic-bezier(.3,1.4,.5,1);flex:none;display:inline-block}
+.xin-tool.open .xin-chev{transform:rotate(45deg)}
+.xin-td{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s var(--xe-out)}
+.xin-tool.open .xin-td{grid-template-rows:1fr}
+.xin-td > div{overflow:hidden;font-size:13px;line-height:1.7}
+.xin-td p{margin:0 0 8px 22px}
+.xin-td p.sw{color:var(--ink)}
+
+/* 加号叶 */
+.xin-leaf{position:absolute;inset:0;z-index:70}
+.xin-leaf .xs{position:absolute;inset:0;background:linear-gradient(transparent 0%,color-mix(in srgb,var(--bg) 82%,transparent) 55%);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.xin-leaf .xl{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.xin-leaf .xtip{fill:var(--xa);opacity:.75;transform-box:fill-box}
+.xin-leaf .xv{fill:none;stroke:var(--xa);stroke-opacity:.42;stroke-width:1.3;stroke-linecap:round}
+.xin-leaf .xv.mid{stroke-width:2.2;stroke-opacity:.55}
+.xin-leaf .xi{position:absolute;transform:translate(-50%,-50%);border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;color:var(--ink);width:68px;margin-top:8px}
+.xin-leaf .xd{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--xa);background:color-mix(in srgb,var(--card) 70%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);box-shadow:0 6px 16px rgba(60,35,20,.12),inset 0 .6px 0 rgba(255,255,255,.7);transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
+.xin-leaf .xi:active .xd{transform:scale(.9)}
+.xin-leaf .xd svg{width:21px;height:21px}
+.xin-leaf .xt{font-size:11.5px;line-height:1.2;white-space:nowrap;text-shadow:0 1px 6px var(--bg)}
+.xin-leaf .xg{position:absolute;font:600 13px/1 var(--x-serif);color:var(--xa);pointer-events:none;letter-spacing:.06em}
+
+/* ---------- 搜索框（记事、分层共用） ---------- */
+.xw-search,.xin-search{display:flex;align-items:center;gap:8px;height:42px;border-radius:21px;padding:0 14px;margin:6px 0 4px;color:var(--hint);background:color-mix(in srgb,var(--card) 60%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.xw-search input,.xin-search input{flex:1;min-width:0;border:0;background:none;outline:none;font:inherit;font-size:16px;color:var(--ink)}
+.xi2{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;flex:none}
+
+/* ---------- 记事 ---------- */
+html.x-write #p-write > .grid{display:none!important}
+.xw{position:relative;padding-bottom:20px}
+.xw-search.mini{width:42px;padding:0;justify-content:center;cursor:pointer}
+.xw-search{position:absolute;right:0;width:calc(100% - var(--xw-tw,0px));z-index:6;margin:0!important;transition:width .45s var(--xe-out),padding .3s}
+.xw-search.mini input{width:0;flex:0 0 0;padding:0}
+.xw-search:not(.mini){background:var(--card)}
+.xw-fan{position:relative;height:116px;margin:2px -16px 0;overflow:hidden;touch-action:pan-y;cursor:grab}
+.xw-fin{position:absolute;left:50%;top:8px;width:0;height:0}
+.xw-k{position:absolute;left:-32px;top:0;width:64px;border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;transform-origin:32px 26px;color:var(--sub);font:inherit}
+.xw-lf{color:var(--line);transition:color .4s}
+.xw-k b{font:600 13.5px/1 var(--x-serif)}
+.xw-k.on{color:var(--ink)}
+.xw-k.on .xw-lf{color:var(--xa)}
+.xw-dwrap{position:sticky;top:0;z-index:5;margin:0 -16px;background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);touch-action:pan-x;overflow:hidden;transition:opacity .3s}
+.xw-dwrap.dim{opacity:.25;pointer-events:none}
+.xw-days{display:flex;overflow-x:auto;padding:6px 12px 0;scrollbar-width:none;direction:rtl;scroll-snap-type:x proximity;cursor:grab;-webkit-user-select:none;user-select:none}
+.xw-days::-webkit-scrollbar{display:none}
+.xw-days.grabbing{cursor:grabbing;scroll-snap-type:none}
+.xw-days[hidden],.xw-month[hidden]{display:none!important}
+.xw-d{direction:ltr;position:relative;flex:none;width:44px;height:58px;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:5px;padding:6px 0 0;color:var(--ink);cursor:pointer;font:inherit;scroll-snap-align:center;-webkit-tap-highlight-color:transparent}
+.xw-d i{font:500 10px/1 var(--x-mono);font-style:normal;color:var(--hint)}
+.xw-d.today i{font:600 10.5px/1 var(--x-serif);color:var(--xa)}
+.xw-d b{font:600 16px/1 var(--x-serif);transition:color .3s}
+.xw-d.none b{color:var(--hint);font-weight:400}
+/* 写了多少：一道短线，越多越长越深 */
+.xw-d s{display:block;height:2px;width:calc(5px + var(--n,1) * 3px);border-radius:1px;background:var(--xa);opacity:calc(.28 + var(--n,1) * .14);text-decoration:none;margin-top:2px;transition:opacity .25s,transform .35s var(--xe-out)}
+.xw-d s.z{opacity:0}
+/* 选中：那道线收起来，换成一片叶子 */
+.xw-d em{position:absolute;left:50%;bottom:5px;transform:translateX(-50%);line-height:0;color:var(--xa);opacity:0;transition:opacity .25s}
+.xw-d.on b{color:var(--xa)}
+.xw-d.on s{opacity:0;transform:scaleX(.2)}
+.xw-d.on em{opacity:1}
+.xw-mo{direction:ltr;flex:none;align-self:center;writing-mode:vertical-rl;font:600 11px/1 var(--x-serif);letter-spacing:.12em;color:var(--sub);padding:2px 5px;margin:0 2px;border-right:1px solid var(--line)}
+/* 底下那根小横线：点 / 往下拉展开成一个月 */
+.xw-grab{display:block;width:100%;height:16px;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.xw-grab i{display:block;width:28px;height:3px;border-radius:2px;background:var(--line);margin:4px auto 0;transition:width .35s var(--xe-out),background .3s}
+.xw-grab:hover i,.xw-dwrap.open .xw-grab i{width:40px;background:color-mix(in srgb,var(--xa) 40%,var(--line))}
+.xw-month{padding:8px 14px 0}
+.xw-mh{display:flex;align-items:center;justify-content:space-between;padding:0 2px 8px}
+.xw-mh b{font:600 15px/1 var(--x-serif);color:var(--ink)}
+.xw-mp{width:40px;height:32px;border:0;background:none;display:grid;place-items:center;cursor:pointer}
+.xw-mp .xin-chev{border-color:var(--sub)}
+.xw-mp[data-m="-1"] .xin-chev{transform:rotate(135deg)}
+.xw-mp[disabled]{opacity:.2;cursor:default}
+.xw-wk{display:grid;grid-template-columns:repeat(7,1fr);font:500 10px/1 var(--x-mono);color:var(--hint);text-align:center;padding-bottom:6px}
+.xw-grid{display:grid;grid-template-columns:repeat(7,1fr)}
+.xw-grid .xw-d{width:auto;height:44px;padding-top:7px;gap:6px}
+.xw-grid .xw-d.fut{opacity:.3;cursor:default}
+.xw-open[hidden]{display:none!important}
+.searching .xw-dwrap,.searching .xw-fan{opacity:.35}
+.xw-list{margin-top:6px;min-height:120px}
+.xw-e{position:relative;padding:14px 0 14px 18px;border-top:1px solid var(--line);cursor:pointer;overflow:hidden}
+.xw-e:first-child{border-top:0}
+.xw-e::before{content:"";position:absolute;left:2px;top:21px;width:7px;height:7px;border-radius:50%;box-shadow:0 0 0 1.5px var(--qing,#4f7a72)}
+.xw-e.she::before{background:var(--xa);box-shadow:none}
+.xw-m{display:flex;gap:10px;align-items:baseline;margin-bottom:4px}
+.xw-tag{font-size:12px;color:var(--sub)}
+.xw-t{font:500 11px/1 var(--x-mono);color:var(--hint)}
+.xw-ti{font:600 16.5px/1.4 var(--x-serif);margin:0 0 3px;color:var(--ink)}
+.xw-x{margin:0;font-size:15px;line-height:1.75;color:var(--ink)}
+.xw-x.long{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.xw-e.open .xw-x{-webkit-line-clamp:unset;display:block}
+.xw-re{display:inline-block;margin-top:6px;font-size:12px;color:var(--xa)}
+.xw-none{display:grid;place-items:center;height:110px;color:var(--line)}
+.xw-open{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:48px;margin-top:14px;border:0;border-radius:24px;background:color-mix(in srgb,var(--xa) 12%,transparent);color:var(--xa);font:inherit;font-size:14.5px;cursor:pointer}
+.xw-open .xin-chev{border-color:var(--xa)}
+
+/* ---------- 记忆 ---------- */
+html.x-mem #p-mem > .grid,html.x-mem #p-mem > .card{display:none!important}
+.xm-n{display:flex;align-items:baseline;gap:8px;margin:-4px 0 0}
+.xm-n b{font:600 26px/1 var(--x-serif);font-variant-numeric:tabular-nums}
+.xm-n span{font:600 12px/1 var(--x-mono);color:var(--xa)}
+@keyframes xtw{50%{fill-opacity:.45}}
+@keyframes xsap{0%{stroke-dashoffset:16;opacity:0}10%{opacity:.85}70%{opacity:.7}100%{stroke-dashoffset:-240;opacity:0}}
+.scr{font-family:var(--x-mono)!important}
+@keyframes xsway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+
+/* 分层那页 */
+html.x-layer #layerlist .dday{transition:none}
+.xin-dt{cursor:pointer;display:flex;align-items:center;gap:8px}
+.xin-dn{font:500 11px/1 var(--x-mono);font-style:normal;color:var(--hint);margin-left:auto}
+.xin-dt::after{content:"";width:7px;height:7px;border-right:1.5px solid var(--hint);border-bottom:1.5px solid var(--hint);transform:rotate(45deg);transition:transform .35s cubic-bezier(.3,1.4,.5,1);margin:0 4px 3px 0}
+.dday.xin-fold .xin-dt::after{transform:rotate(-45deg)}
+.dday.xin-fold:not(.xin-q) .dit{display:none!important}
+.xin-acts{display:none;gap:6px;flex-wrap:wrap;margin-top:10px}
+.dit.open .xin-acts,.dit.editing .xin-acts{display:flex}
+.xin-acts button{height:34px;padding:0 13px;border-radius:17px;border:0;background:color-mix(in srgb,var(--xa) 11%,transparent);color:var(--xa);font:inherit;font-size:13px;cursor:pointer}
+.xin-acts button.del{background:none;color:var(--hint)}
+.xin-acts button.sure{background:var(--xa);color:var(--xa-ink)}
+.xin-acts button.ok{background:var(--xa);color:var(--xa-ink)}
+.dit.editing .tx{outline:none;background:color-mix(in srgb,var(--xa) 6%,transparent);border-radius:8px;padding:4px 6px;margin:0 -6px}
+
+/* ---------- 工作本 ---------- */
+html.x-wb #wbchips,html.x-wb #wbgrp,html.x-wb #wblist{display:none!important}
+.xwb .chips{margin-bottom:0}
+.xwb .chips2{padding-bottom:6px}
+.xwb-list{margin-top:8px}
+.xwb-r{display:flex;gap:12px;align-items:flex-start;padding:14px 0;border-top:1px solid var(--line)}
+.xwb-r:first-child{border-top:0}
+.xwb-b{flex:1;min-width:0}
+.xwb-b b{display:block;font-weight:600;font-size:15.5px;line-height:1.5;position:relative;transition:color .4s}
+.xwb-r.todo .xwb-b b::after{content:"";position:absolute;left:0;top:52%;height:1.5px;width:100%;background:var(--xa);transform:scaleX(0);transform-origin:0 50%;transition:transform .5s var(--xe-out) .15s}
+.xwb-r.done .xwb-b b{color:var(--hint)}
+.xwb-r.done .xwb-b b::after{transform:scaleX(1)}
+.xwb-b p{margin:4px 0;font-size:13.5px;line-height:1.65;color:var(--sub)}
+.xwb-m{display:block;font:500 11px/1.4 var(--x-mono);color:var(--hint);margin-top:4px}
+.xwb-u{display:block;font:500 12px/1.5 var(--x-mono);color:var(--xa);text-decoration:none;margin-top:3px;word-break:break-all}
+.xwb-ck{width:38px;height:38px;margin:-6px 0 0 -6px;border:0;background:none;display:grid;place-items:center;cursor:pointer;color:var(--line);flex:none}
+.xwb-ck svg path:first-child{fill-opacity:0;stroke:var(--hint);stroke-width:1.2;transition:fill-opacity .4s}
+.xwb-r.done .xwb-ck{color:var(--xa)}
+.xwb-r.done .xwb-ck svg path:first-child{fill-opacity:1;stroke:none}
+.xwb-st2{flex:none;height:32px;min-width:52px;padding:0 12px;border-radius:16px;border:0;font:inherit;font-size:12.5px;cursor:pointer;background:var(--line);color:var(--sub);transition:background .35s,color .35s}
+.st-1 .xwb-st2{background:color-mix(in srgb,var(--qing,#4f7a72) 18%,transparent);color:var(--qing,#4f7a72)}
+.st-2 .xwb-st2{background:var(--xa);color:var(--xa-ink)}
+.xwb-cr[hidden]{display:none!important}
+.xwb-cr{display:flex;align-items:center;gap:8px;margin-top:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.xwb-cr span{font:600 12px/1 var(--x-serif);color:var(--xa);flex:none}
+.xwb-cr input{flex:1;min-width:0;border:0;background:none;outline:none;font:inherit;font-size:14px;color:var(--ink)}
+
+/* ---------- 玩具厅 ---------- */
+html.x-toys #playslist{display:none!important}
+html.x-toys .xin-toys .subwrap{padding:0!important}
+.xt-stage{position:relative;overflow:hidden;touch-action:pan-y}
+.xt-water{position:absolute;inset:0;width:100%;height:100%}
+.xt-leaves{position:absolute;inset:0}
+.xt-l{position:absolute;left:0;top:0;width:62px;height:62px;border:0;background:none;padding:0;cursor:pointer;color:var(--xa);will-change:transform}
+.xt-l.him{color:#4f8a7f}
+.xt-rot{position:absolute;inset:0;display:block}
+.xt-leaf{position:absolute;inset:0;filter:drop-shadow(0 calc(3px + var(--lf,0) * 16px) calc(3px + var(--lf,0) * 14px) rgba(30,40,40,calc(.22 + var(--lf,0) * .1)))}
+.xt-art{position:absolute;left:17px;top:13px;opacity:.85}
+.xt-l b{position:absolute;left:50%;top:66px;transform:translateX(-50%);font:600 12.5px/1 var(--x-serif);color:var(--ink);white-space:nowrap;opacity:.85}
+.xt-info{position:sticky;bottom:28px;margin:0 20px;height:64px;border-radius:32px;display:flex;align-items:center;justify-content:space-between;padding:0 10px 0 22px;z-index:5;background:color-mix(in srgb,var(--card) 74%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);box-shadow:0 10px 30px rgba(40,25,15,.14)}
+.xt-info[hidden]{display:none}
+.xt-info b{font:600 18px/1 var(--x-serif)}
+.xt-go{height:44px;padding:0 24px;border-radius:22px;border:0;background:var(--xa);color:var(--xa-ink);font:inherit;font-size:15px;cursor:pointer}
+
+/* ---------- 设置：去掉卡片底，一行一件事，小标题小一号 ---------- */
+html.x-set .sub .setlist{background:transparent!important;box-shadow:none!important;border-radius:0!important;border:0!important;overflow:visible!important}
+html.x-set .sub .setgroup{margin-top:34px}
+html.x-set .sub .setgroup>.eyebrow{font:600 18px/1.3 var(--x-serif)!important;letter-spacing:.02em!important;text-transform:none!important;color:var(--ink)!important;margin:0 0 6px 2px!important;opacity:1!important}
+html.x-set .sub .setgroup:first-of-type{margin-top:12px}
+html.x-set .sub .setrow{padding:14px 2px;border-bottom:1px solid var(--line);border-radius:0;background:transparent!important;font-size:15px;font-weight:400;color:var(--ink)}
+html.x-set .sub .setrow span,html.x-set .sub .swrow>div>span{font-size:15px!important;font-weight:400!important;color:var(--ink)!important;letter-spacing:0}
+html.x-set .sub .swrow{padding:15px 2px;border-bottom:1px solid var(--line);background:transparent!important}
+html.x-set .sub .setrow:last-child,html.x-set .sub .swrow:last-child{border-bottom:0}
+html.x-set .sub .setrow .ic,html.x-set .sub .swrow .ic{background:transparent!important;box-shadow:none!important;color:var(--sub)!important;width:22px;height:22px;border-radius:0}
+html.x-set .sub .setrow .ic svg,html.x-set .sub .swrow .ic svg{stroke:currentColor!important;stroke-width:1.7}
+html.x-set .sub .setrow .ic svg,html.x-set .sub .swrow .ic svg{width:19px;height:19px}
+html.x-set .sub .floatpick{padding-left:30px;margin-top:6px}
+html.x-set .sub .floatpick>button{font-size:13.5px!important;color:var(--sub)}
+
+.xs-me{display:flex;align-items:center;gap:14px;width:100%;border:0;background:none;padding:14px 2px 18px;margin-top:4px;border-bottom:1px solid var(--line);text-align:left;cursor:pointer;color:var(--ink);font:inherit}
+.xs-seal{width:52px;height:52px;border-radius:16px;background:var(--xa);color:var(--xa-ink);display:grid;place-items:center;font:600 22px/1 var(--x-serif);flex:none;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.25)}
+.xs-nm{flex:1;min-width:0}
+.xs-nm b{display:block;font:600 18px/1.2 var(--x-serif)}
+.xs-nm i{display:block;font-style:normal;font-size:13px;color:var(--sub);margin-top:5px}
+.xs-base .ic svg{color:var(--sub)}
+
+
+
+/* ---------- 列表：去掉一张张卡片，变成一行一条、细线隔开，左边一根脉串着 ---------- */
+html.x-list .sub:not(#foodpage) .dit{background:transparent!important;box-shadow:none!important;border-radius:0!important;border:0!important;border-bottom:1px solid var(--line)!important;margin:0!important;padding:13px 2px 14px 0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.x-list .sub:not(#foodpage) .dday .dit:last-child{border-bottom:0!important}
+html.x-list .sub:not(#foodpage) .dit .tx{font-size:15px;line-height:1.72}
+html.x-list .sub:not(#foodpage) .dit .ih{font-size:11px;margin-bottom:4px}
+html.x-list .sub:not(#foodpage) .dit .ih b{color:var(--xa);font-weight:600}
+html.x-list .sub:not(#foodpage) .dday .dt{font:500 11.5px/1 var(--x-mono);letter-spacing:.02em;margin:22px 0 4px}
+html.x-list .sub:not(#foodpage) .dday.today .dt{color:var(--xa)}
+html.x-list .sub:not(#foodpage) .dday.today .dt::before{background:var(--xa)}
+html.x-list .sub:not(#foodpage) .tile,html.x-list .sub:not(#foodpage) .memlayer{-webkit-backdrop-filter:none}
+
+/* ---------- 长按 · 多选 ---------- */
+html.x-lift .popmenu{background:color-mix(in srgb,var(--card) 86%,transparent)!important;-webkit-backdrop-filter:blur(24px) saturate(1.7)!important;backdrop-filter:blur(24px) saturate(1.7)!important;border-radius:18px!important;padding:5px!important;min-width:172px!important;border:0!important;box-shadow:0 18px 46px rgba(40,25,15,.2),inset 0 .6px 0 rgba(255,255,255,.7)!important}
+html.x-lift .popmenu.on{animation:xpop .46s cubic-bezier(.2,1.25,.35,1)!important}
+@keyframes xpop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+html.x-lift .popmenu button{font-size:14px!important;line-height:1.2!important;padding:9px 12px!important;border-radius:13px!important;gap:10px!important}
+html.x-lift .popmenu button svg{width:16px!important;height:16px!important;stroke:var(--sub)!important}
+html.x-lift .popmenu [data-m="selectsome"]:not([hidden]),html.x-lift .popmenu [data-m="pick"]{margin-bottom:7px;position:relative}
+html.x-lift .popmenu [data-m="selectsome"]:not([hidden])::after,html.x-lift .popmenu [data-m="pick"]::after{content:"";position:absolute;left:14px;right:14px;bottom:-4px;height:1px;background:var(--line)}
+html.x-lift .picking .msg{transition:opacity .3s,transform .35s var(--xe-out)}
+html.x-lift .picking .msg:not(.picked){opacity:.42}
+html.x-lift .picking .msg.picked{outline:1.5px solid var(--xa)!important;outline-offset:4px!important;opacity:1;transform:scale(1.015)}
+html.x-lift .selbar{left:12px!important;right:12px!important;border-radius:28px!important;padding:8px 8px 8px 20px!important;gap:6px!important;background:color-mix(in srgb,var(--card) 84%,transparent)!important;-webkit-backdrop-filter:blur(24px) saturate(1.7)!important;backdrop-filter:blur(24px) saturate(1.7)!important;box-shadow:0 14px 40px rgba(40,25,15,.18)!important;border:0!important;align-items:center}
+html.x-lift .selbar b{font:600 15px/1 var(--x-serif)!important;white-space:nowrap}
+html.x-lift .selbar button{border-radius:18px!important;height:38px;padding:0 13px!important;white-space:nowrap;font-size:13.5px!important}
+html.x-lift .selbar button.primary{background:var(--xa)!important;color:var(--xa-ink)!important;border-color:transparent!important}
+
+/* ---------- 三杠：一根枝 + 一页 ---------- */
+html.x-drawer .xd .dbody{padding-top:4px}
+.xd2{display:grid;grid-template-columns:52px minmax(0,1fr);column-gap:8px;margin-top:10px;min-height:440px}
+.xd-rail{position:relative;display:flex;flex-direction:column;gap:4px;padding:6px 0 14px}
+.xd-stem{position:absolute;left:0;top:0;width:52px;pointer-events:none;overflow:visible}
+.xd-stem path{fill:none;stroke:#7a5a3f;stroke-opacity:.5;stroke-width:1.5;stroke-linecap:round}
+html[data-theme="dark"] .xd-stem path,html[data-skin="liquid"]:not([data-glasstone="light"]) .xd-stem path{stroke:#d9c7b0;stroke-opacity:.4}
+.xd-mark{position:absolute;left:3px;top:0;width:26px;height:26px;color:var(--xa);transition:transform .6s cubic-bezier(.3,1.35,.5,1);z-index:2;pointer-events:none}
+.xd-mark svg{display:block}
+.xd-r{position:relative;z-index:1;height:66px;border:0;background:none;padding:0 0 0 22px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--sub);-webkit-tap-highlight-color:transparent}
+.xd-r b{writing-mode:vertical-rl;font:500 15px/1 var(--x-serif);letter-spacing:.32em;transition:color .35s,font-size .35s,letter-spacing .35s}
+.xd-r.on b{color:var(--xa);font-weight:600;font-size:17px;letter-spacing:.24em}
+.xd-r:active b{transform:scale(.94)}
+.xd-pages{position:relative;min-width:0;padding:0 14px 24px 4px}
+.xd-pg h3{display:flex;align-items:baseline;gap:8px;margin:6px 0 12px;font-weight:400}
+.xd-pg h3 b{font:600 27px/1.1 var(--x-serif);color:var(--ink)}
+.xd-pg h3 i{font:500 11px/1 var(--x-mono);font-style:normal;color:var(--hint);letter-spacing:.04em}
+.xd-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px}
+html.x-drawer .xd2 .ditem{display:block!important;width:100%;text-align:left;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;
+  padding:12px 0 11px!important;margin:0!important;font:400 15.5px/1.3 var(--x-serif)!important;color:var(--ink);border-bottom:1px solid var(--line)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .3s}
+html.x-drawer .xd2 .ditem svg{display:none}
+html.x-drawer .xd2 .ditem:active{color:var(--xa)}
+html.x-drawer .xd2 .ditem.xd-cur{color:var(--xa)}
+html.x-drawer .xd2 .ditem[hidden],html.x-drawer .xd2 .ditem[style*="display: none"],html.x-drawer .xd2 .ditem[style*="display:none"],html.x-drawer #drawer .ditem[data-retired]{display:none!important}
+
+/* ---------- 设置第一层 / 美化的小标签 ---------- */
+.xs-nav,html.xin .chips.xs-nav.xin-drop{position:sticky!important;top:0;z-index:5;margin:0 -16px 4px!important;padding:8px 16px 10px!important;background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+
+/* ---------- 玩具打开那一层 ---------- */
+.xt-play{position:absolute;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column}
+.xt-pt{display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 8px}
+.xt-pt b{font:600 16px/1 var(--x-serif)}
+.xt-pt span{width:44px}
+.xt-back{width:44px;height:44px;border-radius:22px;border:0;display:grid;place-items:center;cursor:pointer;background:color-mix(in srgb,var(--card) 70%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.xt-back .xin-chev{transform:rotate(135deg);margin-left:4px;border-color:var(--ink)}
+.xt-play iframe{flex:1;border:0;width:100%;background:var(--bg)}
+
+/* ---------- 版本开关 ---------- */
+.xv-fab{position:fixed;right:0;z-index:200;width:24px;height:40px;margin-top:-20px;opacity:.82;border:0;border-radius:22px 0 0 22px;display:grid;place-items:center;color:#b4452c;cursor:pointer;touch-action:none;
+  background:rgba(255,253,250,.6);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);box-shadow:0 4px 14px rgba(40,25,15,.16),inset 0 .6px 0 rgba(255,255,255,.8)}
+.xv-sc{position:fixed;inset:0;z-index:210;background:rgba(20,14,10,.2)}
+.xv-p{position:fixed;top:10px;bottom:10px;right:10px;width:min(330px,calc(100% - 20px));z-index:211;border-radius:28px;overflow-y:auto;padding:16px 16px 24px;color:#2b2622;font:14px/1.4 -apple-system,"PingFang SC",sans-serif;
+  background:rgba(252,249,244,.86);-webkit-backdrop-filter:blur(28px) saturate(1.7);backdrop-filter:blur(28px) saturate(1.7);box-shadow:0 20px 60px rgba(30,20,10,.25);--xa:#b4452c;--xin-dropbg:#b4452c;--xin-dropfg:#fff;--line:rgba(43,38,34,.12);--sub:#6a6159}
+.xv-p.busy{opacity:.6;pointer-events:none}
+.xv-h{display:flex;align-items:center;justify-content:space-between;margin:2px 2px 10px}
+.xv-h b{font:600 19px/1 "LXGW WenKai","Noto Serif SC",serif}
+.xv-h button{border:0;background:rgba(43,38,34,.07);border-radius:14px;height:30px;padding:0 11px;margin-left:6px;font:inherit;font-size:12.5px;color:#2b2622;cursor:pointer}
+.xv-r{padding:9px 2px;border-top:1px solid rgba(43,38,34,.08)}
+.xv-r > span{display:block;font-size:12.5px;color:#6a6159;margin-bottom:5px}
+.xv-o{display:flex;gap:2px;flex-wrap:wrap;padding:0!important}
+.xv-o button{border:0;background:none;height:32px;padding:0 13px;border-radius:16px;font:inherit;font-size:13.5px;color:#2b2622;cursor:pointer}
+.xv-h .xv-go{background:#b4452c;color:#fff}
+.xv-veil{position:fixed;inset:0;z-index:300;background:var(--bg,#f4efe8);pointer-events:none}
+
+/* ---------- 记忆：剖面 ---------- */
+.xm-stage{margin:6px -16px 0}
+.xm-sec{width:100%;height:auto;display:block;touch-action:pan-y;overflow:visible;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;cursor:pointer}
+.xm-sec .bd.pr .edge{stroke:var(--xa);stroke-opacity:.75}
+.xm-sec .bd.pr .ln{stroke:var(--xa);stroke-opacity:.35}
+.xm-sec .lb.pr .ln2{fill:var(--xa)}
+.xm-sec .core.pre .cm,.xm-sec .core.pre .ct{opacity:0}
+.xm-sec .hit{fill:transparent}
+.xm-sec .edge{fill:none;stroke:var(--ink);stroke-opacity:.42;stroke-width:1;transition:stroke .45s,stroke-opacity .45s}
+.xm-sec .ln{fill:none;stroke:var(--ink);stroke-opacity:.14;stroke-width:.7;transition:stroke .45s,stroke-opacity .45s,stroke-width .45s}
+.xm-sec .bd[data-b="1"] .edge{stroke-width:1.4;stroke-opacity:.55}
+.xm-sec .bd.on .ln{stroke:var(--xa);stroke-opacity:.55;stroke-width:.8}
+.xm-sec .bd.on .edge{stroke:var(--xa);stroke-opacity:.9}
+.xm-sec .bd + .bd.on .edge{stroke-opacity:.9}
+.xm-sec .sl{opacity:.9;stroke:none;fill:var(--xa)}
+.xm-sec .sl.c1{fill:color-mix(in srgb,var(--xa) 68%,#e3a04a)}.xm-sec .sl.c2{fill:color-mix(in srgb,var(--xa) 42%,#e6b35c)}
+.xm-sec .sl.c3{fill:color-mix(in srgb,var(--xa) 76%,#2a1a12)}.xm-sec .sl.c4{fill:color-mix(in srgb,var(--xa) 84%,#f2d6b8)}
+.xm-sec .fl{fill:none;stroke:var(--ink);stroke-opacity:.3;stroke-width:.8;stroke-linejoin:round}
+.xm-sec .bd.on .fl{stroke:var(--xa);stroke-opacity:.6}
+.xm-sec .fos path{fill:color-mix(in srgb,var(--bg) 70%,transparent);stroke:var(--ink);stroke-opacity:.5;stroke-width:1;stroke-linejoin:round}
+.xm-sec .fos .fv{fill:none}
+.xm-sec .fos .fv{stroke-opacity:.22;stroke-width:.7}
+.xm-sec .bd.on .fos path{stroke:var(--xa);stroke-opacity:.85}
+.xm-sec .tk{fill:none;stroke:var(--ink);stroke-opacity:.42;stroke-width:1}
+.xm-sec .bd.on .tk{stroke:var(--xa);stroke-opacity:.9}
+.xm-sec .al{fill:color-mix(in srgb,var(--bg) 55%,transparent);stroke:var(--ink);stroke-opacity:.55;stroke-width:1;stroke-linejoin:round}
+.xm-sec .av{fill:none;stroke:var(--ink);stroke-opacity:.28;stroke-width:.6}
+.xm-sec .bd.air.on .av{stroke:var(--xa);stroke-opacity:.6}
+.xm-sec .wd{fill:none;stroke:var(--ink);stroke-opacity:.16;stroke-width:.8;stroke-linecap:round;stroke-dasharray:46 120 18 90;animation:xwind 14s linear infinite}
+.xm-sec .wd.w1{stroke-dasharray:80 160 12 60;animation-duration:19s;stroke-opacity:.12}
+.xm-sec .wd.w2{stroke-dasharray:30 90 60 140;animation-duration:11s;stroke-opacity:.1}
+.xm-sec .bd.air.on .wd{stroke:var(--xa);stroke-opacity:.35}
+@keyframes xwind{to{stroke-dashoffset:-512}}
+@media (prefers-reduced-motion:reduce){.xm-sec .wd{animation:none}}
+.xm-sec .wt{fill:none;stroke:var(--xa);stroke-opacity:.45;stroke-width:.7}
+.xm-sec .bd.air.on .al{stroke:var(--xa);stroke-opacity:.85}
+.xm-sec .wl{fill:var(--xa);stroke:none;opacity:.92}
+.xm-sec text{paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round}
+.xm-sec .lb .ln2{font:600 15px/1 var(--x-serif);fill:var(--sub);transition:fill .35s}
+.xm-sec .lb .lc{font:500 10.5px/1 var(--x-mono);fill:var(--hint)}
+.xm-sec .lb.on .ln2{fill:var(--xa);font-size:17px}
+.xm-sec .lb.on .lc{fill:var(--xa)}
+.xm-sec .co{cursor:pointer;outline:none}
+.xm-sec .cohit{fill:transparent;stroke:none}
+.xm-sec .co .cn{font:500 13.5px/1 var(--x-serif);fill:var(--ink)}
+.xm-sec .co .cc{font:600 11px/1 var(--x-mono);fill:var(--xa)}
+.xm-sec .co .ca{font:400 14px/1 var(--x-serif);fill:var(--hint)}
+.xm-sec .co:active .cn,.xm-sec .co:focus-visible .cn{fill:var(--xa)}
+.xm-sec .core line{stroke:var(--xa);stroke-width:1}
+.xm-sec .core .cm{stroke-width:2.4;stroke-linecap:round}
+.xm-sec .core .ct{font:500 10px/1 var(--x-mono);fill:var(--xa);stroke-width:4px}
+.xm-read{min-height:96px;margin-top:6px;cursor:pointer}
+.xm-k{display:flex;justify-content:space-between;font:500 11px/1 var(--x-mono);color:var(--hint);margin-bottom:7px;letter-spacing:.03em}
+.xm-k em{font-style:normal;color:var(--xa);font-variant-numeric:tabular-nums}
+.xm-x{font:400 16px/1.72 var(--x-serif);margin:0;color:var(--ink);min-height:54px}
+html.x-set .xs-nav > button{font-size:14px!important}
+html.x-lift .popmenu.on.xin-2col{display:grid!important;grid-template-columns:1fr 1fr;column-gap:2px;min-width:252px!important}
+html.x-lift .popmenu.xin-2col button{padding:9px 10px!important;font-size:13.5px!important;gap:8px!important;margin:0!important}
+html.x-lift .popmenu.xin-2col button::after{display:none!important}
+html.x-lift .vn-menu.xin-2col{display:grid;grid-template-columns:1fr 1fr;width:286px}
+html.x-lift .vn-menu.xin-2col .vn-mi{padding:10px 9px}
+html.x-lift .vn-menu.xin-up{animation-name:xvnIn}
+@keyframes xvnIn{from{opacity:0;transform:translateY(8px) scale(.88)}to{opacity:1;transform:none}}
+
+/* ---------- 玻璃皮肤：铺在壁纸上的东西都垫一层玻璃（原生壳里这几处换系统玻璃：data-native-glass="xin-sheet"） ---------- */
+html.xin[data-skin="liquid"]{--xin-glass:rgba(18,22,28,.42);--xin-glass-edge:inset 0 1px 0 rgba(255,255,255,.16),0 12px 34px -12px rgba(0,0,0,.5)}
+html.xin[data-skin="liquid"][data-glasstone="light"]{--xin-glass:rgba(255,255,255,.46);--xin-glass-edge:inset 0 1px 0 rgba(255,255,255,.7),0 10px 30px -12px rgba(20,24,30,.35)}
+html.xin[data-skin="liquid"] .xm-stage,html.xin[data-skin="liquid"] .xm-read{background:var(--xin-glass);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);box-shadow:var(--xin-glass-edge)}
+html.xin[data-skin="liquid"] .xm-stage{margin:8px -6px 0;border-radius:26px;overflow:hidden}
+html.xin[data-skin="liquid"] .xm-read{margin:10px -6px 0;padding:14px 16px 12px;border-radius:22px}
+html.xin[data-skin="liquid"] .xm-sec text{stroke:none}
+html.xin[data-skin="liquid"] .xw-dwrap,html.xin[data-skin="liquid"] .xs-nav,html.xin[data-skin="liquid"] .chips.xs-nav.xin-drop{background:var(--xin-glass)!important;box-shadow:var(--xin-glass-edge);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6)}
+
+/* ---------- 摊平：二级页 ---------- */
+.xf-gone{display:none!important}
+html.x-quiet .sub .lede,html.x-quiet #memeSay{display:none!important}
+html.x-flat .sub.xf .eyebrow{font:600 17px/1.3 var(--x-serif)!important;letter-spacing:.01em!important;text-transform:none!important;color:var(--ink)!important;margin:26px 0 8px!important;opacity:1!important}
+html.x-flat .sub.xf .subwrap > .eyebrow:first-child,html.x-flat .sub.xf .subwrap > p:first-child + .eyebrow{margin-top:10px!important}
+html.x-flat .sub.xf :is(.card,.poster,.stub) .eyebrow{font:600 13px/1.4 var(--x-serif)!important;color:var(--sub)!important;margin:16px 0 6px!important}
+html.x-flat .sub.xf :is(.card,.starcard,.stat,.hcard,.dcard,.meme,.memlayer,.poster,.infobox,.longtext,.rar,.note,.silkcard,.stub,#whylist,.callrow){background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;margin-left:0!important;margin-right:0!important;padding-left:0!important;padding-right:0!important}
+html.x-flat .sub.xf :is(.card,.starcard,.meme,.memlayer,.rar,.hcard,.dcard,.note,.infobox,.poster,.callrow){border-bottom:1px solid var(--line)!important;margin-top:0!important;margin-bottom:0!important;padding-top:16px!important;padding-bottom:16px!important}
+html.x-flat .sub.xf :is(.card,.starcard,.meme,.memlayer,.rar,.hcard,.dcard,.note,.infobox):last-child{border-bottom:0!important}
+/* 数字：并排的几格，中间一根细竖线 */
+html.x-flat .sub.xf .stats,html.x-flat .sub.xf #misstop{display:flex!important;gap:0!important;margin:8px 0 6px!important}
+html.x-flat .sub.xf .stats > .stat,html.x-flat .sub.xf #misstop > .hcard{flex:1;padding:6px 0 10px!important;border-bottom:0!important}
+html.x-flat .sub.xf .stats > .stat + .stat,html.x-flat .sub.xf #misstop > .hcard + .hcard{border-left:1px solid var(--line)!important;padding-left:18px!important}
+html.x-flat .sub.xf .stat .k{font-size:12px!important;color:var(--sub)!important;letter-spacing:.02em}
+html.x-flat .sub.xf .stat .v{font:600 30px/1.15 var(--x-serif)!important;color:var(--ink)!important;letter-spacing:-.01em}
+html.x-flat .sub.xf .stat .v span{font-size:15px;color:var(--hint)}
+html.x-flat .sub.xf .stat .n{font-size:12px!important;color:var(--hint)!important}
+/* 输入框：只留一条底线 */
+html.x-flat .sub.xf :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]),textarea):not(.xin-search input){background:transparent!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;padding:11px 2px!important;font-size:15px!important;color:var(--ink);outline:none;transition:border-color .3s}
+html.x-flat .sub.xf :is(input,textarea):focus{border-bottom-color:var(--xa)!important}
+html.x-flat .sub.xf textarea{min-height:64px;resize:none}
+html.x-flat .sub.xf .poster .row{margin-top:14px!important}
+html.x-flat .sub.xf .poster .go,html.x-flat .sub.xf #memeSave{height:36px;padding:0 18px!important;border-radius:18px!important;font-size:14px!important}
+/* 梗 */
+html.x-flat .sub.xf .meme h3{font:600 17px/1.35 var(--x-serif)!important;margin:0 0 4px!important}
+html.x-flat .sub.xf .meme p{font-size:15px!important;line-height:1.7!important;margin:0!important;color:var(--ink)}
+html.x-flat .sub.xf .meme .ctx{font-size:12px!important;color:var(--hint)!important;margin-top:4px!important}
+html.x-flat .sub.xf .meme .foot{display:flex!important;align-items:center;gap:12px;margin-top:8px!important;padding:0!important;border:0!important}
+html.x-flat .sub.xf .meme .foot .al{font:500 11.5px/1.4 var(--x-mono);color:var(--sub)}
+html.x-flat .sub.xf .meme .hit{background:none!important;box-shadow:none!important;padding:0!important;margin-left:auto;font:500 11.5px/1.4 var(--x-mono)!important;color:var(--xa)!important;border-radius:0!important}
+html.x-flat .sub.xf .mact button{background:none!important;border:0!important;box-shadow:none!important;padding:6px 0!important;font-size:13px!important;color:var(--sub)!important}
+/* 收藏 */
+html.x-flat .sub.xf .starcard .ask{background:none!important;border:0!important;border-left:2px solid var(--line)!important;border-radius:0!important;padding:0 0 0 10px!important;margin:6px 0!important;font-size:13px;color:var(--sub)}
+html.x-flat .sub.xf .starcard .tx{font-size:15px;line-height:1.75}
+/* 颜文字 */
+html.x-flat .sub.xf .kmgrid button,html.x-flat #kmpage .kmgrid button{background:transparent!important;box-shadow:none!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important}
+/* 鱼篓：每档一行 */
+html.x-flat .sub.xf .rar{padding-top:4px!important;padding-bottom:4px!important}
+html.x-flat .sub.xf .rarhead{background:none!important;padding:10px 0!important}
+/* 原因那本 */
+html.x-flat .sub.xf #whylist .why{padding:10px 0!important;border-bottom:1px solid var(--line)}
+html.x-flat #botpage .card button{background:transparent!important;border:0!important;box-shadow:none!important;color:var(--sub)!important;border-radius:17px!important;font-size:13.5px!important;min-height:34px}
+html.x-flat #botpage .card button.on,html.x-flat #botpage .card button[aria-pressed="true"]{background:var(--xin-dropbg)!important;color:var(--xin-dropfg)!important}
+html.x-flat #kmpage .fy-kaomoji-value{background:transparent!important;box-shadow:none!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important}
+html.x-flat #kmpage .fy-kaomoji nav button{border:0!important;border-radius:16px!important}
+html.x-flat #kmpage .fy-kaomoji nav button.current{background:var(--xin-dropbg)!important;color:var(--xin-dropfg)!important}
+html.x-flat #kmpage .fy-kaomoji-order{border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important}
+html.x-flat .sub.xf .poster .row{display:flex;justify-content:flex-end}
+html.x-flat #botpage .card button[style*="maple-soft"]{background:var(--xin-dropbg)!important;color:var(--xin-dropfg)!important}
+html.x-flat #kmpage .fy-kaomoji{background:transparent!important;box-shadow:none!important;border:0!important;padding:0!important}
+html.x-quiet #kmpage .fy-kaomoji header small{display:none!important}
+
+/* ---------- 收着的东西不留影子 ----------
+   框外右边叠着五十多张没打开的二级页，每页左上角的返回键都带一点影子，五十几层叠在同一个位置，
+   从框的右缘渗进来就是右上角那块灰；底下四张抽屉、左边的三杠也一样会从边上渗影子。没打开的时候整块藏起来。 */
+html.xin .sub:not(.on):not(.xin-out){visibility:hidden}
+html.xin:not(.x-page) .sub{transition:transform .22s var(--e-in),visibility 0s linear .24s}
+html.xin:not(.x-page) .sub.on{transition:transform .3s var(--e-out),visibility 0s}
+html.xin .drawer:not(.on){visibility:hidden;transition:transform .22s var(--e-in),visibility 0s linear .23s}
+html.xin .drawer.on{visibility:visible;transition:transform .3s var(--e-out),visibility 0s}
+html.xin .sheet:not([style*="translateY"]),html.xin .sheet[style*="translateY(100%)"]{visibility:hidden;transition:transform .42s var(--spring-soft),visibility 0s linear .43s}
+html.xin .sheet[style*="translateY"]:not([style*="translateY(100%)"]){visibility:visible;transition:transform .42s var(--spring-soft),visibility 0s}
+html.xin .sheet.dragging{transition:none!important}
+
+/* ---------- 三杠 · 分组折叠 ---------- */
+.xd-fold .xd-g{border-bottom:1px solid var(--line)}
+.xd-fold .xd-h{width:100%;display:flex;align-items:center;gap:10px;height:56px;border:0;background:none;color:var(--ink);cursor:pointer;padding:0 10px;font:inherit}
+.xd-fold .xd-h b{flex:1;text-align:left;font:600 18px/1 var(--x-serif)}
+.xd-fold .xd-n{font:500 11px/1 var(--x-mono);color:var(--hint)}
+.xd-fold .xd-h .xin-chev{transform:rotate(-45deg)}
+.xd-fold .xd-g.open .xd-h .xin-chev{transform:rotate(45deg)}
+.xd-fold .xd-b{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s var(--xe-out)}
+.xd-fold .xd-g.open .xd-b{grid-template-rows:1fr}
+.xd-fold .xd-in{overflow:hidden;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:8px;padding:0 10px}
+.xd-fold .xd-g.open .xd-in{padding-bottom:10px}
+html.x-drawer .xd-fold .ditem[style*="display:none"],html.x-drawer .xd-fold .ditem[data-retired]{display:none!important}
+html.x-drawer .xd-fold .ditem{display:block!important;text-align:left;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:10px 0!important;margin:0!important;font:400 15px/1.3 var(--x-serif)!important;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.x-drawer .xd-fold .ditem svg{display:none}
+html.x-drawer .xd-fold .ditem:active,html.x-drawer .xd-fold .ditem.xd-cur{color:var(--xa)}
+
+/* ---------- 加号 · 列表 ---------- */
+.xp-list{position:absolute;inset:0;z-index:70}
+.xp-sc{position:absolute;inset:0;background:color-mix(in srgb,var(--bg) 62%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3)}
+.xp-cols{position:absolute;left:18px;right:18px;display:grid;grid-template-columns:1fr 1fr;column-gap:14px;align-items:end;pointer-events:none}
+.xp-c{display:flex;flex-direction:column;gap:14px}
+.xp-g{display:flex;flex-direction:column}
+.xp-n{font:500 11.5px/1 var(--x-serif);color:var(--hint);letter-spacing:.08em;padding:0 0 6px 2px}
+.xp-r{pointer-events:auto;display:flex;align-items:center;gap:12px;height:40px;border:0;background:none;padding:0 6px 0 2px;margin:0 -6px 0 -2px;border-radius:12px;color:var(--ink);font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .2s}
+.xp-r i{width:32px;height:32px;flex:none;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--card) 80%,transparent);box-shadow:0 1px 2px rgba(40,25,15,.06),inset 0 .5px 0 rgba(255,255,255,.7);color:var(--xa)}
+.xp-r i svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.xp-r b{font-weight:500;font-size:15px;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xp-r:active,.xp-r.hit{background:color-mix(in srgb,var(--xa) 10%,transparent)}
+.xp-r.hit i{background:var(--xa);color:var(--xa-ink)}
+
+/* ---------- 加号 · 格子 ---------- */
+.xg-card .xin-ch{display:none}
+.xg-w{padding:4px 18px 18px}
+.xg-row{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.xg-row:first-child{border-top:0}
+.xg-n{flex:none;width:30px;padding-top:6px;font:500 12px/1.3 var(--x-serif);color:var(--hint);writing-mode:vertical-rl;letter-spacing:.2em}
+.xg-is{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));row-gap:4px}
+.xg-i{display:flex;flex-direction:column;align-items:center;gap:7px;padding:8px 2px;border:0;background:none;border-radius:14px;color:var(--ink);font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .2s,transform .2s}
+.xg-i i{display:grid;place-items:center;height:26px;color:var(--xa)}
+.xg-i i svg{width:23px;height:23px;stroke:currentColor;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.xg-i b{font-weight:400;font-size:12px;line-height:1.2;color:var(--sub);white-space:nowrap}
+.xg-i:active{background:color-mix(in srgb,var(--xa) 10%,transparent);transform:scale(.94)}
+
+/* ---------- 美化：枫叶那一块的小提示收起来，「现在看一眼」不用灰底 ---------- */
+html.x-quiet div:has(> #wpeek) > small{display:none!important}
+html.x-set div:has(> #wpeek){justify-content:flex-end!important}
+html.x-set #wpeek{background:transparent!important;color:var(--xa)!important;padding:0 2px!important;min-height:32px!important;font-size:13.5px!important}
+
+/* ===== 工作记录（聊天浮卡 + 工作本「记录」同一套） ===== */
+.xr-list{position:relative}
+.xr{position:relative}
+.xr:not(:last-child)::before{content:"";position:absolute;left:11.5px;top:33px;bottom:-11px;width:1px;background:var(--line);pointer-events:none}
+.xr-h{width:100%;display:flex;align-items:center;gap:10px;min-height:44px;padding:0;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.xr.flat .xr-h{cursor:default}
+.xr-n{width:24px;height:24px;flex:none;display:grid;place-items:center;color:var(--xa)}
+.xr-n svg{transform-origin:50% 62%}
+.xr-n svg path:first-child{fill-opacity:0;stroke:currentColor;stroke-width:1.1;transition:fill-opacity .35s}
+.xr.open .xr-n svg path:first-child,.xr.flat .xr-n svg path:first-child{fill-opacity:1;stroke:none}
+.xr-h b{flex:1;min-width:0;font:500 15px/1.45 var(--x-serif);color:var(--ink)}
+.xr-h code{font:500 10.5px/1 var(--x-mono);color:var(--hint);letter-spacing:.02em;max-width:34%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xr-h time{font:500 11px/1 var(--x-mono);color:var(--hint);font-variant-numeric:tabular-nums}
+.xr-h .xin-chev{margin:0 4px 3px 2px;width:7px;height:7px}
+.xr.open .xr-h .xin-chev{transform:rotate(45deg)}
+.xr-d{margin-left:34px}
+.xr-di{padding:0 0 12px}
+.xr-di p{margin:0 0 6px;font-size:13.5px;line-height:1.7;color:var(--sub);display:flex;gap:8px}
+.xr-di p span{font:500 12px/1.9 var(--x-mono);color:var(--xa);flex:none}
+.xr-di p.xr-out{color:var(--ink)}
+.xr-di p.xr-body{display:block;color:var(--sub)}
+.xr-wrap{padding-top:4px}
+.xr-all{display:flex;align-items:center;gap:6px;margin:10px 0 0 34px;padding:6px 0;border:0;background:none;font:500 12px/1 var(--x-mono);color:var(--hint);cursor:pointer}
+.xr-all .xin-chev{width:6px;height:6px;margin-top:1px}
+.xr-card .xin-cb{padding-bottom:18px}
+/* 工作本 · 记录 */
+.xr-day{margin-top:6px}
+.xr-day + .xr-day{margin-top:18px}
+.xr-day h4{display:flex;align-items:baseline;gap:8px;margin:0 0 4px;padding:8px 0 6px;position:sticky;top:0;z-index:2;background:var(--bg)}
+html.xin[data-skin="liquid"] .xr-day h4{background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.xr-day h4 b{font:600 16px/1.2 var(--x-serif);color:var(--ink)}
+.xr-day h4 span{font:500 11px/1 var(--x-mono);color:var(--hint)}
+.xr-turn{margin:2px 0 6px}
+.xr-say{display:flex;align-items:baseline;gap:0;width:100%;padding:8px 0 2px;border:0;background:none;text-align:left;cursor:pointer;font:inherit;color:var(--sub)}
+.xr-say time{font:500 11px/1 var(--x-mono);color:var(--hint);width:44px;flex:none;font-variant-numeric:tabular-nums}
+.xr-say span{flex:1;min-width:0;font-size:13px;line-height:1.5;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xr-say .xin-chev{width:6px;height:6px;margin-right:5px}
+.xr-say:active span{color:var(--xa)}
+
+/* ===== 一起看书：书封书架 ===== */
+html.xin .xin-book .lhentry{display:flex;align-items:center;background:none;box-shadow:none;border-radius:0;padding:10px 2px 16px;margin:6px 0 10px;border-bottom:1px solid var(--line)}
+html.xin .xin-book .lhentry > b,html.xin .xin-book .lhentry > span:not(.xb-go){display:none}
+html.xin .xin-book .xb-go{display:flex;align-items:baseline;gap:10px;width:100%}
+html.xin .xin-book .xb-go b{flex:1;min-width:0;font:600 22px/1.25 var(--x-serif);color:var(--ink);letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.xin .xin-book .xb-go i{font:500 11.5px/1 var(--x-mono);font-style:normal;color:var(--xa);letter-spacing:.06em}
+html.xin .xin-book .xb-go .xin-chev{border-color:var(--xa);width:7px;height:7px;margin-right:4px}
+html.xin .xin-book #booklist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:16px;row-gap:20px;grid-auto-flow:row dense;margin:6px 0 4px;padding:4px 2px 0}
+html.xin .xin-book #booklist > #chaplist{grid-column:1/-1}
+html.xin .xin-book .bookrow{position:relative;display:flex;flex-direction:column;gap:9px;min-width:0;transition:opacity .4s var(--xe-out)}
+html.xin .xin-book #booklist.xb-has .bookrow:not(.xb-on){opacity:.45}
+html.xin .xin-book .bookcard{position:relative;display:block;aspect-ratio:2/3;width:100%;margin:0;padding:0;border:0;border-radius:3px 9px 9px 3px;overflow:hidden;
+  background:color-mix(in srgb,var(--xa) var(--k,18%),var(--bg));
+  box-shadow:inset 6px 0 0 color-mix(in srgb,var(--ink) 8%,transparent),inset 7px 0 0 color-mix(in srgb,#fff 40%,transparent),0 1px 1px rgba(40,20,10,.08),0 10px 20px -12px rgba(40,20,10,.45);
+  transition:transform .5s var(--xe-out),box-shadow .5s var(--xe-out)}
+html.xin .xin-book .bookcard.cur{border-left:0}
+html.xin .xin-book .bookrow.xb-on .bookcard{transform:translateY(-6px) rotate(-1.5deg);box-shadow:inset 6px 0 0 color-mix(in srgb,var(--ink) 8%,transparent),inset 7px 0 0 color-mix(in srgb,#fff 40%,transparent),0 2px 3px rgba(40,20,10,.1),0 18px 28px -12px rgba(40,20,10,.5)}
+html.xin .xin-book .bookcard:active{transform:scale(.97)}
+html.xin .xin-book .bookcard b{position:absolute;top:12px;right:9px;max-height:calc(100% - 52px);writing-mode:vertical-rl;font:600 15px/1.3 var(--x-serif);letter-spacing:.16em;color:var(--ink);overflow:hidden}
+html.xin .xin-book .bookcard .au{position:absolute;left:14px;right:8px;bottom:14px;margin:0;font-size:10.5px;line-height:1.35;color:var(--sub);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+html.xin .xin-book .bookcard .pg{display:none}
+html.xin .xin-book .bookcard.cur::before{content:"";position:absolute;left:13px;top:12px;width:6px;height:6px;border-radius:50%;background:var(--xa)}
+html.xin .xin-book .xb-bar{position:absolute;left:7px;right:0;bottom:0;height:3px;background:color-mix(in srgb,var(--ink) 9%,transparent)}
+html.xin .xin-book .xb-me{position:absolute;left:0;top:0;bottom:0;width:calc(var(--me,0) * 100%);background:var(--ink);opacity:.7}
+html.xin .xin-book .xb-qf{position:absolute;bottom:3px;left:calc(var(--qf,0) * 100%);transform:translateX(-50%);color:color-mix(in srgb,var(--xa) 75%,var(--ink));line-height:0}
+html.xin .xin-book .xb-meta{display:flex;flex-direction:column;gap:4px;padding:0 1px;min-width:0}
+html.xin .xin-book .xb-n{display:flex;align-items:baseline;gap:6px;font:500 10.5px/1.3 var(--x-mono);color:var(--hint);white-space:nowrap}
+html.xin .xin-book .xb-n b{font-weight:500;color:var(--sub)}
+html.xin .xin-book .xb-n i{font-style:normal;color:var(--xa)}
+html.xin .xin-book .xb-n em{font-style:normal}
+html.xin .xin-book .bkcur{position:static;align-self:flex-start;border:0;background:none;border-radius:0;padding:2px 0;font:500 12px/1.3 var(--x-serif);color:var(--hint);cursor:pointer}
+html.xin .xin-book .bkcur.on{background:none;color:var(--xa);font-weight:600}
+/* 目录：从这一排底下长出来，顶上一个小尖对着那本 */
+html.xin .xin-book #booklist #chaplist{position:relative;margin:2px 0 6px;padding:12px 0 2px;border-left:0;border-top:1px solid color-mix(in srgb,var(--xa) 45%,var(--line))}
+html.xin .xin-book #booklist #chaplist::before{content:"";position:absolute;top:-7px;left:var(--nx,50%);transform:translateX(-50%);border:6px solid transparent;border-top:0;border-bottom:7px solid color-mix(in srgb,var(--xa) 45%,var(--line))}
+html.xin .xin-book .chap{padding:11px 2px;font:400 14.5px/1.45 var(--x-serif);gap:12px}
+html.xin .xin-book .chap .n{min-width:24px;font:500 11px/1 var(--x-mono);color:var(--hint)}
+html.xin .xin-book .chap .who{font:500 11px/1 var(--x-mono);color:var(--xa)}
+html.xin .xin-book .chap:last-child,html.xin .xin-book .chap:has(+ .chapfold){border-bottom:0}
+html.xin .xin-book .chapfold:first-child{display:none}
+html.xin .xin-book .chapfold{text-align:center;font:500 11.5px/1 var(--x-mono);color:var(--hint);padding:14px 0 6px;border-top:1px solid var(--line)}
+/* 划过线的书：一行一本 */
+html.xin .xin-book .wxsec{padding:28px 2px 4px;font:600 15px/1.2 var(--x-serif);letter-spacing:.04em;color:var(--ink)}
+html.xin .xin-book .wxsec i{font:500 11px/1 var(--x-mono);color:var(--hint)}
+html.xin .xin-book .wxentry{background:none;box-shadow:none;border-radius:0;margin:0;padding:14px 2px;border-top:1px solid var(--line)}
+html.xin .xin-book .wxsec + .wxentry{border-top:0}
+html.xin .xin-book .wxentry b{font:500 15px/1.45 var(--x-serif)}
+html.xin .xin-book .wxentry .au{font-size:11.5px}
+html.xin .xin-book .wxentry .n{font:500 11px/1.4 var(--x-mono);color:var(--hint);margin-top:6px}
+/* 玻璃皮肤：书封是一块块带色的玻璃 */
+html.xin[data-skin="liquid"] .xin-book .bookcard{background:color-mix(in srgb,var(--xa) var(--k,18%),rgba(255,255,255,.06));-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);box-shadow:inset 6px 0 0 rgba(255,255,255,.08),inset 0 0 0 .5px rgba(255,255,255,.22),0 10px 22px -12px rgba(0,0,0,.5)}
+html.xin[data-skin="liquid"] .xin-book .bookcard b{color:var(--ink)}
+
+/* ===== 共读书单（她的共读页）：去泡泡卡、去胶囊 ===== */
+html.xin.x-book #lhpage [data-lh-view="shelf"] > div[style*="position: relative"] > button:first-child{background:none!important;box-shadow:none!important;border-radius:0!important;border-left:0!important;margin:0!important;padding:16px 2px!important;border-bottom:1px solid var(--line)!important}
+html.xin.x-book #lhpage [data-lh-view="shelf"] > div[style*="position: relative"] > button:first-child b{font-family:var(--x-serif)!important;font-weight:600!important;font-size:16px!important}
+html.xin.x-book #lhpage [data-lh-view="shelf"] > div[style*="position: relative"] > button:first-child span[style*="height: 5px"]{height:2px!important;border-radius:0!important}
+html.xin.x-book #lhpage [data-lh-view="shelf"] > div[style*="position: relative"] > button:first-child span[style*="height: 5px"] > i{border-radius:0!important}
+html.xin.x-book #lhpage [data-lh-view="shelf"] > div[style*="position: relative"] > button:first-child span[style*="height: 5px"] > i + i{width:2px!important;top:-4px!important;bottom:-4px!important}
+html.xin.x-book #lhpage [data-lh-view="shelf"] > div[style*="position: relative"] > button:nth-child(2){background:none!important;border:0!important;border-radius:0!important;padding:4px 0!important;top:16px!important;right:2px!important;font-family:var(--x-serif)!important;font-size:12px!important;color:var(--hint)!important}
+html.xin.x-book #lhpage [data-lh-view="shelf"] > div[style*="position: relative"] > button:nth-child(2)[disabled]{color:var(--xa)!important}
+html.xin .xin-book .bookcard::after{content:"";position:absolute;inset:7px 6px 9px 13px;border:.5px solid color-mix(in srgb,var(--ink) 16%,transparent);border-radius:2px;pointer-events:none}
+
+/* ===== 逐页比例：胶囊按钮改成字、一格格的盒子摊平 ===== */
+/* 留下 / 沉下去 · 去吧 / 先别 · 就这么定 / 不用：一行字，主的那个是重点色 */
+html.xin.x-flat :is(#latentpage,#apprpage,#proppage) :is(button.keep,button.keep ~ button,button.no){background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:6px 0!important;margin:0 22px 0 0!important;min-height:32px;height:auto!important;font:500 14px/1 var(--x-serif)!important;color:var(--hint)!important}
+html.xin.x-flat :is(#latentpage,#apprpage,#proppage) button.keep{color:var(--xa)!important;font-weight:600!important}
+html.xin.x-flat :is(#latentpage,#apprpage,#proppage) button.keep::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:currentColor;margin:0 7px 2px 0;vertical-align:middle}
+html.xin.x-flat #proppage .rule{background:none!important;box-shadow:none!important;border-radius:0!important;padding:4px 0 4px 14px!important}
+/* 收藏里的「他的声音」 */
+html.xin.x-flat #starpage .starplay{background:none!important;border:0!important;border-radius:0!important;padding:0 2px!important;height:auto!important;color:var(--xa)!important;font:500 12px/1 var(--x-mono)!important}
+/* 空间：发 / 让我发 / 回一句 */
+html.xin.x-flat #spacepage #spacesay{display:none}
+html.xin.x-flat #spacepage #spacepoke,html.xin.x-flat #spacepage #spacesend{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:6px 2px!important;height:auto!important;font:500 14px/1 var(--x-serif)!important}
+html.xin.x-flat #spacepage #spacepoke{color:var(--hint)!important;margin-left:auto}
+html.xin.x-flat #spacepage #spacesend{color:var(--xa)!important;font-weight:600!important;margin-left:18px}
+html.xin.x-flat #spacepage .rep button{background:none!important;border:0!important;border-radius:0!important;padding:4px 0!important;color:var(--hint)!important;font-size:12.5px!important}
+/* 梗库「记一个」 */
+html.xin.x-flat #memepage #memeSave{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:6px 2px!important;color:var(--xa)!important;font:600 14.5px/1 var(--x-serif)!important}
+/* 通话记录 · 排一排主页：图标不套方块 */
+html.xin.x-flat #callspage .ic,html.xin.x-flat #sortpage .ic{background:none!important;box-shadow:none!important;border-radius:0!important;color:var(--xa)}
+html.xin.x-flat #sortpage .sortitem{background:none!important;box-shadow:none!important;border-radius:0!important;border-bottom:1px solid var(--line);margin:0!important}
+/* 健康：四个数一格一格用细线隔开，大图不套卡 */
+html.xin.x-flat #healthpage .c{background:none!important;box-shadow:none!important;border-radius:0!important;padding:12px 4px 14px!important;border-bottom:1px solid var(--line)}
+html.xin.x-flat #healthpage .hb{background:none!important;box-shadow:none!important;border-radius:0!important;padding-left:2px!important;padding-right:2px!important;border-top:1px solid var(--line);margin-top:10px}
+/* 日历：格子不套盒子，只有数字；今天一圈；有事的底下一点 */
+html.xin.x-flat #calpage .heatcell{background:none!important;box-shadow:none!important;border-color:transparent!important}
+html.xin.x-flat #calpage .heatcell.today{border-radius:50%!important;box-shadow:inset 0 0 0 1.5px var(--xa)!important;color:var(--xa)!important}
+html.xin.x-flat #calpage .heatcell.on:not(.today){border-radius:50%!important;box-shadow:inset 0 0 0 1px var(--line)!important}
+/* 一起听：两个入口一行两格，中间一根竖线；「搜」是字 */
+html.xin.x-flat #colistenpage .codoor{background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;border-top:1px solid var(--line)!important;border-bottom:1px solid var(--line)!important;padding:12px 4px!important}
+html.xin.x-flat #colistenpage .codoor + .codoor{border-left:1px solid var(--line)!important;padding-left:14px!important}
+html.xin.x-flat #colistenpage #coSearchBtn{background:none!important;border:0!important;box-shadow:none!important;color:var(--xa)!important;font:600 14.5px/1 var(--x-serif)!important}
+/* 今天外面：月相不套框 */
+html.xin.x-flat #tunepage div[style*="background:var(--card2)"]{background:none!important;padding:4px 0!important;border-radius:0!important}
+/* 工作本第二排（没做完 / 做完了…）轻一点：选中的是字 + 底下一根短线，不再叠两层实心 */
+html.x-drop .xwb .chips2.xin-drop::before{top:auto!important;bottom:3px;height:2px!important;border-radius:1px!important;background:var(--xa)!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;transform:translateX(calc(var(--dx,0px) + var(--dw,0px) * .3)) scaleX(.4)!important;transform-origin:0 50%}
+html.x-drop .xwb .chips2.xin-drop[data-xd] > button.on{color:var(--ink)!important;font-weight:600}
+/* 工作本「收着的」状态：不再是胶囊，一个字 + 一颗点 */
+html.xin .xwb-st2{background:none!important;height:auto;min-width:0;padding:6px 0 6px 12px;border-radius:0;font:500 12.5px/1 var(--x-serif);color:var(--hint);position:relative}
+html.xin .xwb-st2::before{content:"";position:absolute;left:0;top:50%;width:5px;height:5px;margin-top:-2.5px;border-radius:50%;border:1px solid currentColor;box-sizing:border-box}
+html.xin .xwb-r.st-1 .xwb-st2{color:var(--sub)}
+html.xin .xwb-r.st-2 .xwb-st2{color:var(--xa)}
+html.xin .xwb-r.st-2 .xwb-st2::before{background:currentColor}
+html.xin.x-flat #calpage .heatcell.today{outline:0!important;border:0!important}
+
+/* ===== 底子「玻璃」：照 kubai087/glasswork（MIT）的材质 =====
+   饱和度压到 1.04：glasswork 原来是 1.8（把背后颜色加深，好让玻璃带上后面的色），背后颜色一加深整块玻璃就跟着染色 
+   分三层，和 iOS 一样：
+   1 内容（消息、卡片）——不是液态玻璃，是一层安静的磨砂，读字为主
+   2 控件（顶上按钮、底栏、输入框、底栏那颗珠子、语音条）——液态玻璃：几乎透明、边缘把后面的东西弯进来、亮边、按下去会鼓一下
+   3 浮起来的卡、菜单——液态玻璃加一点磨砂；整页的二级页、三杠——厚磨砂 */
+html.xg{--u:1px}
+html.xg{--xg-veil:224 224 223;--xg-bg:#cfcfce}
+html.xg body,html.xg #app{background:var(--xg-bg)}
+html.xg .wallbg{display:none!important}
+html.xg .xg-wall{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+html.xg .xg-wall img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+html.xg .xg-rf{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+html.xg .xg-rf.xg-rf-c{z-index:0}
+/* 顶上滚动边：往上滚的东西在按钮后面渐渐糊掉、淡掉（不是一块板） */
+html.xg .xg-edge{position:absolute;left:0;right:0;top:0;height:var(--xg-edge,92px);z-index:3;pointer-events:none;background:linear-gradient(to bottom,rgb(var(--xg-veil) / .5),rgb(var(--xg-veil) / 0));-webkit-backdrop-filter:blur(5px) saturate(1.04);backdrop-filter:blur(5px) saturate(1.04);-webkit-mask-image:linear-gradient(to bottom,#000 45%,transparent);mask-image:linear-gradient(to bottom,#000 45%,transparent);transition:height .4s var(--xe-out)}
+html.xg[data-skin][data-glasstone] #app > .top{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}
+html.xg[data-skin][data-glasstone] #app .sub.on > .top,html.xg[data-skin][data-glasstone] #app .sub[data-liqout] > .top{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}
+
+/* 1 内容 */
+html.xg.xg-frost[data-skin][data-glasstone] #app .msg:not(.papernote){background:rgb(255 255 255 / .8)!important;-webkit-backdrop-filter:blur(20px) saturate(1.04)!important;backdrop-filter:blur(20px) saturate(1.04)!important;box-shadow:0 0 0 .5px rgb(0 0 0 / .05),0 1px 2px rgb(0 0 0 / .04)!important;border-color:transparent!important}
+html.xg.xg-frost[data-skin][data-glasstone] #app .msg:not(.papernote).me{background:color-mix(in srgb,var(--xa) 12%,rgb(255 255 255 / .9))!important}
+html.xg.xg-frost[data-skin][data-glasstone] #app :is(.msg.vnmsg,.msg.sticker){background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}
+html.xg.xg-frost[data-skin][data-glasstone] #app .page [data-glass]:not([data-nogl]):not(.vn-cap):not(.vn-bead){background:rgb(255 255 255 / .6)!important;background-image:none!important;-webkit-backdrop-filter:blur(22px) saturate(1.04)!important;backdrop-filter:blur(22px) saturate(1.04)!important;border-color:transparent!important;
+  box-shadow:inset 0 .5px 0 rgb(255 255 255 / .9),0 0 0 .5px rgb(0 0 0 / .05),0 10px 26px -16px rgb(30 34 40 / .2)!important}
+
+/* 2 控件：液态玻璃 */
+html.xg.xg-frost[data-skin][data-glasstone] :is(#app > .top .iconbtn,#app > .top .me,#app nav.tabbar,#composer,#app .vn-cap,#app .vn-bead,body .xv-fab){
+  --gw-a:clamp(.06,calc(.07 + .12 * var(--density,.3)),.22);
+  background:rgb(255 255 255 / var(--gw-a))!important;background-image:none!important;border-color:transparent!important;color:var(--ink);isolation:isolate;
+  -webkit-backdrop-filter:blur(var(--gw-blur,1.5px)) saturate(1.04) brightness(1.08)!important;
+  backdrop-filter:blur(var(--gw-blur,1.5px)) saturate(1.04) brightness(1.08) var(--glass-lens,)!important;
+  box-shadow:inset 1px 1px 0 rgb(255 255 255 / .95),inset -1px -1px 0 rgb(255 255 255 / .45),inset 0 0 0 .5px rgb(255 255 255 / .5),inset 0 0 18px rgb(255 255 255 / .16),0 0 0 .5px rgb(0 0 0 / .07),0 8px 24px -8px rgb(30 34 40 / .16)!important;
+  transition:background-color .5s ease}
+/* 底下会有字滑过去的两块：糊一点点，字才读得清 */
+html.xg.xg-frost[data-skin][data-glasstone] :is(#app nav.tabbar,#composer){--gw-blur:3px;--gw-a:clamp(.12,calc(.12 + .14 * var(--density,.3)),.3)}
+html.xg.xg-frost[data-skin][data-glasstone] :is(#app > .top .iconbtn,#app > .top .me,#app nav.tabbar,#composer,#app .vn-cap,#app .vn-bead,body .xv-fab)[data-gk="dark"]{
+  background:rgb(30 30 34 / calc(var(--gw-a) + .14))!important;--ink:#fff;--sub:rgba(255,255,255,.74);--hint:rgba(255,255,255,.52);
+  -webkit-backdrop-filter:blur(var(--gw-blur,1.5px)) saturate(1.04) brightness(.85)!important;backdrop-filter:blur(var(--gw-blur,1.5px)) saturate(1.04) brightness(.85) var(--glass-lens,)!important;
+  box-shadow:inset 1px 1px 0 rgb(255 255 255 / .42),inset -1px -1px 0 rgb(255 255 255 / .16),inset 0 0 0 .5px rgb(255 255 255 / .1),0 0 0 .5px rgb(0 0 0 / .25),0 8px 24px -8px rgb(0 0 0 / .3)!important}
+/* 套在别的玻璃里面的小控件（底栏里的珠子和中间那片叶、二级页顶上的返回和标题）：外面那块已经在折射了，
+   里面再折一次只会拿到一片空，所以只给它更亮一档的玻璃面 + 亮边，不再糊不再弯 */
+html.xg.xg-frost[data-skin][data-glasstone] :is(#app #rubtab,#app .tabbar .leaf,#app .sub.on > .top .iconbtn,#app .sub.on > .top .stamp,#app .sub[data-liqout] > .top .iconbtn,#app .sub[data-liqout] > .top .stamp){
+  background:rgb(255 255 255 / .5)!important;background-image:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-color:transparent!important;
+  box-shadow:inset 1px 1px 0 #fff,inset -1px -1px 0 rgb(255 255 255 / .55),inset 0 0 12px rgb(255 255 255 / .4),0 0 0 .5px rgb(0 0 0 / .06),0 6px 16px -8px rgb(30 34 40 / .2)!important}
+html.xg.xg-frost[data-skin][data-glasstone] #app #rubtab{background:rgb(255 255 255 / .42)!important}
+html.xg.xg-frost[data-skin][data-glasstone] #app .tabbar .leaf svg{fill:var(--ink)}
+/* 输入框里的东西别再套一层 */
+html.xg.xg-frost[data-skin][data-glasstone] #composer :is(textarea,.cin,.cbox){background:none!important;box-shadow:none!important}
+
+/* 3 浮起来的卡、菜单：玻璃加一点磨砂 */
+html.xg.xg-frost[data-skin][data-glasstone] :is(#app .xin-card,#app .popmenu,#app .toolcard){background:rgb(255 255 255 / .5)!important;-webkit-backdrop-filter:blur(18px) saturate(1.04) brightness(1.05)!important;backdrop-filter:blur(18px) saturate(1.04) brightness(1.05) var(--glass-lens,)!important;border-color:transparent!important;
+  box-shadow:inset 1px 1px 0 rgb(255 255 255 / .95),inset -1px -1px 0 rgb(255 255 255 / .4),inset 0 0 0 .5px rgb(255 255 255 / .5),0 0 0 .5px rgb(0 0 0 / .06),0 20px 50px -18px rgb(30 34 40 / .28)!important}
+/* 整页的层 */
+html.xg.xg-frost[data-skin][data-glasstone] :is(#app .sub.on,#app .sub[data-liqout]){background:rgb(246 247 249 / .58)!important;-webkit-backdrop-filter:blur(30px) saturate(1.04)!important;backdrop-filter:blur(30px) saturate(1.04)!important;box-shadow:none!important}
+html.xg.xg-frost[data-skin][data-glasstone] :is(#app .drawer,#app .sheet){background:rgb(246 247 249 / .62)!important;-webkit-backdrop-filter:blur(30px) saturate(1.04)!important;backdrop-filter:blur(30px) saturate(1.04)!important;box-shadow:inset 1px 1px 0 rgb(255 255 255 / .9),0 0 0 .5px rgb(0 0 0 / .06),0 24px 60px -24px rgb(0 0 0 / .25)!important}
+html.xg .xin-fscrim{background:rgb(40 44 52 / .1)}
+/* 手机上 WebGL 画了的那几块：背后已经画好了，自己不再糊 */
+html.xg[data-xgrf] .xg-rfs{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+@media (prefers-reduced-transparency:reduce){
+  html.xg.xg-frost[data-skin][data-glasstone] :is(#app > .top .iconbtn,#app > .top .me,#app nav.tabbar,#composer,#app .xin-card,#app .popmenu,#app .msg:not(.papernote)){background:rgb(250 250 251 / .96)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+}
+
+/* ===== 玻璃 · 清透：glasswork 的 Clear glass——不磨砂，全是液态玻璃 =====
+   底色 0（字要读不清时才按 4.5:1 补一点）、背后只糊 1.5px、饱和 1.8、提亮 1.06；左上亮边 + 一圈很薄的斜面；边缘把后面的东西弯进来、红蓝分开。
+   消息、主页卡片、顶上按钮、底栏、输入框、浮卡、菜单、二级页顶上的返回和标题，都是这一种。
+   二级页、三杠、底下弹出来的单子不再糊住后面：它们自己就是一层壁纸（同一张壁纸，对齐着），上面的东西照样是玻璃。 */
+html.xg.xg-clear[data-skin][data-glasstone] :is(#app .msg:not(.papernote):not(.vnmsg):not(.sticker),#app .page [data-glass]:not([data-nogl]),#app > .top .iconbtn,#app > .top .me,#app nav.tabbar,#composer,#app .vn-cap,#app .vn-bead,body .xv-fab,#app .sub.on > .top .iconbtn,#app .sub.on > .top .stamp,#app .sub[data-liqout] > .top .iconbtn,#app .sub[data-liqout] > .top .stamp,#app .xin-card,#app .popmenu,#app .xin-search){
+  --gw-a:min(.9,max(var(--floor,0),calc(var(--gw-t0,0) + var(--gwx-tint,0) + var(--gw-t1,.03) * var(--density,.3))));
+  background:rgb(255 255 255 / var(--gw-a))!important;background-image:none!important;border-color:transparent!important;isolation:isolate;color:var(--ink);
+  -webkit-backdrop-filter:blur(var(--gw-blur,var(--gwx-blur,.5px))) saturate(1.04) brightness(var(--gwx-bri,1.06))!important;
+  backdrop-filter:blur(var(--gw-blur,var(--gwx-blur,.5px))) saturate(1.04) brightness(var(--gwx-bri,1.06)) var(--glass-lens,)!important;
+  box-shadow:inset 1.5px 1.5px 1px -1px #fff,inset -1.5px -1.5px 1px -1px rgb(255 255 255 / .6),inset 0 0 0 .5px rgb(255 255 255 / .35),
+    0 0 0 .5px rgb(0 0 0 / .1),0 3px 10px rgb(0 0 0 / .05),
+    inset 0 6px 8px -6px rgb(255 255 255 / .5),inset 4px 0 8px -6px rgb(255 255 255 / .22),inset -4px 0 8px -6px rgb(255 255 255 / .12),inset 0 -6px 8px -6px rgb(0 0 0 / .05)!important}
+/* 底下会有字滑过去的两块、浮卡、菜单：底色稍补一点，字不打架 */
+html.xg.xg-clear :is(#app nav.tabbar,#composer){--gw-t0:.03;--gw-t1:.05;--gw-blur:1px}
+/* 输入框：带一点模糊，后面滑过的字不跟打的字打架 */
+html.xg.xg-clear #composer{--gw-blur:var(--gwx-cblur,6px);--gw-t0:.1;--gw-t1:.06}
+html.xg.xg-clear #app .xin-card{--gw-t0:.26;--gw-t1:.06}
+html.xg.xg-clear #app .popmenu{--gw-t0:.34;--gw-t1:.1}
+html.xg.xg-clear[data-skin][data-glasstone] #app .msg:not(.papernote).me{--gw-t0:.05}
+html.xg.xg-clear[data-skin][data-glasstone] #app :is(.msg.vnmsg,.msg.sticker){background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}
+html.xg.xg-clear[data-skin][data-glasstone] :is(#app .msg:not(.papernote),#app .page [data-glass],#app > .top .iconbtn,#app > .top .me,#app nav.tabbar,#composer,#app .vn-cap,#app .vn-bead,#app .xin-card,#app .popmenu)[data-gk="dark"]{
+  background:rgb(30 30 34 / calc(var(--gw-a) + .16))!important;--ink:#fff;--sub:rgba(255,255,255,.74);--hint:rgba(255,255,255,.52);
+  -webkit-backdrop-filter:blur(var(--gw-blur,var(--gwx-blur,.5px))) saturate(1.04) brightness(.8)!important;backdrop-filter:blur(var(--gw-blur,var(--gwx-blur,.5px))) saturate(1.04) brightness(.8) var(--glass-lens,)!important}
+/* 底栏里的珠子和中间那片叶：外面底栏已经在弯了，里面只给更亮的面和亮边 */
+html.xg.xg-clear[data-skin][data-glasstone] :is(#app #rubtab,#app .tabbar .leaf){background:rgb(255 255 255 / .34)!important;background-image:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  box-shadow:inset 1.5px 1.5px 1px -1px #fff,inset -1.5px -1.5px 1px -1px rgb(255 255 255 / .6),inset 0 0 12px rgb(255 255 255 / .35),0 0 0 .5px rgb(0 0 0 / .07),0 4px 12px -6px rgb(30 34 40 / .18)!important}
+html.xg.xg-clear #app .tabbar .leaf svg{fill:var(--ink)}
+html.xg.xg-clear[data-skin][data-glasstone] #composer :is(textarea,.cin,.cbox){background:none!important;box-shadow:none!important}
+/* 二级页、三杠、底下的单子：自己是一层对齐着的壁纸，不糊 */
+html.xg.xg-clear[data-skin][data-glasstone] :is(#app .sub.on,#app .sub[data-liqout]){
+  background:var(--xg-bg) var(--xg-wall-css,url(glass-wall.jpg)) no-repeat!important;background-size:var(--xg-ws,cover)!important;background-position:var(--xg-wx,50%) var(--xg-wy,50%)!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}
+/* 三杠、底下弹出来的单子（换个脑子、表情……）：是玻璃，透出去；后面那页退成一层浅灰，单子上的字才不打架 */
+html.xg.xg-clear[data-skin][data-glasstone] :is(#app .drawer,#app .sheet){
+  background:rgb(255 255 255 / calc(.4 + var(--gwx-tint,0)))!important;background-image:none!important;
+  -webkit-backdrop-filter:blur(var(--gwx-blur,.5px)) saturate(1.04) brightness(var(--gwx-bri,1.06))!important;backdrop-filter:blur(var(--gwx-blur,.5px)) saturate(1.04) brightness(var(--gwx-bri,1.06)) var(--glass-lens,)!important;
+  box-shadow:inset 1.5px 1.5px 1px -1px #fff,inset -1.5px -1.5px 1px -1px rgb(255 255 255 / .6),inset 0 0 0 .5px rgb(255 255 255 / .4),0 0 0 .5px rgb(0 0 0 / .08),0 24px 60px -24px rgb(0 0 0 / .3)!important}
+html.xg.xg-clear #app :is(.scrim,#scrim,#mdscrim,#plusscrim,#stkscrim,#sheetscrim){background:rgb(var(--xg-veil) / .8)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* 浮卡后面：不糊，退成一层浅灰 */
+html.xg.xg-clear .xin-fscrim{background:rgb(var(--xg-veil) / .84)}
+/* 顶上滚动边：只淡，不糊 */
+html.xg.xg-clear .xg-edge{-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(to bottom,rgb(var(--xg-veil) / .9),rgb(var(--xg-veil) / 0));-webkit-mask-image:none;mask-image:none}
+
+/* 帧数（版本面板里开）：左下角一行等宽小字 */
+.xin-fps{position:fixed;right:8px;top:calc(76px + env(safe-area-inset-top,0px));z-index:2147483000;pointer-events:none;font:500 10px/1.3 var(--x-mono,ui-monospace,monospace);color:#111;background:rgb(255 255 255 / .72);padding:3px 6px;border-radius:6px;font-variant-numeric:tabular-nums;white-space:pre}
+.xin-fps.bad{color:#b4452c}
+
+/* ===== 清透：剩下那些原来磨砂的也换成液态玻璃（记事日子条、美化顶上的标签、记忆剖面和下面那段字、书封、书房书脊、各种小圆章） ===== */
+/* 贴顶的两条：浮起来的一条玻璃，圆角，后面滑过去的字照样透过来 */
+html.xg.xg-clear[data-skin][data-glasstone] :is(#app .xw-dwrap,#app .chips.xs-nav.xin-drop){
+  margin-left:-4px!important;margin-right:-4px!important;border-radius:22px!important;
+  background:rgb(255 255 255 / calc(.04 + .05 * var(--density,.3)))!important;
+  -webkit-backdrop-filter:blur(1px) saturate(1.04) brightness(var(--gwx-bri,1.06))!important;backdrop-filter:blur(1px) saturate(1.04) brightness(var(--gwx-bri,1.06)) var(--glass-lens,)!important;
+  box-shadow:inset 1.5px 1.5px 1px -1px #fff,inset -1.5px -1.5px 1px -1px rgb(255 255 255 / .6),inset 0 0 0 .5px rgb(255 255 255 / .35),0 0 0 .5px rgb(0 0 0 / .1),0 3px 10px rgb(0 0 0 / .05),inset 0 6px 8px -6px rgb(255 255 255 / .5)!important}
+html.xg.xg-clear #app .xw-dwrap .xw-days{padding-left:10px;padding-right:10px}
+/* 内容那一层 */
+html.xg.xg-clear[data-skin][data-glasstone] :is(#app .xm-stage,#app .xm-read,#app .xin-book .bookcard,#app .xw-search,#app .badge,#app i.lbadge){
+  background:rgb(255 255 255 / calc(.02 + .03 * var(--density,.3)))!important;
+  -webkit-backdrop-filter:blur(var(--gwx-blur,.5px)) saturate(1.04) brightness(var(--gwx-bri,1.06))!important;backdrop-filter:blur(var(--gwx-blur,.5px)) saturate(1.04) brightness(var(--gwx-bri,1.06)) var(--glass-lens,)!important;
+  box-shadow:inset 1.5px 1.5px 1px -1px #fff,inset -1.5px -1.5px 1px -1px rgb(255 255 255 / .6),inset 0 0 0 .5px rgb(255 255 255 / .35),0 0 0 .5px rgb(0 0 0 / .1),0 3px 10px rgb(0 0 0 / .05),inset 0 6px 8px -6px rgb(255 255 255 / .5)!important}
+/* 书封：玻璃上留一点它自己的颜色 */
+html.xg.xg-clear[data-skin][data-glasstone] #app .xin-book .bookcard{background:color-mix(in srgb,var(--xa) calc(var(--k,18%) * .45),rgb(255 255 255 / .03))!important}
+/* 书房的书脊（她的花纹留着）：只把背后从磨砂换成清透 + 弯边 + 亮边 */
+html.xg.xg-clear[data-skin][data-glasstone] #app :is(.sf-spine,.sf-laid,.sf-bot){
+  -webkit-backdrop-filter:blur(var(--gwx-blur,.5px)) saturate(1.04) brightness(var(--gwx-bri,1.06))!important;backdrop-filter:blur(var(--gwx-blur,.5px)) saturate(1.04) brightness(var(--gwx-bri,1.06)) var(--glass-lens,)!important}
+/* 一起听那两格：摊平以后背后也不糊 */
+html.xg.xg-clear #app #colistenpage .codoor{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+
+/* 玻璃调节盘 */
+.xg-panel{position:fixed;right:10px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:99998;width:208px;padding:10px 12px 10px;border-radius:20px;color:#1b1e22;font:12px/1.4 var(--x-serif,serif);
+  background:rgb(255 255 255 / .56);-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);
+  box-shadow:inset 1.5px 1.5px 1px -1px #fff,inset -1px -1px 1px -1px rgb(255 255 255 / .6),inset 0 0 0 .5px rgb(255 255 255 / .5),0 0 0 .5px rgb(0 0 0 / .08),0 16px 40px -16px rgb(0 0 0 / .3)}
+.xgp-h{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.xgp-h b{flex:1;font-weight:600;font-size:13px}
+.xgp-h button{border:0;background:none;font:inherit;color:#5a5f66;padding:4px 6px;cursor:pointer}
+.xgp-h .xin-chev{transform:rotate(45deg);border-color:#5a5f66;width:7px;height:7px}
+.xg-panel.fold .xgp-r,.xg-panel.fold .xgp-perf{display:none}
+.xg-panel.fold .xgp-h .xin-chev{transform:rotate(-135deg)}
+.xgp-r{display:grid;grid-template-columns:1fr auto;align-items:baseline;row-gap:0;margin:4px 0 2px}
+.xgp-r span{color:#3a3f45}
+.xgp-r em{font:500 10.5px/1 var(--x-mono,monospace);font-style:normal;color:#6b7078}
+.xgp-r input{grid-column:1/-1;width:100%;margin:4px 0 0;accent-color:#2a2d31;height:18px}
+.xgp-perf{font:500 10px/1.4 var(--x-mono,monospace);color:#6b7078;margin-top:6px;padding-top:6px;border-top:.5px solid rgb(0 0 0 / .1)}
+/* 美化顶上那条标签（清透）：不再是一层板 + 一颗白药丸叠着——标签直接浮在后面的雾里，选中的那颗是一滴玻璃 */
+html.xg.xg-clear[data-skin][data-glasstone] #app .chips.xs-nav.xin-drop{background:linear-gradient(to bottom,rgb(var(--xg-veil) / .94) 72%,rgb(var(--xg-veil) / 0))!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;border-radius:0!important;margin-left:-16px!important;margin-right:-16px!important}
+html.xg.xg-clear .xin-drop::before{background:rgb(255 255 255 / .34)!important;-webkit-backdrop-filter:blur(.5px) brightness(1.06)!important;backdrop-filter:blur(.5px) brightness(1.06)!important;
+  box-shadow:inset 1.5px 1.5px 1px -1px #fff,inset -1px -1px 1px -1px rgb(255 255 255 / .6),inset 0 0 0 .5px rgb(255 255 255 / .45),0 0 0 .5px rgb(0 0 0 / .08),0 3px 8px rgb(0 0 0 / .06)!important}
+html.xg.xg-clear{--xin-dropfg:var(--ink)}
+
+.xs-seal{overflow:hidden}
+.xs-seal img{width:100%;height:100%;object-fit:cover;display:block}
+.xgp-cr{display:block;margin-top:6px;font:500 10px/1.3 var(--x-mono,monospace);color:#8a8f96;text-decoration:none}
+/* 底下弹出来的单子：抓着把手 / 顶上那条能往下拉，拉过一截松手就收 */
+.sheet .sheethead,.sheet .grabber{touch-action:none;cursor:grab}
+html.x-drawer #drawer .ditem[hidden]{display:none!important}
+/* 书房「别处的门」那一行：液态皮下 --r 是 24，矮行就成了胶囊，压回卡片的圆角 */
+html.xin .sf-out{border-radius:min(var(--r,14px),14px)!important}
+
+/* 山 · 玻璃是黑白的：滑杆叶子、走过的那段不跟重点色 */
+html.xg{--xin-leaf:var(--ink)}
+/* 版本面板在玻璃下：选中那颗水滴别被玻璃规则刷成白的（字是白的，就看不见了） */
+html.xg .xv-p .xin-drop.xin-drop::before{background:var(--xin-dropbg)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}
+/* 玻璃背景图：上面一排 山 / 枫 / 原来 / 自己的，挑「自己的」下面才露出 昼 / 夜 / 两档同一张 */
+.xs-wallbox{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.xs-wallbox [data-glassbgsw][hidden],[data-glassbgrow] [data-bghist][hidden]{display:none!important}
+
+/* (1129 青枫 · 下午) 美化 › 原生玻璃那 11 行（底栏 / 顶栏 / 二级页顶栏 / 抽屉 / 面板 / 长按菜单 / 长按浮起那条 / 打字框 / 气泡和卡片 / 提示条 / 演示页）不再一样一样挑：
+   app 里选玻璃＝全原生（x-ver.js nativeAllOn），浏览器里没有原生。她：「都在最上面切换的时候决定啊」 */
+html.xin :is([data-nbrow],[data-ntrow],[data-nsubtoprow],[data-ndrow],[data-nsrow],[data-nmenurow],[data-nliftrow],[data-ncrow],[data-nbedrow],[data-ntoastrow],[data-ndemorow]){display:none!important}
+/* (1129 青枫 · 下午) 她：「撤」——原生玻璃那组剩下的「玻璃的料（清透 / 乳白）」「气泡的亮（五档）」也藏掉；
+   值不动，停在她选好的（huan.glassclear、huan.bedsdr），壳照旧按它们画 */
+html.xin :is([data-glassclearrow],[data-bedsdrrow]){display:none!important}

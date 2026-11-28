@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>连环 · 换皮</title>
+<style>
+  :root { --bg: #f4f1ec; --ink: #2b2723; --sub: #8a8178; --line: #ddd5ca; --card: #fbf9f6; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #12161d; --ink: #e9e4dc; --sub: #9a9288; --line: #2a313c; --card: #1a1f27; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink);
+         font: 15px/1.6 -apple-system, "PingFang SC", sans-serif; display: grid; place-items: center; padding: 24px 16px; }
+  main { width: min(360px, 100%); }
+  h1 { font-size: 20px; font-weight: 600; margin: 0 0 4px; }
+  p { margin: 0 0 20px; color: var(--sub); font-size: 13px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  button { appearance: none; border: 1px solid var(--line); background: var(--card); color: var(--ink);
+           border-radius: 14px; padding: 18px 10px; font: inherit; cursor: pointer; }
+  button b { display: block; font-size: 16px; font-weight: 600; }
+  button span { color: var(--sub); font-size: 12px; }
+  button:active { transform: scale(.97); }
+  a { display: block; text-align: center; margin-top: 16px; color: var(--sub); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>换哪张皮进家</h1>
+  <p>点一下就进主页。开屏那片水往上划到底才进去。浏览器开发者工具切成手机尺寸（375×812）看最像。</p>
+  <div class="grid">
+    <button data-skin="liquid" data-tone="light"><b>玻璃 · 昼</b><span>白玻璃</span></button>
+    <button data-skin="liquid" data-tone="dark"><b>玻璃 · 夜</b><span>黑玻璃</span></button>
+    <button data-skin="paper" data-theme="light"><b>纸 · 昼</b><span>白纸</span></button>
+    <button data-skin="paper" data-theme="dark"><b>纸 · 夜</b><span>黑纸</span></button>
+  </div>
+  <a href="/">不换，直接进家</a>
+</main>
+<script>
+/* 只写本机存储，再跳回首页。首页本身一个字没改。
+   纸皮的深浅在 huan.prefs.theme；玻璃的昼夜在 huan.liquid.tone（玻璃皮下 theme 不管事）。 */
+function read(k) { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } }
+function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+document.querySelectorAll('button').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var p = read('huan.prefs');
+    p.skin = b.dataset.skin;
+    p.theme = b.dataset.theme || 'auto';
+    write('huan.prefs', p);
+    if (b.dataset.tone) { var l = read('huan.liquid'); l.tone = b.dataset.tone; write('huan.liquid', l); }
+    location.href = '/';
+  });
+});
+</script>
+</body>
+</html>

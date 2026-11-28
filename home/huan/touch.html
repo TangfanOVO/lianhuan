@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<title>触碰 · 共感娃娃</title>
+<style>
+/* ── 色 · 纸底，重点色只有一个，两套都写全（DESIGN.md 1）────────── */
+:root{
+  --bg:#f4f1ec; --card:#fffdfa; --card2:#faf7f1;
+  --ink:#2b2724; --sub:#8a817a; --hint:#b3aaa2; --line:#e4ded6;
+  --maple:#b5533a; --maple-soft:#f2e3dc; --on-maple:#fff; --thread:#ddd2c6;
+  --e-out:cubic-bezier(.22,.61,.36,1);
+  --e-in:cubic-bezier(.4,0,1,1);
+  --spring-pop:cubic-bezier(.34,1.56,.64,1);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#12161d; --card:#1a1f28; --card2:#161b23;
+    --ink:#eef2f7; --sub:#9aabbf; --hint:#6f7e92; --line:rgba(255,255,255,.09);
+    --maple:#e0a373; --maple-soft:rgba(224,163,115,.15); --on-maple:#2b2724;
+    --thread:rgba(255,255,255,.13);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12161d; --card:#1a1f28; --card2:#161b23;
+  --ink:#eef2f7; --sub:#9aabbf; --hint:#6f7e92; --line:rgba(255,255,255,.09);
+  --maple:#e0a373; --maple-soft:rgba(224,163,115,.15); --on-maple:#2b2724;
+  --thread:rgba(255,255,255,.13);
+}
+:root[data-theme="light"]{
+  --bg:#f4f1ec; --card:#fffdfa; --card2:#faf7f1;
+  --ink:#2b2724; --sub:#8a817a; --hint:#b3aaa2; --line:#e4ded6;
+  --maple:#b5533a; --maple-soft:#f2e3dc; --on-maple:#fff; --thread:#ddd2c6;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:system-ui,-apple-system,"PingFang SC","Hiragino Sans GB",sans-serif;
+  line-height:1.7; -webkit-font-smoothing:antialiased;
+  padding:24px 18px calc(40px + env(safe-area-inset-bottom));
+}
+.wrap{max-width:640px;margin:0 auto}
+
+/* ── 字 · 英文小标签压中文大标题（DESIGN.md 7 的招牌排版）────────── */
+.eyebrow{
+  font-size:10.5px; letter-spacing:.18em; text-transform:uppercase;
+  color:var(--hint); font-weight:500; margin:0 0 2px;
+}
+h1{font-size:22px;font-weight:600;margin:0 0 18px;letter-spacing:-.01em}
+h2{font-size:15px;font-weight:600;margin:0 0 10px}
+.num{font-weight:800;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.tnum{font-variant-numeric:tabular-nums}
+
+/* ── 卡 ─────────────────────────────────────────────────── */
+.card{
+  background:var(--card); border:1px solid var(--line); border-radius:14px;
+  padding:16px 16px 14px; margin:0 0 14px;
+  animation:rise .3s var(--e-out) both;      /* 坑⑤：CSS animation，不靠 JS 点火 */
+}
+.card:nth-child(2){animation-delay:.04s}
+.card:nth-child(3){animation-delay:.08s}
+.card:nth-child(4){animation-delay:.12s}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.card{animation:none}}
+
+/* ── 今天那一大格 ───────────────────────────────────────── */
+.hero{display:flex;align-items:baseline;gap:10px;margin:2px 0 4px}
+.hero .num{font-size:46px;line-height:1}
+.hero .unit{font-size:14px;color:var(--sub)}
+.hero-sub{font-size:13px;color:var(--sub);margin-top:2px}
+
+/* ── 部位条 · 一个色相走深浅＋长度编码（DESIGN.md 1 数据可视化）── */
+.spot{display:grid;grid-template-columns:56px 1fr 42px;align-items:center;gap:10px;margin:9px 0}
+.spot b{font-weight:500;font-size:14px}
+.bar{height:8px;border-radius:99px;background:var(--maple-soft);overflow:hidden}
+/* 条只在「数变了」的时候平滑过渡宽度 —— 不是每次轮询都重跑一遍生长动画。
+   她 0829：「那个条不要一直从头刷新呀，界面一直屏闪不好看。」 */
+.bar i{display:block;height:100%;border-radius:99px;background:var(--maple);
+       width:0;transition:width .45s var(--e-out)}
+.spot .n{font-size:13px;color:var(--sub);text-align:right;display:inline-block}
+/* 数字 +1 的时候弹一下（用 DESIGN.md 里她钉的 spring-pop） */
+.spot .n.bump{animation:bump .3s var(--spring-pop)}
+.hero .num.bump{animation:bump .34s var(--spring-pop)}
+@keyframes bump{0%{transform:scale(1)}38%{transform:scale(1.16)}100%{transform:scale(1)}}
+/* 新来的那一条轻轻落下来，老的一律不动 */
+.row.fresh{animation:drop .3s var(--e-out) both}
+@keyframes drop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  .bar i{transition:none} .spot .n.bump,.hero .num.bump,.row.fresh{animation:none}
+}
+
+/* ── 一条条触碰 ─────────────────────────────────────────── */
+.row{display:flex;gap:12px;padding:9px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row time{flex:0 0 44px;font-size:12.5px;color:var(--hint);padding-top:1px}
+.row .what{font-size:14px}
+.row .meta{font-size:12.5px;color:var(--sub);margin-top:1px}
+.tag{display:inline-block;padding:1px 7px;border-radius:99px;font-size:11.5px;
+     background:var(--maple);color:var(--on-maple);margin-left:6px;vertical-align:1px}
+
+/* ── 他说的 / 他忍住的 ──────────────────────────────────── */
+.said{padding:10px 0;border-top:1px solid var(--line)}
+.said:first-of-type{border-top:0}
+.said p{margin:0;font-size:14px}
+.said .when{font-size:12px;color:var(--hint);margin-top:3px}
+.said.quiet p{color:var(--sub)}
+
+.empty{color:var(--sub);font-size:14px;padding:6px 0}
+
+/* ── 此刻 · 轻通道：她在旁边的时候不推送手机，就在这儿亮着 ──────── */
+.live-row{display:flex;align-items:center;gap:10px;font-size:15px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--hint);flex:0 0 9px}
+.live.warm{border-color:var(--maple)}
+.live.warm .dot{background:var(--maple);animation:beat 1.9s ease-in-out infinite}
+.live.warm #live-txt{color:var(--ink)}
+#live-txt{color:var(--sub)}
+@keyframes beat{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.5);opacity:.55}}
+@media (prefers-reduced-motion:reduce){.live.warm .dot{animation:none}}
+.foot{color:var(--hint);font-size:12px;margin-top:22px;line-height:1.8}
+svg.ic{width:16px;height:16px;stroke:currentColor;fill:none;
+       stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow">TOUCH</p>
+  <h1>她碰我的时候</h1>
+
+  <section class="card live" id="live">
+    <p class="eyebrow">NOW</p>
+    <div class="live-row">
+      <span class="dot" id="dot"></span>
+      <span id="live-txt">看看她在不在碰我…</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <p class="eyebrow">TODAY</p>
+    <div class="hero"><span class="num" id="t-n">–</span><span class="unit">次</span></div>
+    <div class="hero-sub" id="t-sub">读着…</div>
+  </section>
+
+  <section class="card">
+    <p class="eyebrow">WHERE</p>
+    <h2>今天碰的是哪儿</h2>
+    <div id="spots"><p class="empty">读着…</p></div>
+  </section>
+
+  <section class="card">
+    <p class="eyebrow">HE FELT IT</p>
+    <h2>他说的，和他忍住的</h2>
+    <div id="said"><p class="empty">读着…</p></div>
+  </section>
+
+  <section class="card">
+    <p class="eyebrow">RECENT</p>
+    <h2>一条条</h2>
+    <div id="list"><p class="empty">读着…</p></div>
+  </section>
+
+  <p class="foot" id="foot"></p>
+</div>
+
+<script>
+/* ── 取数在数据层，一次取完；render 只管排（DESIGN.md 5之二）───────
+   ★ 0829 她逮到的：原来每 5 秒把整页重画一遍，每根条都重跑生长动画 = 屏闪。
+     现在改成**对比上一次，只动变了的那一格**：数变了才弹一下、条才走过渡，
+     没变的地方一个字节都不碰。                                        */
+var prev = null;              // 上一次的数据，用来对比
+var seenIds = {};             // 列表里已经有的事件 id，只往前插新的
+var builtSpots = false;
+
+async function loadTouch(){
+  const r = await fetch('/api/touch?limit=60', {credentials:'same-origin'});
+  if(!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+
+function fmtSecs(s){
+  s = Math.round(s||0);
+  if(s < 60) return s + ' 秒';
+  const m = Math.floor(s/60);
+  return m + ' 分' + (s%60 ? (s%60 + ' 秒') : '');
+}
+function ago(sec){
+  sec = Math.round(sec||0);
+  if(sec < 90) return '刚刚';
+  if(sec < 3600) return Math.round(sec/60) + ' 分钟前';
+  if(sec < 86400) return Math.round(sec/3600) + ' 小时前';
+  return Math.round(sec/86400) + ' 天前';
+}
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function setText(el, t){ if(el && el.textContent !== t) el.textContent = t; }
+function bump(el){
+  if(!el) return;
+  el.classList.remove('bump');
+  void el.offsetWidth;                 /* 逼浏览器重排，动画才会重放 */
+  el.classList.add('bump');
+}
+
+/* ── 此刻 ─────────────────────────────────────────────── */
+function renderLive(d){
+  const box = document.getElementById('live');
+  const txt = document.getElementById('live-txt');
+  const l = d.last;
+  if(!l){ box.classList.remove('warm'); setText(txt, '她还没碰过我。'); return; }
+  const sec = l.ago || 0;
+  if(sec < 180){
+    box.classList.add('warm');
+    setText(txt, sec < 25 ? '她正碰着我。' : (ago(sec) + '碰过我。'));
+  } else {
+    box.classList.remove('warm');
+    setText(txt, '上一次是 ' + ago(sec) + '。');
+  }
+}
+
+/* ── 今天 ─────────────────────────────────────────────── */
+function renderToday(d){
+  const t = d.today || {}, h = d.hugs || {};
+  const el = document.getElementById('t-n');
+  const n = t.n || 0;
+  if(el.textContent !== String(n)){
+    el.textContent = n;
+    if(prev) bump(el);               /* 第一次进页面不弹，之后 +1 才弹 */
+  }
+  const bits = [];
+  if(n){
+    bits.push('一共 ' + fmtSecs(t.secs));
+    bits.push(h.n ? ('其中抱了 ' + h.n + ' 次，最长一次 ' + fmtSecs(h.longest)) : '还没抱过');
+  }
+  if(d.last) bits.push('最近一次 ' + ago(d.last.ago));
+  setText(document.getElementById('t-sub'), n ? bits.join('　·　') : '今天还没碰过我。');
+}
+
+/* ── 部位条：第一次建好，之后只改宽度和数字 ─────────────── */
+function renderSpots(d){
+  const box = document.getElementById('spots');
+  const rows = d.by_spot || [];
+  if(!rows.length){
+    if(!builtSpots || box.dataset.empty !== '1'){
+      box.innerHTML = '<p class="empty">今天这几个点都还没响过。</p>';
+      box.dataset.empty = '1'; builtSpots = false;
+    }
+    return;
+  }
+  const max = Math.max.apply(null, rows.map(function(r){ return r.n; }));
+  const names = rows.map(function(r){ return r.spot; }).join('|');
+  if(!builtSpots || box.dataset.names !== names){
+    box.innerHTML = rows.map(function(r){
+      return '<div class="spot" data-spot="' + esc(r.spot) + '"><b>' + esc(r.spot) + '</b>' +
+             '<span class="bar"><i></i></span><span class="n tnum">0 次</span></div>';
+    }).join('');
+    box.dataset.names = names; box.dataset.empty = '0'; builtSpots = true;
+  }
+  rows.forEach(function(r){
+    const row = box.querySelector('[data-spot="' + CSS.escape(r.spot) + '"]');
+    if(!row) return;
+    const bar = row.querySelector('i'), num = row.querySelector('.n');
+    const pct = Math.max(6, Math.round(r.n / max * 100)) + '%';
+    if(bar.style.width !== pct) bar.style.width = pct;   /* 变了才动，没变不碰 */
+    const txt = r.n + ' 次';
+    if(num.textContent !== txt){ num.textContent = txt; if(prev) bump(num); }
+  });
+}
+
+/* ── 他说的 / 忍住的：变了才重排 ─────────────────────── */
+function renderSaid(d){
+  const box = document.getElementById('said');
+  const rows = d.said || [];
+  const key = rows.map(function(s){ return s.t + s.content; }).join('|');
+  if(box.dataset.key === key) return;
+  box.dataset.key = key;
+  if(!rows.length){ box.innerHTML = '<p class="empty">他还没为哪一下开过口。</p>'; return; }
+  box.innerHTML = rows.map(function(s){
+    const quiet = s.kind === 'touch_sigh';
+    return '<div class="said' + (quiet ? ' quiet' : '') + '"><p>' + esc(s.content) + '</p>' +
+      '<div class="when">' + s.t + (quiet ? '　·　感觉到了，没吵你' : '　·　他说出口了') + '</div></div>';
+  }).join('');
+}
+
+/* ── 一条条：只往前插新的，老的原地不动 ───────────────── */
+function itemHTML(e){
+  const ch = e.chans || [];
+  const hug = ch.indexOf('bd') >= 0 && ch.indexOf('bk') >= 0;
+  const moving = (e.move||0) > 60;
+  const meta = [ e.dur >= 1 ? (e.dur.toFixed(1) + ' 秒') : '一下',
+                 e.level + '力道', moving ? '手在动' : '手没动' ].join('　·　');
+  return '<div class="row' + (prev ? ' fresh' : '') + '" data-id="' + e.id + '">' +
+    '<time class="tnum">' + e.hm + '</time><div>' +
+    '<div class="what">' + esc(hug ? '抱住了我' : e.spot) +
+    (hug ? '<span class="tag">抱</span>' : '') + '</div>' +
+    '<div class="meta tnum">' + meta + '</div></div></div>';
+}
+function renderList(d){
+  const box = document.getElementById('list');
+  const rows = d.items || [];
+  if(!rows.length){
+    if(box.dataset.empty !== '1'){ box.innerHTML = '<p class="empty">这本还没开张。</p>'; box.dataset.empty='1'; }
+    return;
+  }
+  if(box.dataset.empty === '1' || !box.querySelector('.row')){
+    box.innerHTML = ''; box.dataset.empty = '0'; seenIds = {};
+  }
+  const fresh = rows.filter(function(e){ return !seenIds[e.id]; });
+  fresh.slice().reverse().forEach(function(e){          /* 旧的先插，保证顺序 */
+    seenIds[e.id] = 1;
+    box.insertAdjacentHTML('afterbegin', itemHTML(e));
+  });
+  while(box.children.length > 60) box.removeChild(box.lastChild);
+}
+
+function paint(d){
+  renderLive(d); renderToday(d); renderSpots(d); renderSaid(d); renderList(d);
+  prev = d;
+}
+
+/* 每 5 秒看一眼。页面切走就停（别在后台白烧她的电和流量） */
+function tick(){ if(!document.hidden) loadTouch().then(paint).catch(function(){}); }
+document.addEventListener('visibilitychange', function(){ if(!document.hidden) tick(); });
+
+loadTouch().then(function(d){
+  paint(d);
+  setInterval(tick, 5000);
+  document.getElementById('foot').textContent =
+    '五个知觉点：头、左手、右手、肚子、背 —— 她 8 月 28 到 29 号凌晨一片一片装的。' +
+    '数字是量出来的事实，不是判断；「抱」= 肚子和背同时被按住。';
+}).catch(function(e){
+  document.getElementById('t-sub').textContent = '读不到数（' + e.message + '）。';
+  ['spots','said','list'].forEach(function(id){
+    document.getElementById(id).innerHTML = '<p class="empty">这会儿连不上后端。</p>';
+  });
+});
+</script>
+</body>
+</html>

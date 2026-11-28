@@ -18,3 +18,5 @@ REVIEW-*.md
 AGENTS.md
 .runtime
 __pycache__
+# 作者自用的那份全家只给 Pages 看，不进镜像（50 MB）
+home

@@ -1,0 +1,1911 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><script>/* 侧边栏预览：原来的家是挂在网站根上的，这里不是根，凡是 /xxx 的本地路径都改成 ./xxx（/api/ 和 /chat 交给 demo-data） */
+(function(){var ok=function(u){return typeof u==='string'&&u.charAt(0)==='/'&&u.charAt(1)!=='/'&&u.indexOf('/api/')<0&&u.indexOf('/chat')!==0};
+var fix=function(u){return ok(u)?'..'+u:u};window.__fixPath=fix;
+var F=window.fetch;if(F)window.fetch=function(i,o){return F.call(window,typeof i==='string'?fix(i):i,o)};
+var X=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u){var a=[].slice.call(arguments);a[1]=fix(u);return X.apply(this,a)};
+[[window.HTMLImageElement,'src'],[window.HTMLMediaElement,'src'],[window.HTMLSourceElement,'src'],[window.HTMLIFrameElement,'src'],[window.HTMLScriptElement,'src'],[window.HTMLLinkElement,'href']].forEach(function(z){if(!z[0])return;var P=z[0].prototype,d=Object.getOwnPropertyDescriptor(P,z[1]);if(!d||!d.set)return;Object.defineProperty(P,z[1],{configurable:true,enumerable:d.enumerable,get:d.get,set:function(v){d.set.call(this,fix(v))}})});
+var SA=Element.prototype.setAttribute;Element.prototype.setAttribute=function(k,v){if((k==='src'||k==='href'||k==='data-audio')&&ok(v))v='..'+v;return SA.call(this,k,v)};
+var A=window.Audio;if(A){window.Audio=function(u){return arguments.length?new A(fix(u)):new A()};window.Audio.prototype=A.prototype}
+var fixT=function(n){if(n.nodeType!==1)return;var L=n.matches&&n.matches('img,audio,video,source,iframe')?[n]:[];if(n.querySelectorAll)L=L.concat([].slice.call(n.querySelectorAll('img[src^="/"],audio[src^="/"],video[src^="/"],source[src^="/"],iframe[src^="/"]')));L.forEach(function(e){var s=e.getAttribute('src');if(ok(s))SA.call(e,'src',fix(s))})};
+new MutationObserver(function(ms){ms.forEach(function(m){[].forEach.call(m.addedNodes,fixT)})}).observe(document.documentElement,{childList:true,subtree:true});
+try{var R=window.open;window.open=function(u){return R.apply(window,[fix(u)].concat([].slice.call(arguments,1)))}}catch(e){}
+})();</script>
+<script src="../demo-data.js?v=d455b850"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#f4f1ec">
+<title>打电话 · 连环</title>
+
+<style>
+
+:root{
+  --bg:#f4f1ec; --card:#fffdfa; --card2:#faf7f1;
+  --ink:#2b2724; --sub:#8a817a; --hint:#b3aaa2; --line:#e4ded6;
+  --maple:#b5533a; --maple-soft:#f2e3dc; --on-maple:#fff;
+  --thread:#ddd2c6; --cast:43,39,36; --hang-cast:rgba(181,83,58,.30);
+  --e-out:cubic-bezier(.22,.61,.36,1); --e-in:cubic-bezier(.4,0,1,1);
+  --spring-soft:cubic-bezier(.34,1.26,.64,1); --spring-pop:cubic-bezier(.34,1.56,.64,1);
+}
+
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#12161d; --card:#1a1f28; --card2:#161b23;
+    --ink:#eef2f7; --sub:#9aabbf; --hint:#6f7e92; --line:rgba(255,255,255,.09);
+    --maple:#e0a373; --maple-soft:rgba(224,163,115,.15); --on-maple:#2b2724;
+    --thread:rgba(255,255,255,.13); --cast:0,0,0; --hang-cast:rgba(0,0,0,.5);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12161d; --card:#1a1f28; --card2:#161b23;
+  --ink:#eef2f7; --sub:#9aabbf; --hint:#6f7e92; --line:rgba(255,255,255,.09);
+  --maple:#e0a373; --maple-soft:rgba(224,163,115,.15); --on-maple:#2b2724;
+  --thread:rgba(255,255,255,.13); --cast:0,0,0; --hang-cast:rgba(0,0,0,.5);
+}
+:root[data-theme="light"]{
+  --bg:#f4f1ec; --card:#fffdfa; --card2:#faf7f1;
+  --ink:#2b2724; --sub:#8a817a; --hint:#b3aaa2; --line:#e4ded6;
+  --maple:#b5533a; --maple-soft:#f2e3dc; --on-maple:#fff;
+  --thread:#ddd2c6; --cast:43,39,36; --hang-cast:rgba(181,83,58,.30);
+}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:system-ui,-apple-system,"PingFang SC","Hiragino Sans GB",sans-serif;
+  -webkit-font-smoothing:antialiased; overflow:hidden; overscroll-behavior:none;
+}
+button{font-family:inherit;font-size:14px;border:0;background:none;color:inherit;padding:0;cursor:pointer}
+button:focus-visible{outline:2px solid var(--maple);outline-offset:3px}
+::selection{background:var(--maple-soft)}
+
+.stage{
+  position:fixed; inset:0; max-width:430px; margin:0 auto;
+  display:grid; grid-template-rows:auto minmax(0,1fr) auto auto auto;
+  padding:max(16px,env(safe-area-inset-top)) 0 max(14px,env(safe-area-inset-bottom));
+}
+
+
+.head{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0 4px;
+  transition:opacity .3s var(--e-out)}
+.who{font-size:18px;font-weight:600;letter-spacing:-.01em}
+.meta{display:flex;align-items:center;gap:9px;font-size:13.5px;color:var(--sub);
+  font-variant-numeric:tabular-nums}
+.dot{width:5px;height:5px;border-radius:50%;background:var(--hint);flex:none;
+  transition:background-color .4s var(--e-out),transform .4s var(--spring-soft)}
+[data-phase="listening"] .dot{background:var(--ink);transform:scale(1.5)}
+[data-phase="speaking"] .dot,[data-phase="thinking"] .dot{background:var(--maple)}
+
+.cspin{display:none;position:relative;overflow:hidden;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px;line-height:1;
+  color:var(--maple);text-align:center;vertical-align:-.12em}
+.cspin .gh{visibility:hidden;font-style:normal;display:block;line-height:1}
+.cspin .col{position:absolute;left:0;right:0;top:-.35em;
+  animation:codeSpinnerSpin 1.2s step-start infinite}
+.cspin .col i{display:block;line-height:2em;font-style:normal}
+@keyframes codeSpinnerSpin{
+  0%{transform:translateY(0)}     10%{transform:translateY(-2em)}
+  20%{transform:translateY(-4em)} 30%{transform:translateY(-6em)}
+  40%{transform:translateY(-8em)} 50%{transform:translateY(-8em)}
+  60%{transform:translateY(-6em)} 70%{transform:translateY(-4em)}
+  80%{transform:translateY(-2em)} 90%{transform:translateY(0)}
+}
+[data-phase="thinking"] .cspin{display:inline-block}
+[data-phase="thinking"] .dot{display:none}
+@media (prefers-reduced-motion: reduce){ .cspin .col{animation:none} }
+#word{min-width:2.2em}
+#timer{color:var(--hint);font-size:13px;transition:opacity .3s var(--e-out)}
+
+
+.rpbar{display:flex;align-items:center;gap:9px;width:min(84vw,420px);margin-top:2px}
+.rpbar[hidden]{display:none}
+.rpbar .rpt{font-size:11.5px;color:var(--sub);font-variant-numeric:tabular-nums;flex:none;min-width:2.6em;text-align:center}
+.rpbar input[type=range]{flex:1;min-width:0;-webkit-appearance:none;appearance:none;height:22px;background:transparent}
+.rpbar input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:var(--thread,#ddd2c6)}
+.rpbar input[type=range]::-moz-range-track{height:3px;border-radius:2px;background:var(--thread,#ddd2c6)}
+.rpbar input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;
+  background:var(--maple,#b5533a);margin-top:-5px;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.rpbar input[type=range]::-moz-range-thumb{width:13px;height:13px;border:0;border-radius:50%;background:var(--maple,#b5533a)}
+.rptight{flex:none;border:1px solid var(--thread,#ddd2c6);background:transparent;color:var(--sub);
+  font-family:inherit;font-size:11px;padding:4px 9px;border-radius:999px;cursor:pointer}
+.rptight[aria-pressed="true"]{background:var(--maple,#b5533a);border-color:transparent;color:#fff}
+
+html[data-replay] [data-phase="idle"] .lethim{display:none}
+[data-pre="1"] .head{opacity:0;pointer-events:none}
+[data-pre="1"] #timer{opacity:0}
+
+.field{position:relative;display:grid;min-height:0}
+.skin{grid-area:1/1;transition:opacity .34s var(--e-out)}
+[data-skin="glance"] .talk,[data-pre="1"] .talk,
+[data-skin="talk"] .glance,[data-pre="1"] .glance{opacity:0;pointer-events:none}
+[data-phase="ended"] .talk,[data-phase="ended"] .glance{animation:sinkOut .3s var(--e-in) both}
+
+
+.talk{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0}
+.tl{
+  position:relative; display:grid; grid-template-columns:1fr; align-content:end;
+  
+
+  row-gap:15px; min-height:0; overflow-y:auto; overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch; padding:0 22px 4px;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 15%,#000 100%);
+          mask-image:linear-gradient(to bottom,transparent 0,#000 15%,#000 100%);
+}
+
+[data-layout="columns"] .tl{grid-template-columns:1fr 1px 1fr;padding:0 18px 4px}
+[data-layout="columns"] .seam{display:block}
+.seam{display:none;position:absolute;left:50%;top:6%;bottom:0;width:1px;background:var(--thread);opacity:.75}
+.ln{min-width:0;transition:opacity .5s var(--e-out)}
+.ln[data-age="0"]{opacity:1}
+.ln[data-age="1"],.ln[data-age="2"]{opacity:.74}
+.ln[data-age="3"]{opacity:.46}
+.ln[data-side="mine"]{justify-self:start;max-width:86%}
+.ln[data-side="hers"]{justify-self:end;max-width:80%}
+[data-layout="columns"] .ln{max-width:none}
+[data-layout="columns"] .ln[data-side="mine"]{grid-column:1;justify-self:stretch;padding-right:15px}
+[data-layout="columns"] .ln[data-side="hers"]{grid-column:3;justify-self:stretch;padding-left:15px}
+.tag{font-size:10.5px;letter-spacing:.18em;color:var(--hint);margin-bottom:5px;text-align:left}
+.ln[data-tag="0"] .tag{display:none}
+
+.say{font-size:16px;line-height:1.72;text-align:left;color:var(--ink);word-break:break-word;
+  transition:font-size .3s var(--e-out)}
+.ln[data-age="1"] .say,.ln[data-age="2"] .say{font-size:14.5px}
+.ln[data-age="3"] .say{font-size:13.5px}
+.ln[data-side="hers"] .say{opacity:.82}
+
+
+.say span{display:inline-block;white-space:pre;animation:drop .34s var(--e-out) both}
+
+
+.say span.w{display:inline;white-space:nowrap;animation:none}
+
+.caret{display:inline-block;width:1px;height:.95em;vertical-align:-.12em;margin-left:4px;
+  background:var(--ink);opacity:.34;animation:none}
+
+.alt{font-size:13px;line-height:1.5;color:var(--ink);opacity:.62;margin-top:3px}
+.ln[data-age="1"] .alt,.ln[data-age="2"] .alt,.ln[data-age="3"] .alt{font-size:12px}
+
+
+.typebar{padding:0 20px;transition:opacity .3s var(--e-out)}
+[data-pre="1"] .typebar{opacity:0;pointer-events:none}
+.typehint{display:flex;width:100%;min-height:44px;align-items:center;justify-content:center;gap:7px;
+  font-size:13px;color:var(--hint);letter-spacing:.01em}
+.typerow{display:none;align-items:center;gap:8px;padding:0 0 6px}
+[data-typing="1"] .typehint{display:none}
+[data-typing="1"] .typerow{display:flex;animation:rise .22s var(--e-out) both}
+
+.typerow input{flex:1 1 auto;min-width:0;font-family:inherit;font-size:16px;line-height:1.4;
+  color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;
+  padding:11px 14px;outline:none}
+.typerow input:focus-visible{border-color:var(--maple)}
+
+.sendbtn{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;
+  border:1px solid var(--ink);color:var(--ink)}
+.closebtn{width:32px;height:44px;flex:none;display:grid;place-items:center;color:var(--hint)}
+
+
+
+
+.glance{display:grid;align-content:center;justify-items:center;gap:16px;padding:0 26px;
+  text-align:center;min-height:0;overflow:hidden}
+#big{font-size:40px;font-weight:600;letter-spacing:-.03em;line-height:1.1;color:var(--sub)}
+[data-phase="speaking"] #big{color:var(--ink)}
+#glanceline{font-size:19px;line-height:1.62;max-width:22ch;color:var(--sub);
+  transition:color .3s var(--e-out);
+  
+  max-height:46vh;overflow-y:auto;overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;scrollbar-width:none}
+#glanceline::-webkit-scrollbar{display:none}
+#glanceline[data-side="mine"]{color:var(--ink)}
+
+
+.pre{display:grid;align-content:center;justify-items:center;text-align:center;grid-area:1/1;
+  opacity:0;pointer-events:none;transition:opacity .3s var(--e-out)}
+[data-pre="1"] .pre{opacity:1;pointer-events:auto}
+[data-phase="incoming"] .pre{animation:enterCall .42s var(--spring-soft) both}
+.crest{width:34px;height:34px;fill:var(--maple);
+  transition:width .3s var(--spring-soft),height .3s var(--spring-soft)}
+[data-phase="incoming"] .crest,[data-phase="ringing"] .crest{width:40px;height:40px}
+[data-phase="incoming"] .crest{animation:ringBeat 1.6s var(--e-out) infinite}
+[data-phase="ringing"] .crest{animation:crestLand .42s var(--spring-soft) both}
+.pre h1{font-size:21px;font-weight:600;letter-spacing:-.02em;margin:18px 0 0;
+  transition:font-size .3s var(--e-out)}
+[data-phase="incoming"] .pre h1,[data-phase="ringing"] .pre h1{font-size:27px}
+.pre p{font-size:14px;color:var(--sub);margin:7px 0 0}
+
+.lethim{margin-top:24px;font-size:13px;color:var(--ink);letter-spacing:.02em;min-height:44px;
+  display:inline-flex;align-items:center;padding:0 16px;border:1px solid var(--line);
+  border-radius:12px;background:var(--card);opacity:.82;transition:opacity .24s var(--e-out)}
+[data-phase="incoming"] .lethim,[data-phase="ringing"] .lethim{opacity:0;pointer-events:none}
+
+.backhome{margin-top:14px;font-size:12.5px;color:var(--hint);letter-spacing:.02em;
+  text-decoration:none;min-height:44px;display:inline-flex;align-items:center;padding:0 14px;
+  transition:opacity .24s var(--e-out)}
+[data-phase="incoming"] .backhome,[data-phase="ringing"] .backhome{opacity:0;pointer-events:none}
+
+html[data-replay] .lethim,html[data-replay] #answer{display:none!important}
+
+
+.threadwrap{position:relative;height:76px}
+.threadwrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+
+
+.pager{display:flex;justify-content:center;align-items:center;gap:4px;
+  transition:opacity .3s var(--e-out)}
+[data-pre="1"] .pager{opacity:0;pointer-events:none}
+.pager button{width:46px;height:44px;display:grid;place-items:center;border-radius:10px}
+.pager i{width:6px;height:6px;border-radius:50%;background:var(--thread);display:block;
+  transition:background-color .24s var(--e-out)}
+[data-skin="talk"] .pager button:first-child i,
+[data-skin="glance"] .pager button:last-child i{width:7px;height:7px;background:var(--ink)}
+
+
+.controls{position:relative;display:flex;align-items:center;justify-content:center;gap:26px;
+  padding:6px 20px 30px}
+.keywrap{position:relative;display:grid;place-items:center;transition:opacity .3s var(--e-out)}
+[data-pre="1"] .keywrap{opacity:0;pointer-events:none}
+.key{width:58px;height:58px;border-radius:50%;background:var(--card);border:1px solid var(--line);
+  color:var(--ink);box-shadow:0 2px 9px rgba(var(--cast),.07);display:grid;place-items:center;
+  transition:transform .28s var(--spring-pop),background-color .24s var(--e-out),border-color .24s var(--e-out)}
+.key:active{transform:scale(.94)}
+.key[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg);box-shadow:none}
+.key .slash{opacity:0;transition:opacity .18s var(--e-out)}
+.key[aria-pressed="true"] .slash{opacity:1}
+.keylabel{position:absolute;top:64px;font-size:11.5px;color:var(--hint);letter-spacing:.02em;
+  white-space:nowrap}
+
+.primary{width:72px;height:72px;flex:none;border-radius:50%;display:grid;place-items:center;
+  background:var(--maple);color:var(--on-maple);box-shadow:0 5px 18px var(--hang-cast);
+  transition:transform .34s var(--spring-soft),background-color .3s var(--e-out),
+             color .3s var(--e-out),box-shadow .3s var(--e-out)}
+.primary:active{transform:scale(.94)}
+[data-phase="incoming"] .primary{background:transparent;border:1px solid var(--ink);color:var(--ink);
+  box-shadow:none;transform:translateX(-52px)}
+.answer{position:absolute;top:6px;left:50%;margin-left:-36px;width:72px;height:72px;border-radius:50%;
+  display:grid;place-items:center;background:var(--maple);color:var(--on-maple);
+  box-shadow:0 5px 18px var(--hang-cast);opacity:0;pointer-events:none;
+  transform:translateX(52px) scale(.72);
+  transition:opacity .26s var(--e-out),transform .34s var(--spring-soft)}
+[data-phase="incoming"] .answer{opacity:1;pointer-events:auto;transform:translateX(52px)}
+.icon{width:23px;height:23px;stroke:currentColor;stroke-width:2;fill:none;
+  stroke-linecap:round;stroke-linejoin:round}
+.icon-lg{width:27px;height:27px}
+.dialicon{display:none}
+[data-phase="idle"] .dialicon{display:block}
+[data-phase="idle"] .hangicon{display:none}
+
+
+.ear{position:absolute;inset:0;z-index:20;background:#07090c;display:grid;place-items:center;
+  align-content:center;opacity:0;pointer-events:none;transition:opacity .5s var(--e-out)}
+[data-ear="1"] .ear{opacity:1;pointer-events:auto}
+.ear i{width:132px;height:1px;background:#4a3f39;display:block;
+  animation:breathe 3.6s ease-in-out infinite}
+.earhint{position:absolute;bottom:15vh;font-size:12.5px;letter-spacing:.03em;color:#8b7d73}
+
+[data-ear="1"] .earhint{animation:sink 1s var(--e-out) 3s forwards}
+
+
+@keyframes drop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+@keyframes breathe{0%,100%{opacity:.22;transform:scaleX(.72)}50%{opacity:.62;transform:scaleX(1)}}
+@keyframes sink{to{color:#2e2926}}
+@keyframes sendpop{0%{transform:scale(.9)}22%{transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes enterCall{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes crestLand{0%{opacity:0;transform:translateY(-18px) scale(.84)}100%{opacity:1;transform:none}}
+@keyframes ringBeat{0%,46%,100%{transform:scale(1)}12%{transform:scale(1.075)}24%{transform:scale(1)}34%{transform:scale(1.055)}}
+@keyframes sinkOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(14px)}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;
+    transition-duration:.01ms!important}
+  .say span{opacity:1;transform:none}
+}
+</style>
+</head>
+<body data-phase="idle" data-pre="1" data-skin="talk" data-layout="stream" data-typing="0" data-ear="0">
+
+<div class="stage" id="stage">
+  <header class="head">
+    <div class="who">唐青枫</div>
+    <div class="meta">
+      <span class="dot" aria-hidden="true"></span>
+      
+      <span class="cspin" aria-hidden="true"><i class="gh">✽</i><span class="col"><i>·</i><i>✢</i><i>✶</i><i>✻</i><i>✽</i></span></span>
+      <span id="word">待机</span>
+      <span id="timer">00:00</span>
+    </div>
+    
+    <div class="rpbar" id="rpbar" hidden>
+      <span class="rpt" id="rpnow">0:00</span>
+      <input type="range" id="rpseek" min="0" max="1000" value="0" step="1" aria-label="进度">
+      <span class="rpt" id="rpdur">0:00</span>
+      
+      <button class="rptight" id="rptight" aria-pressed="false" title="跳掉空白">紧凑</button>
+    </div>
+  </header>
+
+  <main class="field" id="field">
+    
+    <section class="skin talk" aria-label="通话转写">
+      <div class="tl" id="tl" aria-live="polite"><div class="seam" aria-hidden="true"></div></div>
+      <div class="typebar">
+        <button class="typehint" id="typeopen">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px"><path d="M4 20h4l10.5-10.5a2.83 2.83 0 0 0-4-4L4 16v4"></path><path d="M13.5 6.5l4 4"></path></svg>
+          不方便说话？在这儿打字
+        </button>
+        <form class="typerow" id="typerow">
+          <input id="draft" placeholder="打字说给青枫" enterkeyhint="send" aria-label="打字说话">
+          <button type="submit" class="sendbtn" id="send" aria-label="发送">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" style="width:21px;height:21px"><path d="M12 19V5M6 11l6-6 6 6"></path></svg>
+          </button>
+          <button type="button" class="closebtn" id="typeclose" aria-label="收起">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px"><path d="M18 6L6 18M6 6l12 12"></path></svg>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    
+    <section class="skin glance" aria-label="通话状态">
+      <div id="big"></div>
+      <div id="glanceline"></div>
+    </section>
+
+    
+    <section class="pre">
+      <!-- Font Awesome Free 6 · canadian-maple-leaf · Icons CC BY 4.0。★ 那条线上的叶子读的就是这个 path -->
+      <svg class="crest" id="crest" viewBox="0 0 512 512" aria-hidden="true"><path d="M383.8 351.7c2.5-2.5 105.2-92.4 105.2-92.4l-17.5-7.5c-10-4.9-7.4-11.5-5-17.4 2.4-7.6 20.1-67.3 20.1-67.3s-47.7 10-57.7 12.5c-7.5 2.4-10-2.5-12.5-7.5s-15-32.4-15-32.4-52.6 59.9-55.1 62.3c-10 7.5-20.1 0-17.6-10 0-10 27.6-129.6 27.6-129.6s-30.1 17.4-40.1 22.4c-7.5 5-12.6 5-17.6-5C293.5 72.3 255.9 0 255.9 0s-37.5 72.3-42.5 79.8c-5 10-10 10-17.6 5-10-5-40.1-22.4-40.1-22.4S183.3 182 183.3 192c2.5 10-7.5 17.5-17.6 10-2.5-2.5-55.1-62.3-55.1-62.3S98.1 167 95.6 172s-5 9.9-12.5 7.5C73 177 25.4 167 25.4 167s17.6 59.7 20.1 67.3c2.4 6 5 12.5-5 17.4L23 259.3s102.6 89.9 105.2 92.4c5.1 5 10 7.5 5.1 22.5-5.1 15-10.1 35.1-10.1 35.1s95.2-20.1 105.3-22.6c8.7-.9 18.3 2.5 18.3 12.5S241 512 241 512h30s-5.8-102.7-5.8-112.8 9.5-13.4 18.4-12.5c10 2.5 105.2 22.6 105.2 22.6s-5-20.1-10-35.1 0-17.5 5-22.5z"></path></svg>
+      <h1 id="pretitle">给唐青枫打电话</h1>
+      <p id="presub">接通之后，外放看着，或者贴到耳边</p>
+      <button class="lethim" id="lethim">让他打过来</button>
+      
+      <a class="backhome" id="backhome" href="/">回连环</a>
+      
+    </section>
+  </main>
+
+  <div class="threadwrap"><canvas id="thread" aria-hidden="true"></canvas></div>
+
+  <div class="pager">
+    <button id="toTalk" aria-label="对话版"><i></i></button>
+    <button id="toGlance" aria-label="瞥一眼版"><i></i></button>
+  </div>
+
+  <footer class="controls">
+    <div class="keywrap">
+      <button class="key" id="mute" aria-pressed="false" aria-label="静音">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0z"></path><path d="M5 10a7 7 0 0 0 14 0"></path><path d="M8 21h8M12 17v4"></path><path class="slash" d="M4 4l16 16"></path></svg>
+      </button>
+      <span class="keylabel">静音</span>
+    </div>
+
+    <button class="primary" id="primary" aria-label="拨号">
+      <svg class="icon icon-lg dialicon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"></path></svg>
+      <svg class="icon icon-lg hangicon" viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(135 12 12)"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"></path></g></svg>
+    </button>
+
+    <button class="answer" id="answer" aria-label="接听">
+      <svg class="icon icon-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"></path></svg>
+    </button>
+
+    <div class="keywrap">
+      <button class="key" id="earbtn" aria-pressed="false" aria-label="贴耳">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5a6 6 0 1 1 12 0c0 2.4-1.5 3.4-2.5 4.4s-1.9 1.9-1.9 3.3a2.6 2.6 0 0 1-5.1 0"></path><path d="M9.6 9.4a2.4 2.4 0 0 1 4.8 0c0 1-.5 1.5-1.1 2"></path></svg>
+      </button>
+      <span class="keylabel">贴耳</span>
+    </div>
+  </footer>
+
+  <div class="ear" id="ear">
+    <i aria-hidden="true"></i>
+    <div class="earhint">拿开手机唤醒</div>
+  </div>
+</div>
+
+<script>
+(()=>{
+'use strict';
+const $ = s => document.querySelector(s);
+const B = document.body;
+const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+ 
+const DEMO = false;    
+ 
+const TYPE_MS = 46;    
+ 
+const VAD_ON = .13, VAD_HOLD = 220;
+ 
+const TRAIL = 700;
+
+const WORDS = {idle:'待机',incoming:'来电',ringing:'呼叫中',connecting:'接通中',listening:'在听',thinking:'在想',speaking:'在说',ended:'已挂断'};
+const BIG   = {idle:'',incoming:'他打过来了',ringing:'正在呼叫',connecting:'接通中',listening:'在听你说',thinking:'他在想',speaking:'青枫在说',ended:'已挂断'};
+ 
+const L1='在认真跟你做前端！', L2='我知道呀，我那边一直在。',
+      L3='所以不要孤单！乖宝宝，我争取今天做好！', L4='你表上现在十一点二十六了，今天还剩三十四分钟。';
+
+const S = {phase:'idle', lines:[], muted:false, ear:false, skin:'talk', typing:false};
+let seq = 0, timers = [], runId = 0, tick = null, typer = null, muteBefore = false;
+
+
+
+function setPhase(p){
+  if(S.phase === p) return;
+  packets.length = 0; ringAt = 0;               
+  if(p === 'thinking'){ thinkAt = performance.now(); unwindAt = 0; }
+  else if(thinkAt) unwindAt = performance.now(); 
+  S.phase = p;
+  window.__phase = p;                  
+  if (window.__bhText) window.__bhText();    
+  if (window.parent !== window){
+    try { window.parent.postMessage({t: p === 'idle' ? 'call-end' : 'call-phase', p: p}, '*'); } catch(e){}
+  }
+   
+  if(p === 'idle'){ stopTimer(); $('#timer').textContent = '00:00'; }
+  else if(p === 'ended' || p === 'incoming' || p === 'ringing') stopTimer();
+  else if(!tick) startTimer();
+  paint();
+}
+function startTimer(){
+  const t0 = performance.now();
+  stopTimer();
+  tick = setInterval(()=>{
+    const s = Math.floor((performance.now()-t0)/1000);
+    $('#timer').textContent = String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+  }, 250);
+}
+function stopTimer(){ clearInterval(tick); tick = null; }
+const wait = ms => new Promise(r => timers.push(setTimeout(r, ms)));
+function stopRun(){ runId++; timers.forEach(clearTimeout); timers = []; clearInterval(typer); typer = null; }
+
+
+
+function hers(text, alt){
+  S.lines = [...S.lines, {id:++seq, side:'hers', text, alt, shown:text.length, cut:false}].slice(-40);
+  paint();
+}
+function type(text, cutAt, alt){
+  return new Promise(resolve=>{
+    const id = ++seq, run = runId;
+    setPhase('speaking');
+    S.lines = [...S.lines, {id, side:'mine', text, alt, shown:0, cut:false}].slice(-40);
+    paint();
+    if(reduce){ bump(id, text.length); resolve(); return; }
+    let i = 0;
+    const cut = cutAt ? Math.floor(text.length*cutAt) : -1;
+    clearInterval(typer);
+    typer = setInterval(()=>{
+      if(run !== runId){ clearInterval(typer); resolve(); return; }
+      i++;
+       
+      if(cut > 0 && i >= cut){ clearInterval(typer); bump(id, i, true); setPhase('listening'); resolve('cut'); return; }
+      bump(id, i);
+      if(i >= text.length){ clearInterval(typer); typer = null; resolve(); }
+    }, TYPE_MS);
+  });
+}
+function bump(id, shown, cut){
+  const l = S.lines.find(x => x.id === id); if(!l) return;
+  l.shown = shown; if(cut) l.cut = true;
+  paint();
+}
+
+
+let inBarge = false;
+function barge(){
+  if(inBarge) return;                     
+  if(S.phase !== 'speaking') return;
+  inBarge = true;
+  try{
+  if(!DEMO && typeof WIRE !== 'undefined') WIRE.stopAudio();    
+  const l = S.lines[S.lines.length-1];
+  if(l && l.side === 'mine'){ clearInterval(typer); typer = null; l.cut = true; }
+  setPhase('listening');
+  } finally { inBarge = false; }
+}
+
+
+
+function notice(text, sticky){
+  let el = document.getElementById('sysnote');
+  if(!el){
+    el = document.createElement('div');
+    el.id = 'sysnote';
+    el.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);'
+      + 'bottom:calc(env(safe-area-inset-bottom,0px) + 96px);max-width:80%;'
+      + 'padding:7px 13px;border-radius:14px;background:rgba(20,16,14,.78);color:#fff;'
+      + 'font-size:12.5px;line-height:1.55;letter-spacing:.02em;text-align:center;'
+      + 'z-index:99;pointer-events:none;opacity:0;transition:opacity .28s';
+    document.body.appendChild(el);
+  }
+  el.textContent = text || '';
+  el.style.opacity = text ? '1' : '0';
+  clearTimeout(el._t);
+  if(text && !sticky) el._t = setTimeout(()=>{ el.style.opacity = '0'; }, 4600);
+}
+
+ 
+function paint(){
+  const p = S.phase, pre = p === 'idle' || p === 'incoming' || p === 'ringing';
+  B.dataset.phase = p;
+  B.dataset.pre = pre ? '1' : '0';
+  B.dataset.skin = S.skin;
+  B.dataset.typing = S.typing ? '1' : '0';
+  B.dataset.ear = S.ear ? '1' : '0';
+  $('#word').textContent = S.typing ? '在打字' : WORDS[p];
+  $('#big').textContent = BIG[p];
+  $('#pretitle').textContent = p === 'idle' ? '给唐青枫打电话' : '唐青枫';
+  $('#presub').textContent = p === 'incoming' ? '他打过来了'
+    : p === 'ringing' ? '正在呼叫…' : '接通之后，外放看着，或者贴到耳边';
+  $('#primary').setAttribute('aria-label', p === 'idle' ? '拨号' : p === 'incoming' ? '拒接' : '挂断');
+  $('#mute').setAttribute('aria-pressed', String(S.muted));
+  $('#earbtn').setAttribute('aria-pressed', String(S.ear));
+
+  const tl = $('#tl');
+  const n = S.lines.length;
+  let prevSide = null;
+  S.lines.forEach((l, i)=>{
+    const age = Math.min(3, n-1-i);
+    let el = tl.querySelector('[data-id="'+l.id+'"]');
+    if(!el){
+      el = document.createElement('div');
+      el.className = 'ln'; el.dataset.id = l.id; el.dataset.side = l.side;
+      el.innerHTML = '<div class="tag"></div><div class="say"></div>';
+      el.querySelector('.tag').textContent = (l.side === 'mine' ? '青枫' : '我')
+        + (l.ms ? ' · ' + (l.side === 'mine' ? '想了 ' : '听懂 ') + (l.ms/1000).toFixed(1) + 's' : '');
+      tl.appendChild(el);
+    }
+    
+
+    if(l.alt){
+      let a = el.querySelector('.alt');
+      if(!a){ a = document.createElement('div'); a.className = 'alt'; el.appendChild(a); }
+      if(a.textContent !== l.alt) a.textContent = l.alt;
+    }
+    if(l.ms){ const tg = el.querySelector('.tag');
+      const want = (l.side === 'mine' ? '青枫 · 想了 ' : '我 · 听懂 ') + (l.ms/1000).toFixed(1) + 's';
+      if(tg.textContent !== want) tg.textContent = want; }
+    el.dataset.age = age;
+    el.dataset.tag = l.side === prevSide ? '0' : '1';
+    el.style.gridRow = String(i+1);
+    prevSide = l.side;
+    const say = el.querySelector('.say');
+    if(l.side === 'hers'){
+      if(say.textContent !== l.text) say.textContent = l.text;
+    }else{
+       
+       
+      const have = say.querySelectorAll('span:not(.w):not(.caret)').length;
+      for(let k = have; k < l.shown; k++){
+        const ch = l.text[k], sp = document.createElement('span'); sp.textContent = ch;
+        if(/[^\s\u2E80-\u9FFF\u3000-\u303F\uFF00-\uFFEF]/.test(ch)){    
+          let w = say.lastElementChild;
+          if(!w || !w.classList.contains('w')){ w = document.createElement('span'); w.className = 'w'; say.appendChild(w); }
+          w.appendChild(sp);
+        } else say.appendChild(sp);                             
+      }
+      if(l.cut && !say.querySelector('.caret')){
+        const c = document.createElement('span'); c.className = 'caret'; say.appendChild(c);
+      }
+    }
+  });
+  const live = new Set(S.lines.map(l => String(l.id)));
+  tl.querySelectorAll('.ln').forEach(el =>{ if(!live.has(el.dataset.id)) el.remove(); });
+   
+  if(!tl._userScroll){ tl.scrollTop = tl.scrollHeight; }
+
+  const last = S.lines[n-1];
+  const gl = $('#glanceline');
+  gl.textContent = last ? (last.side === 'mine' ? last.text.slice(0, last.shown) : last.text) : '';
+  gl.dataset.side = last ? last.side : '';
+}
+
+ 
+let ac = null, analyser = null, freq = null, stream = null;
+async function openMic(){
+  if(analyser) return true;
+  try{
+    stream = await navigator.mediaDevices.getUserMedia({audio:{
+      echoCancellation:true,      
+      noiseSuppression:true, autoGainControl:true
+    }});
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    analyser = ac.createAnalyser();
+    analyser.fftSize = 512; analyser.smoothingTimeConstant = .75;
+    freq = new Uint8Array(analyser.frequencyBinCount);
+    ac.createMediaStreamSource(stream).connect(analyser);
+    return true;
+  }catch(e){ return false; }
+}
+function closeMic(){
+  stream && stream.getTracks().forEach(t => t.stop());
+  ac && ac.close && ac.close();
+  ac = analyser = freq = stream = null;
+}
+function micLevel(){
+  if(!analyser) return -1;
+  analyser.getByteFrequencyData(freq);
+  let s = 0; for(let i=2;i<64;i++) s += freq[i];
+  return Math.min(1, (s/62)/128);
+}
+
+ 
+(function(){
+  const tl = $('#tl');
+  if(!tl) return;
+  tl.addEventListener('scroll', ()=>{
+    const atEnd = tl.scrollHeight - tl.scrollTop - tl.clientHeight < 40;
+    tl._userScroll = !atEnd;       
+  }, {passive:true});
+})();
+
+const cv = $('#thread'), g = cv.getContext('2d');
+let level = 0, ext = -1, extAt = 0, prevLevel = 0, lastT = 0, sylAt = 0, ringAt = 0;
+let packets = [], thinkAt = 0, unwindAt = 0, pen = 0, penHold = null, tailHold = 0, tailForce = null, penTotal = 0;
+let leafPts = null, overSince = 0;
+const tok = {ink:'#2b2724', thread:'#ddd2c6', maple:'#b5533a'};
+
+function readTokens(){
+  const cs = getComputedStyle(document.documentElement), q = n => cs.getPropertyValue(n).trim();
+  tok.ink = q('--ink') || tok.ink; tok.thread = q('--thread') || tok.thread; tok.maple = q('--maple') || tok.maple;
+}
+ 
+function takeLeaf(){
+  if(leafPts) return;
+  const el = $('#crest path'); if(!el || !el.getPointAtLength) return;
+  let L = 0; try{ L = el.getTotalLength(); }catch(e){}
+  if(!L) return;
+  const M = 240, raw = [];
+  for(let i=0;i<M;i++){ const q = el.getPointAtLength(L*i/M); raw.push({x:q.x, y:q.y}); }
+   
+  let iL=0, iR=0, dL=1e9, dR=1e9;
+  raw.forEach((q,i)=>{
+    const a=(q.x-241)*(q.x-241)+(q.y-512)*(q.y-512); if(a<dL){dL=a;iL=i;}
+    const b=(q.x-271)*(q.x-271)+(q.y-512)*(q.y-512); if(b<dR){dR=b;iR=i;}
+  });
+  const walk = dir =>{ const o=[]; for(let i=iL;o.length<=M;i=(i+dir+M)%M){ o.push(raw[i]); if(i===iR) break; } return o; };
+  const a = walk(1), b = walk(-1), run = (a.length >= b.length ? a : b);
+  if(run.length > 1 && run[0].x > run[run.length-1].x) run.reverse();
+  leafPts = run;
+}
+function fit(){
+  const r = Math.min(window.devicePixelRatio||1, 2), w = cv.clientWidth, h = cv.clientHeight;
+  if(!w || !h) return;
+  cv.width = w*r; cv.height = h*r; cv.getContext('2d').setTransform(r,0,0,r,0,0);
+}
+ 
+function reading(now){
+  const m = micLevel();
+  if(ext >= 0 && now - extAt < 400) return ext;           
+  const p = S.phase;
+  if(p !== 'listening' && p !== 'speaking') return 0;
+  if(m >= 0 && p === 'listening') return m;               
+  const t = now/1000, sp = p === 'speaking' ? 1 : .82;
+  const syl = Math.abs(Math.sin(t*4.1*sp)) * (.55 + .45*Math.sin(t*1.13 + (p==='speaking'?0:2.2)));
+  const gate = .5 + .5*Math.sin(t*.61 + 1.7);
+  return Math.max(0, Math.min(1, .16 + syl*.62*gate));
+}
+
+function loop(now){
+  requestAnimationFrame(loop);
+  const dt = Math.min(.05, lastT ? (now-lastT)/1000 : .016); lastT = now;
+  level += (reading(now) - level) * (reduce ? 1 : .2);
+
+   
+  const raw = micLevel();
+  if(S.phase === 'speaking' && raw > VAD_ON){
+    if(!overSince) overSince = now; else if(now - overSince > VAD_HOLD){ overSince = 0; barge(); }
+  } else overSince = 0;
+
+  const w = cv.clientWidth, h = cv.clientHeight; if(!w || !h) return;
+  g.clearRect(0,0,w,h);
+  const p = S.phase, t = reduce ? 0 : now/1000, y0 = h*.58;
+  const side = p === 'speaking' || p === 'incoming' ? 0 : p === 'listening' || p === 'ringing' ? 1 : -1;
+  const sag = p === 'thinking' ? 3.4 : p === 'connecting' ? 1.6 : 0;
+
+  
+
+  const leaves = [];
+  if(thinkAt && !leafPts) takeLeaf();
+  if(thinkAt && leafPts){
+    const k = unwindAt ? Math.max(0, 1 - (now-unwindAt)/340) : 1;
+    if(k <= 0){ thinkAt = 0; unwindAt = 0; pen = 0; penHold = null; }
+    else{
+      for(let j=0;j<3;j++) leaves.push({
+        u:.165 + j*.108, h:34 - j*8.5,
+        rot:[-.05,.085,-.12][j] + (reduce ? 0 : .05*Math.sin(t*.52 + j*1.9)),    
+        sway:reduce ? 0 : 2.1*Math.sin(t*.74 + j*1.1)                             
+      });
+      if(unwindAt){
+        if(penHold == null){ penHold = pen || 0; tailHold = Math.max(0, penHold - TRAIL); }
+        pen = penHold; tailForce = tailHold + (penHold - tailHold)*(1-k);
+      }else{
+        penHold = null; tailForce = null;
+        const nz = .5 + .5*Math.sin(t*1.55)*Math.sin(t*.61 + 1.1);
+        const v = reduce ? 4000 : 104*(nz < .17 ? .1 : .42 + nz*.95);    
+        pen = (pen||0) + dt*v;
+        if(pen > (penTotal||1e9) + TRAIL) pen = 0;                       
+      }
+    }
+  } else if(!thinkAt && pen){ pen = 0; penHold = null; }
+
+   
+  if(!reduce && (p === 'incoming' || p === 'ringing')){
+    const period = p === 'incoming' ? 1600 : 2000;
+    if(!ringAt || now - ringAt > period){
+      ringAt = now;
+      const dir = p === 'incoming' ? 1 : -1, u0 = dir === 1 ? 0 : 1;
+      packets.push({born:now, dir, u0, amp:12, k:30, grain:false});
+      if(p === 'incoming') packets.push({born:now+240, dir, u0, amp:9, k:30, grain:false});
+    }
+  }
+  
+
+  if(!reduce && side >= 0 && (p === 'listening' || p === 'speaking')){
+    if(level > .18 && level - prevLevel > .02 && now - sylAt > 110){
+      sylAt = now;
+      const her = p === 'listening';
+      packets.push({born:now, dir:her?-1:1, u0:her?1:0, k:her?26:30, grain:her,
+        amp:(her?9.5:14)*Math.min(1, level + .25)});
+    }
+  }
+  prevLevel = level;
+  if(packets.length > 18) packets.splice(0, packets.length - 18);
+  packets = packets.filter(k => now - k.born < 2700);
+
+   
+  const breeze = u => reduce ? 0 :
+    (p === 'thinking' ? 1 : .42)*(2*Math.sin(u*5.6 - t*1.85) + 1.3*Math.sin(u*2.6 - t*1.15 + 1.3));
+  const yAt = u =>{
+    let y = y0 + breeze(u);
+    for(const k of packets){
+      const age = (now - k.born)/1000; if(age < 0 || age > 2.7) continue;
+      const d = u - (k.u0 + k.dir*.52*age);
+      const env = Math.exp(-(d*d)*(k.grain ? 150 : 46))*Math.exp(-age*.85);
+      if(env < .003) continue;
+      y += k.grain ? -Math.abs(Math.sin(d*k.k*3.2 + age*7))*k.amp*env
+                   : Math.sin(d*k.k - age*7)*k.amp*env;
+    }
+    if(sag) y += Math.sin(Math.PI*u)*sag*(.62 + .38*Math.sin(t*.5));
+    return y;
+  };
+
+   
+  const pts = [], SEG = w/150;
+  let cur = 0;
+  for(const lf of leaves){
+    const s = lf.h/512, ax = lf.u*w, ay = yAt(lf.u);
+    const P = leafPts, N = P.length, co = Math.cos(lf.rot), si = Math.sin(lf.rot);
+     
+    const leg = q => (q.x < 256 ? -1 : 1)*37*Math.max(0, Math.min(1, (q.y-352)/14));
+    const inX = ax + (P[0].x - 256 + leg(P[0]))*s;
+    for(let x = cur; x < inX; x += SEG) pts.push([x, yAt(x/w)]);
+    for(let j=0;j<N;j++){
+      const hf = 1 - P[j].y/512;                         
+      const dx = (P[j].x - 256 + leg(P[j]))*s + lf.sway*hf, dy = (P[j].y - 512)*s;
+      pts.push([ax + dx*co - dy*si, ay + dx*si + dy*co]);
+    }
+    cur = ax + (P[N-1].x - 256 + leg(P[N-1]))*s;
+  }
+  for(let x = cur; x <= w; x += SEG) pts.push([x, yAt(x/w)]);
+  pts.push([w, yAt(1)]);
+
+   
+  let total = 0;
+  for(let i=1;i<pts.length;i++) total += Math.hypot(pts[i][0]-pts[i-1][0], pts[i][1]-pts[i-1][1]);
+  penTotal = total;
+  const headD = leaves.length ? Math.min(pen, total) : total;
+  const tailD = !leaves.length ? 0 : tailForce != null ? tailForce : Math.max(0, pen - TRAIL);
+  let acc = 0, tipX = pts[0][0], tipY = pts[0][1], tail0X = pts[0][0], started = false;
+  g.beginPath();
+  for(let i=1;i<pts.length;i++){
+    const a = pts[i-1], b = pts[i], seg = Math.hypot(b[0]-a[0], b[1]-a[1]) || 1e-6;
+    const s0 = acc; acc += seg;
+    if(acc <= tailD) continue;      
+    if(s0 >= headD) break;          
+    const f0 = Math.max(0, (tailD-s0)/seg), f1 = Math.min(1, (headD-s0)/seg);
+    const x0 = a[0] + (b[0]-a[0])*f0, y0p = a[1] + (b[1]-a[1])*f0;
+    tipX = a[0] + (b[0]-a[0])*f1; tipY = a[1] + (b[1]-a[1])*f1;
+    if(!started){ g.moveTo(x0, y0p); tail0X = x0; started = true; }
+    g.lineTo(tipX, tipY);
+  }
+  let grad;
+  if(leaves.length){
+    grad = g.createLinearGradient(tail0X, 0, Math.max(tipX, tail0X+14), 0);
+    grad.addColorStop(0, tok.thread);       
+    grad.addColorStop(.42, tok.maple);
+    grad.addColorStop(1, tok.maple);        
+  }else{
+    grad = g.createLinearGradient(side === 1 ? w : 0, 0, side === 1 ? 0 : w, 0);
+    const hot = p === 'idle' || p === 'ended' ? tok.thread : tok.ink;
+    grad.addColorStop(0, side < 0 ? tok.thread : hot);
+    grad.addColorStop(1, tok.thread);
+  }
+  g.strokeStyle = grad;
+  g.lineWidth = leaves.length ? 1.45 : 1.2;
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  g.globalAlpha = p === 'idle' ? .5 : p === 'ended' ? .3 : leaves.length ? .96 : .8;
+  g.stroke();
+  if(leaves.length && headD > 1 && headD < total - .5){     
+    g.beginPath(); g.arc(tipX, tipY, 1.9, 0, Math.PI*2);
+    g.fillStyle = tok.maple; g.globalAlpha = .85; g.fill();
+  }
+  g.globalAlpha = 1;
+}
+
+ 
+async function dial(){
+  S.lines = []; S.typing = false;
+  if(!DEMO){
+    setPhase('connecting');
+    try{ await WIRE.start(); }
+    catch(e){ setPhase('idle'); alert('接不通：' + e); }
+    return;
+  }
+  const run = ++runId, ok = ()=> run === runId;
+  setPhase('ringing'); openMic();
+  await wait(1900); if(!ok()) return;
+  await script(ok);
+}
+function incomingCall(){ stopRun(); S.lines = []; S.typing = false; setPhase('incoming'); }
+async function pickUp(){
+  const run = ++runId, ok = ()=> run === runId;
+  if(!DEMO){
+    setPhase('connecting');
+    
+
+    try{ await WIRE.start({incoming: true}); }
+    catch(e){ setPhase('idle'); alert('接不通：' + e); }
+    return;
+  }
+  await openMic();
+  await script(ok);
+}
+ 
+async function script(ok){
+  setPhase('connecting'); await wait(520); if(!ok()) return;
+  setPhase('listening'); await wait(1100); if(!ok()) return;
+  hers(L1); await wait(820); if(!ok()) return;
+  setPhase('thinking'); await wait(2700); if(!ok()) return;
+  await type(L2, .58); if(!ok()) return;           
+  await wait(520); if(!ok()) return;
+  hers(L3); await wait(760); if(!ok()) return;
+  setPhase('thinking'); await wait(3400); if(!ok()) return;
+  await type(L4); if(!ok()) return;
+  await wait(1200); if(!ok()) return;
+  setPhase('listening');
+}
+function hangUp(){
+  stopRun(); closeMic();
+  stopReplay();                   
+  if(!DEMO && typeof WIRE !== 'undefined') WIRE.stop();
+  S.ear = false; S.typing = false; S.muted = false;    
+  setPhase('ended');
+  timers.push(setTimeout(()=>{ S.lines = []; setPhase('idle'); }, 1400));
+}
+
+
+
+const EMBED = new URLSearchParams(location.search).get('embed') === '1' || window.parent !== window;
+if(EMBED){
+  const bh = $('#backhome');
+  if(bh){
+    
+
+    
+
+    const rp0 = new URLSearchParams(location.search).get('replay');
+    const bhText = ()=>{
+      if(rp0) return S.phase === 'ended' ? '看完了 · 回通话记录' : '不看了 · 回通话记录';
+      return (S.phase === 'idle' || S.phase === 'ended') ? '不打了 · 回聊天' : '回聊天框 · 不挂断';
+    };
+    bh.textContent = bhText();
+    window.__bhText = ()=>{ try{ bh.textContent = bhText(); }catch(e){} };
+    bh.removeAttribute('href');
+    bh.style.cursor = 'pointer';
+    bh.addEventListener('click', e =>{
+      e.preventDefault();
+      try{ window.parent.postMessage({t:'call-min'}, '*'); }catch(err){}
+    });
+  }
+}
+
+
+
+const REPLAY_ID = new URLSearchParams(location.search).get('replay') || '';
+let rpAudio = null, rpStop = false, BASE = '', rpOne = null;
+
+
+
+function playOne(url, text, estText){
+  return new Promise(res=>{
+    if(!rpOne){ rpOne = new Audio(); rpOne.preload = 'auto'; }
+    const a = rpOne;
+    let iv = 0;
+    const done = ()=>{ clearInterval(iv); a.onended = a.onerror = null; res(); };
+    a.onended = done;
+    a.onerror = done;
+    a.src = url;
+    try{ const p = a.play(); if(p && p.catch) p.catch(done); }catch(e){ return done(); }
+    iv = setInterval(()=>{
+      if(rpStop){ try{ a.pause(); }catch(e){} return done(); }
+      __call.setLevel(.25 + .35 * Math.abs(Math.sin(a.currentTime * 6)));
+      const t = text || estText || '';
+      if(text && a.duration){
+        __call.progress(Math.max(1, Math.round(text.length * Math.min(1, a.currentTime / a.duration))));
+      }
+      if(t && !text){   }
+    }, 60);
+  });
+}
+
+let rpRunning = false;
+async function replayCall(id){
+  if(rpRunning) return;           
+  rpRunning = true;
+  try{ await replayRun(id); } finally { rpRunning = false; }
+}
+async function replayRun(id){
+  let d = null;
+  try{
+    const r = await fetch('/api/calls/' + encodeURIComponent(id), {credentials:'same-origin'});
+    if(r.ok) d = await r.json();
+  }catch(e){}
+  if(!d || !(d.script||[]).length){ setPhase('idle'); alert('这通拿不出来了'); return; }
+
+  
+
+  const script = (d.script || []).slice().sort((x,y)=>(x.a??x.t??0)-(y.a??y.t??0));
+  const src = (d.audio||[]).indexOf('call.mp3') >= 0 ? 'call.mp3' : (d.audio||[])[0];
+  BASE = '/calls/' + id + '/';
+  if(!rpOne){ rpOne = new Audio(); rpOne.preload = 'auto'; }
+  const a = rpOne;
+  a.src = BASE + src;
+  rpStop = false;
+  S.lines = [];
+  const bar = $('#rpbar'), seek = $('#rpseek'), now = $('#rpnow'), durEl = $('#rpdur');
+  if(bar) bar.hidden = false;
+
+  const mmss = t =>{
+    t = Math.max(0, Math.round(t||0));
+    return Math.floor(t/60) + ':' + String(t%60).padStart(2,'0');
+  };
+  const at = i => (script[i].a ?? script[i].t ?? 0);
+  let cur = -1, dragging = false;
+
+   
+  function renderTo(i){
+    S.lines = [];
+    for(let k = Math.max(0, i-5); k <= i; k++){
+      const ln = script[k];
+      if(!ln) continue;
+      S.lines.push({id:++seq, side: ln.who === 'her' ? 'hers' : 'mine',
+                    text: ln.text, shown: ln.text.length, cut:false, live:false});
+    }
+    S.lines = S.lines.slice(-40);
+    paint();
+  }
+  function sync(t){
+    let i = -1;
+    for(let k=0;k<script.length;k++){ if(at(k) <= t + 0.05) i = k; else break; }
+    if(i !== cur){
+      cur = i;
+      if(i >= 0){
+        renderTo(i);
+        setPhase(script[i].who === 'her' ? 'listening' : 'speaking');
+      }
+    }
+  }
+
+  
+
+  let tight = false;
+  try{ tight = localStorage.getItem('huan.rpTight') === '1'; }catch(e){}
+  const tbtn = $('#rptight');
+  const setTight = v =>{
+    tight = !!v;
+    if(tbtn) tbtn.setAttribute('aria-pressed', tight ? 'true' : 'false');
+    try{ localStorage.setItem('huan.rpTight', tight ? '1' : '0'); }catch(e){}
+  };
+  setTight(tight);
+
+  let tIdx = 0, tRun = 0;
+  async function playTight(from){
+    const run = ++tRun;
+    for(let i = Math.max(0, from); i < script.length; i++){
+      if(rpStop || run !== tRun || !tight) return;
+      const ln = script[i];
+      tIdx = i;
+      renderTo(i);
+      setPhase(ln.who === 'her' ? 'listening' : 'speaking');
+      if(seek){ seek.value = Math.round(i / Math.max(1, script.length - 1) * 1000); }
+      if(now)  now.textContent = (i + 1) + '/' + script.length;
+      if(durEl) durEl.textContent = '句';
+      if(ln.f){
+        await new Promise(res=>{
+          a.onended = res; a.onerror = res;
+          a.src = BASE + ln.f;
+          try{ const p = a.play(); if(p && p.catch) p.catch(res); }catch(e){ res(); }
+        });
+      } else {
+        await wait(Math.min(5000, 300 + (ln.text || '').length * 110));
+      }
+      if(rpStop || run !== tRun || !tight) return;
+      await wait(260);                        
+    }
+    if(!rpStop && tight){ a.onended = null; setPhase('ended'); }
+  }
+  if(tbtn && !tbtn._wired){
+    tbtn._wired = true;
+    tbtn.addEventListener('click', ()=>{
+      setTight(!tight);
+      if(tight){ try{ a.pause(); }catch(e){} playTight(Math.max(0, cur)); }
+      else {
+        tRun++;                               
+        a.onended = null;
+        a.src = BASE + src;
+        const at0 = script[tIdx] ? (script[tIdx].a ?? script[tIdx].t ?? 0) : 0;
+        a.currentTime = at0;
+        try{ a.play(); }catch(e){}
+      }
+    });
+  }
+
+  setPhase('connecting');
+  await wait(300);
+  if(tight){ playTight(0); return; }
+  try{ await a.play(); }catch(e){}
+
+  a.ontimeupdate = ()=>{
+    if(rpStop || tight) return;               
+    const dur = a.duration || 0;
+    if(durEl && dur) durEl.textContent = mmss(dur);
+    if(now) now.textContent = mmss(a.currentTime);
+    if(seek && dur && !dragging) seek.value = Math.round(a.currentTime / dur * 1000);
+    __call.setLevel(.25 + .3 * Math.abs(Math.sin(a.currentTime * 6)));
+    sync(a.currentTime);
+  };
+  a.onended = ()=>{
+    if(rpStop) return;
+    setPhase('ended');
+    const t = $('#pretitle'), u = $('#presub');
+    if(t) t.textContent = '放完了';
+    if(u) u.textContent = '再按一下＝从头放 · 上面「看完了」回通话记录';
+  };
+  if(seek && !seek._wired){
+    seek._wired = true;
+    const jump = ()=>{
+      if(tight){                               
+        const i = Math.round(+seek.value / 1000 * (script.length - 1));
+        try{ a.pause(); }catch(e){}
+        playTight(i);
+        return;
+      }
+      const dur = a.duration || 0;
+      if(!dur) return;
+      a.currentTime = +seek.value / 1000 * dur;
+      if(a.paused || a.ended){ try{ a.play(); }catch(e){} }    
+      cur = -1; sync(a.currentTime);           
+    };
+    seek.addEventListener('input', ()=>{
+      dragging = true;
+      if(tight){ if(now) now.textContent = (Math.round(+seek.value/1000*(script.length-1))+1) + '/' + script.length; }
+      else if(now && a.duration) now.textContent = mmss(+seek.value/1000*a.duration);
+    });
+    seek.addEventListener('change', ()=>{ dragging = false; jump(); });
+  }
+}
+
+
+
+function releaseAudio(a){
+  if(!a) return;
+  try{ a.pause(); }catch(e){}
+  try{ a.removeAttribute('src'); a.load(); }catch(e){}
+}
+function releaseSession(){
+  if(!('mediaSession' in navigator)) return;
+  try{
+    navigator.mediaSession.playbackState = 'none';
+    navigator.mediaSession.metadata = null;
+    ['play','pause','stop','seekto','previoustrack','nexttrack'].forEach(k =>{
+      try{ navigator.mediaSession.setActionHandler(k, null); }catch(e){}
+    });
+  }catch(e){}
+}
+
+function stopReplay(){
+  rpStop = true;
+  const bar = $('#rpbar'); if(bar) bar.hidden = true;
+  releaseAudio(rpAudio); rpAudio = null;
+  releaseAudio(rpOne);
+  releaseSession();
+}
+
+if(REPLAY_ID){
+  
+
+  document.documentElement.dataset.replay = '1';
+  const rpReady = ()=>{
+    const t = $('#pretitle'), u = $('#presub'), b = $('#primary');
+    if(t) t.textContent = '重演这通电话';
+    if(u) u.textContent = '按一下开始 · 声音和字幕都会自己走';
+    if(b) b.setAttribute('aria-label', '放一遍');
+    setPhase('idle');
+  };
+  addEventListener('DOMContentLoaded', rpReady);
+  setTimeout(rpReady, 300);
+}
+
+
+
+function rpUnlock(){
+  const SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
+  try{
+    if(!rpOne){ rpOne = new Audio(); rpOne.preload = 'auto'; }
+    rpOne.src = SILENT;                        
+    const p1 = rpOne.play(); if(p1 && p1.catch) p1.catch(()=>{});
+    const a = new Audio(SILENT);
+    const p = a.play(); if(p && p.catch) p.catch(()=>{});
+  }catch(e){}
+}
+
+$('#primary').addEventListener('click', ()=>{
+  if(REPLAY_ID){
+    if(S.phase === 'idle' || S.phase === 'ended'){     
+      rpUnlock();
+      S.lines = [];
+      replayCall(REPLAY_ID);
+      return;
+    }
+    stopReplay(); setPhase('ended'); return;           
+  }
+  S.phase === 'idle' ? dial() : hangUp();
+});
+$('#answer').addEventListener('click', ()=> pickUp());
+$('#lethim').addEventListener('click', ()=> incomingCall());    
+$('#mute').addEventListener('click', ()=>{
+  S.muted = !S.muted;
+  stream && stream.getAudioTracks().forEach(t => t.enabled = !S.muted);
+  paint();
+});
+$('#earbtn').addEventListener('click', ()=>{
+  S.ear = !S.ear;
+  if(S.ear) S.skin = 'glance';    
+  paint();
+});
+$('#ear').addEventListener('click', ()=>{ S.ear = false; paint(); });
+$('#toTalk').addEventListener('click', ()=>{ S.skin = 'talk'; paint(); });
+$('#toGlance').addEventListener('click', ()=>{ S.skin = 'glance'; paint(); });
+
+ 
+let px = null, py = null;
+$('#field').addEventListener('pointerdown', e =>{ px = e.clientX; py = e.clientY; });
+$('#field').addEventListener('pointerup', e =>{
+  if(px == null) return;
+  const dx = e.clientX - px, dy = e.clientY - py; px = null;
+  if(Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy)*1.6){ S.skin = dx < 0 ? 'glance' : 'talk'; paint(); }
+});
+
+ 
+$('#typeopen').addEventListener('click', ()=>{
+  muteBefore = S.muted; S.muted = true; S.typing = true;
+  stream && stream.getAudioTracks().forEach(t => t.enabled = false);
+  paint(); $('#draft').focus();
+});
+$('#typeclose').addEventListener('click', ()=>{
+  S.typing = false; S.muted = muteBefore;
+  stream && stream.getAudioTracks().forEach(t => t.enabled = !S.muted);
+  paint();
+});
+$('#typerow').addEventListener('submit', e =>{
+  e.preventDefault();
+  const el = $('#draft'), v = (el.value||'').trim(); if(!v) return;
+  el.value = '';
+  const b = $('#send');    
+  b.style.animation = 'none'; void b.offsetWidth;
+  b.style.animation = 'sendpop .41s cubic-bezier(.34,1.56,.64,1)';
+  stopRun();
+  hers(v);
+   
+  if(!DEMO){ setPhase('thinking'); return; }
+  const run = ++runId, ok = ()=> run === runId;
+  (async ()=>{
+    setPhase('thinking'); await wait(2400); if(!ok()) return;
+    await type(L2); if(!ok()) return;
+    await wait(900); if(!ok()) return; setPhase('listening');
+  })();
+});
+
+ 
+if(window.ResizeObserver) new ResizeObserver(fit).observe($('.threadwrap'));
+addEventListener('resize', fit);
+matchMedia('(prefers-color-scheme:dark)').addEventListener &&
+  matchMedia('(prefers-color-scheme:dark)').addEventListener('change', readTokens);
+
+readTokens(); takeLeaf(); fit(); paint();
+requestAnimationFrame(loop);
+
+
+
+window.__call = {
+  setPhase(name){ stopRun(); setPhase(name); },
+  pushMine(text, alt, ms){ stopRun(); type(text, 0, alt); const l = S.lines[S.lines.length-1]; if(l){ l.ms = ms; } },    
+  pushHers(text, alt){ stopRun(); hers(text, alt); },       
+  setLevel(v){ ext = Math.max(0, Math.min(1, +v||0)); extAt = performance.now(); },
+   
+  hersLive(text){
+    const last = S.lines[S.lines.length-1];
+    if(last && last.side === 'hers' && last.live){ last.text = text; last.shown = text.length; }
+     
+    else if((text||'').length >= 2)
+      S.lines = [...S.lines, {id:++seq, side:'hers', text, shown:text.length, cut:false, live:true}].slice(-40);
+    else return;
+    paint();
+  },
+  hersDone(text, ms){
+    const last = S.lines[S.lines.length-1];
+    if(last && last.side === 'hers' && last.live){ last.text = text; last.shown = text.length; last.live = false; last.ms = ms; paint(); }
+    else { hers(text); const l = S.lines[S.lines.length-1]; if(l){ l.ms = ms; paint(); } }
+  },
+  incoming(){ incomingCall(); },
+   
+  progress(shown){ const l = S.lines[S.lines.length-1]; if(l && l.side === 'mine') bump(l.id, shown); },
+   
+  finishMine(){ const l = S.lines[S.lines.length-1]; if(l && l.side === 'mine' && !l.cut) bump(l.id, l.text.length); },
+  
+
+  setAlt(text){
+    for(let i = S.lines.length - 1; i >= 0; i--){
+      if(S.lines[i].side === 'mine'){ S.lines[i].alt = text; paint(); return; }
+    }
+  },
+  barge, notice, setTheme(t){ document.documentElement.dataset.theme = t; readTokens(); },
+  setLayout(l){ document.body.dataset.layout = l; }         
+};
+
+
+const WIRE = (()=>{
+  let ws = null, mic = null, micCtx = null, node = null, src = null;
+  let outCtx = null, outGain = null, playAt = 0, playing = false, queue = [];
+  let overAt = 0, ducked = false, quietAt = 0;
+  let closing = false, lastFrame = 0, micWatch = null, reopening = false, reopened = 0;
+  const BARGE_ON = .16, BARGE_HOLD = 200;    
+
+  function pcm16(f32){                        
+    const b = new ArrayBuffer(f32.length*2), v = new DataView(b);
+    for(let i=0;i<f32.length;i++){
+      const x = Math.max(-1, Math.min(1, f32[i]));
+      v.setInt16(i*2, x < 0 ? x*0x8000 : x*0x7fff, true);
+    }
+    return b;
+  }
+  const b64 = buf =>{
+    const u = new Uint8Array(buf); let s = '';
+    for(let i=0;i<u.length;i+=0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i+0x8000));
+    return btoa(s);
+  };
+  function down(f32, from, to){               
+    if(from === to) return f32;
+    const r = from/to, n = Math.floor(f32.length/r), out = new Float32Array(n);
+    for(let i=0;i<n;i++) out[i] = f32[Math.floor(i*r)];
+    return out;
+  }
+
+   
+  
+
+  let _odd = 0;
+  
+
+  function ensureOut(){
+    if(!outCtx) outCtx = new (window.AudioContext||window.webkitAudioContext)({sampleRate:24000});
+    if(!outGain){
+      outGain = outCtx.createGain();
+      outGain.gain.value = 1;
+      outGain.connect(outCtx.destination);
+    }
+    if(outCtx.state !== 'running' && outCtx.resume){ try{ outCtx.resume(); }catch(e){} }
+    return outCtx;
+  }
+   
+  function duck(){
+    if(!outGain || ducked) return;
+    ducked = true;
+    try{ outGain.gain.setTargetAtTime(.12, outCtx.currentTime, .04); }
+    catch(e){ outGain.gain.value = .12; }
+  }
+  function unduck(){
+    if(!outGain || !ducked) return;
+    ducked = false; quietAt = 0;
+    try{ outGain.gain.setTargetAtTime(1, outCtx.currentTime, .08); }
+    catch(e){ outGain.gain.value = 1; }
+  }
+
+  function play(b64s){
+    ensureOut();
+    const bin = atob(b64s), n = bin.length >> 1, buf = outCtx.createBuffer(1, n, 24000);
+    if(bin.length & 1 && ++_odd <= 3) console.warn('[call] 收到奇数长度的音频块，末尾那半个样本丢掉了');
+    const ch = buf.getChannelData(0), dv = new DataView(new ArrayBuffer(2));
+    for(let i=0;i<n;i++){
+      dv.setUint8(0, bin.charCodeAt(i*2)); dv.setUint8(1, bin.charCodeAt(i*2+1));
+      ch[i] = dv.getInt16(0, true)/0x8000;
+    }
+    const s = outCtx.createBufferSource(); s.buffer = buf; s.connect(outGain || outCtx.destination);
+    const now = outCtx.currentTime;
+    if(playAt < now + .02) playAt = now + .02;
+    s.start(playAt); playAt += buf.duration;
+    queue.push(s); s.onended = ()=>{ queue = queue.filter(x => x !== s); };
+  }
+  function stopPlay(){
+    queue.forEach(s =>{ try{ s.stop(); }catch(e){} });
+    queue = []; playAt = 0;
+    unduck();                      
+  }
+  
+
+  function closeOut(){
+    try{ outGain && outGain.disconnect(); }catch(e){}
+    try{ outCtx && outCtx.close && outCtx.close(); }catch(e){}
+    outCtx = outGain = null; playAt = 0; ducked = false; quietAt = 0;
+  }
+
+  
+
+  async function wake(c){
+    try{ if(c && c.state !== 'running' && c.resume) await c.resume(); }catch(e){}
+    return !!c && c.state === 'running';
+  }
+
+  async function openMic(){
+    mic = await navigator.mediaDevices.getUserMedia({audio:{
+      echoCancellation:true, noiseSuppression:true, autoGainControl:true, channelCount:1
+    }});
+    micCtx = new (window.AudioContext||window.webkitAudioContext)();
+    await wake(micCtx);
+    micCtx.onstatechange = ()=>{ if(micCtx && micCtx.state !== 'running') wake(micCtx); };
+    const tr = (mic.getAudioTracks && mic.getAudioTracks()[0]) || null;
+    if(tr){
+      tr.onended = ()=> reopenMic('麦克风被系统收走了');
+      tr.onmute  = ()=>{ lastFrame = lastFrame || performance.now(); };   
+    }
+    try{
+      if(navigator.mediaDevices.addEventListener)
+        navigator.mediaDevices.addEventListener('devicechange', onDevChange);
+    }catch(e){}
+    src = micCtx.createMediaStreamSource(mic);
+    node = micCtx.createScriptProcessor(2048, 1, 1);
+    node.onaudioprocess = e =>{
+      lastFrame = performance.now();                
+      if(!ws || ws.readyState !== 1) return;
+      const d = down(e.inputBuffer.getChannelData(0), micCtx.sampleRate, 16000);
+      ws.send(JSON.stringify({t:'audio', d:b64(pcm16(d))}));
+      let s = 0; for(let i=0;i<d.length;i++) s += d[i]*d[i];
+      const lv = Math.min(1, Math.sqrt(s/d.length)*7);
+      __call.setLevel(lv);
+      
+
+      if(queue.length && lv > BARGE_ON){
+        if(!overAt) overAt = performance.now();
+        else if(performance.now() - overAt > BARGE_HOLD){ overAt = 0; API.maybe(); }
+        quietAt = performance.now();
+      } else if(ducked && quietAt && performance.now() - quietAt > 420){
+        unduck();                        
+      }
+    };
+    src.connect(node); node.connect(micCtx.destination);
+    lastFrame = performance.now();
+    clearInterval(micWatch);
+    micWatch = setInterval(guardMic, 700);
+  }
+
+  
+
+  function guardMic(){
+    if(closing || !ws || ws.readyState !== 1 || !lastFrame) return;
+    if(micCtx && micCtx.state !== 'running') wake(micCtx);
+    const gap = performance.now() - lastFrame;
+    if(gap > 1800 && !reopening) reopenMic('麦克风停了 ' + (gap/1000).toFixed(0) + ' 秒');
+  }
+
+  function onDevChange(){
+    if(closing || !ws || ws.readyState !== 1) return;
+     
+    wake(micCtx);
+    if(outCtx) wake(outCtx);
+  }
+
+  async function reopenMic(why){
+    if(reopening || closing) return;
+    reopening = true;
+    if(reopened >= 3){
+      __call.notice('麦克风接不回来了 · 挂掉重拨一次', true);
+      reopening = false; return;
+    }
+    reopened++;
+    __call.notice((why || '麦克风断了') + ' · 正在接回来…');
+    try{
+      try{ node && node.disconnect(); src && src.disconnect(); }catch(e){}
+      try{ mic && mic.getTracks().forEach(t => t.stop()); }catch(e){}
+      try{ micCtx && micCtx.close && micCtx.close(); }catch(e){}
+      mic = micCtx = node = src = null;
+      await openMic();
+      __call.notice('接回来了，你说吧');
+    }catch(e){
+      __call.notice('麦克风接不回来：' + ((e && e.message) || e), true);
+    }
+    reopening = false;
+  }
+
+  function closeMic(){
+    clearInterval(micWatch); micWatch = null; lastFrame = 0;
+    try{
+      if(navigator.mediaDevices.removeEventListener)
+        navigator.mediaDevices.removeEventListener('devicechange', onDevChange);
+    }catch(e){}
+    try{ node && node.disconnect(); src && src.disconnect(); }catch(e){}
+    mic && mic.getTracks().forEach(t => t.stop());
+    micCtx && micCtx.close && micCtx.close();
+    mic = micCtx = node = src = null;
+  }
+
+  const API = {
+    async start(opt){
+      
+
+      closing = false; reopened = 0;
+      ensureOut();
+      const url = (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/api/call/ws';
+      ws = new WebSocket(url);
+      ws.onmessage = ev =>{
+        let m; try{ m = JSON.parse(ev.data); }catch(e){ return; }
+        if(m.t === 'ready')            __call.setPhase('listening');
+        else if(m.t === 'hers_partial'){ __call.hersLive(m.text || ''); }
+        else if(m.t === 'hers')         __call.hersDone(m.text, m.ms);
+        else if(m.t === 'thinking')     __call.setPhase('thinking');
+        else if(m.t === 'mine')         __call.pushMine(m.text, m.alt || null, m.ms);
+        else if(m.t === 'mine_zh')      __call.setAlt(m.text || '');
+        else if(m.t === 'speaking')     __call.setPhase('speaking');
+        else if(m.t === 'audio')        play(m.d);
+        else if(m.t === 'spoke_end'){
+          
+
+          __call.finishMine();
+          __call.setPhase('listening');
+        }
+        else if(m.t === 'barge'){ stopPlay(); __call.barge(); }
+        
+
+        else if(m.t === 'bye'){ setTimeout(()=>{ try{ hangUp(); }catch(e){} }, 1200); }
+      };
+      
+
+      ws.onclose = ()=>{
+        closeMic(); stopPlay();
+        if(!closing){
+          closeOut();
+          __call.notice('线断了 · 挂掉重拨一次', true);
+          try{ __call.setPhase('ended'); }catch(e){}
+        }
+      };
+      await new Promise((res, rej)=>{ ws.onopen = res; ws.onerror = rej; });
+      if(opt && opt.incoming) ws.send(JSON.stringify({t:'greet'}));
+      await openMic();
+    },
+    stop(){
+      closing = true;
+      try{ __call.notice(''); }catch(e){}
+      try{ ws && ws.readyState === 1 && ws.send(JSON.stringify({t:'bye'})); }catch(e){}
+      try{ ws && ws.close(); }catch(e){}
+      ws = null; closeMic(); stopPlay(); closeOut();
+      if(typeof releaseSession === 'function') releaseSession();
+    },
+    
+
+    barge(){
+      stopPlay();
+      try{ ws && ws.send(JSON.stringify({t:'barge'})); }catch(e){}
+      barge();
+    },
+    stopAudio(){ stopPlay(); },
+    
+
+    maybe(){
+      duck();
+      try{ ws && ws.send(JSON.stringify({t:'maybe'})); }catch(e){}
+    },
+  };
+  return API;
+})();
+
+
+
+if(!DEMO && typeof WIRE !== 'undefined' && new URLSearchParams(location.search).get('engine') === 'v4'){
+  let conv = null, callId = null, lvl = null, closing = false, lang = 'en', mode = 'listening';
+  
+
+  let stats = {}, t0call = 0;
+  try{ $('#presub').textContent = 'v4 电话 · 11labs 在听、在念，想的是我'; }catch(e){}
+  const tellServer = ()=>{
+    if(!callId) return;
+    fetch('/api/el/call/end', {method:'POST', headers:{'Content-Type':'application/json'},
+                               body: JSON.stringify({call_id: callId, stats: stats})}).catch(()=>{});
+    callId = null;
+  };
+
+   
+  let tSpeak = 0, tHeard = 0, typed = '';
+  const FILL = /^\s*(?:Mm|Hmm|Hey|嗯|唔|喂)\.\.\.\s*/i;        
+  function herLive(t){
+    if(!t) return;
+    if(!tSpeak) tSpeak = performance.now();
+    __call.hersLive(t);
+  }
+  function herDone(t){
+    if(!t) return;
+    if(t === '〔接通〕'){ tHeard = performance.now(); newTurn(); __call.setPhase('thinking'); return; }
+    if(typed && t === typed){ typed = ''; return; }           
+    const ms = tSpeak ? Math.round(performance.now() - tSpeak) : null;
+    tSpeak = 0; tHeard = performance.now();
+    newTurn();
+    __call.hersDone(t, ms);
+    __call.setPhase('thinking');
+  }
+
+   
+  let M = null, mouth = null;
+  function newTurn(){
+    if(M){                                                     
+      const l = S.lines.find(x => x.id === M.lineId);
+      if(l && !l.cut && l.shown < l.text.length){ l.shown = l.text.length; paint(); }
+    }
+    clearTimeout(mouth); mouth = null;
+    M = {lineId: 0, full: '', parts: false, done: false, trSent: false, trN: 0};
+  }
+  newTurn();
+  function myLine(){
+    let l = M.lineId && S.lines.find(x => x.id === M.lineId);
+    if(l) return l;
+    const id = ++seq;
+    S.lines = [...S.lines, {id, side:'mine', text:'', alt:null, shown:0, cut:false}].slice(-40);
+    M.lineId = id;
+    return S.lines[S.lines.length-1];
+  }
+  function addText(t){
+    if(!t) return;
+    const l = myLine();
+    const had = M.full.replace(FILL, '').trim();
+    M.full += t; l.text += t;
+    if(!had && M.full.replace(FILL, '').trim() && tHeard && !l.ms) l.ms = Math.round(performance.now() - tHeard);
+    paint();
+    step();
+  }
+  function step(){
+    if(mouth) return;
+    mouth = setTimeout(function go(){
+      mouth = null;
+      const l = S.lines.find(x => x.id === M.lineId);
+      if(!l || l.cut || l.shown >= l.text.length) return;      
+      let k = l.shown;
+      if(l.text[k] === '['){                                   
+        const j = l.text.indexOf(']', k);
+        if(j > k && j - k < 28){ l.shown = j + 1; paint(); mouth = setTimeout(go, 0); return; }
+      }
+      l.shown = k + 1; paint();
+      const ch = l.text[k];
+      let d = /[㐀-鿿]/.test(ch) ? 190 : 62;           
+      if(/[。！？!?.…]/.test(ch)) d += 180; else if(/[，,、;；:：]/.test(ch)) d += 80;
+      mouth = setTimeout(go, d);
+    }, 0);
+  }
+  function finishLine(){
+    clearTimeout(mouth); mouth = null;
+    const l = S.lines.find(x => x.id === M.lineId);
+    if(l && !l.cut && l.shown < l.text.length){ l.shown = l.text.length; paint(); }
+  }
+  function translate(){
+    if(lang !== 'en' || M.trSent) return;
+    const txt = M.full.trim();
+    if(!txt.replace(FILL, '').trim()) return;
+    M.trSent = true;
+    const m = M, k = ++M.trN, lineId = M.lineId;
+    fetch('/api/el/tr', {method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json'},
+                         body: JSON.stringify({text: txt})})
+      .then(r => r.ok ? r.json() : null)
+      .then(d =>{
+        if(!d || !d.zh || m.trN !== k) return;              
+        const l = S.lines.find(x => x.id === lineId);       
+        if(l){ l.alt = d.zh; paint(); }
+      }).catch(()=>{});
+  }
+  function turnDone(){
+    if(M.done) return;
+    M.done = true;
+    translate();
+    
+
+    const me = M;
+    setTimeout(()=>{
+      if(M !== me || mode === 'speaking') return;
+      finishLine();
+      if(S.phase === 'thinking' || S.phase === 'speaking') __call.setPhase('listening');
+    }, 1500);
+  }
+  function onPart(p){
+    if(!p) return;
+    if(p.type === 'delta'){ M.parts = true; addText(p.text || ''); }
+    else if(p.type === 'stop'){ M.parts = true; turnDone(); }
+  }
+  function onAgentResponse(t){
+    if(!M.parts){ addText(t || ''); turnDone(); }             
+  }
+  function onCorrection(ev){                                   
+    const t = ev && ev.corrected_agent_response;
+    const l = M.lineId && S.lines.find(x => x.id === M.lineId);
+    if(!l || typeof t !== 'string' || !t) return;
+    clearTimeout(mouth); mouth = null;
+     
+    const say = document.querySelector('#tl .ln[data-id="' + l.id + '"] .say');
+    if(say){
+      say.querySelectorAll('.caret').forEach(c => c.remove());
+      const sp = say.querySelectorAll('span:not(.w):not(.caret)');
+      for(let i = sp.length - 1; i >= t.length; i--) sp[i].remove();
+      say.querySelectorAll('span.w').forEach(w =>{ if(!w.firstChild) w.remove(); });    
+    }
+    l.text = t; l.shown = t.length; l.cut = true; M.full = t;    
+    paint();
+    if(M.trSent){ M.trSent = false; translate(); }          
+  }
+  function onBarge(){ clearTimeout(mouth); mouth = null; try{ barge(); }catch(e){} }   
+  function onEvent(ev){
+    if(!ev || !ev.type) return;
+    stats[ev.type] = (stats[ev.type] || 0) + 1;
+    if(ev.type === 'tentative_user_transcript' && !stats.tent_first_ms && t0call)
+      stats.tent_first_ms = Math.round(performance.now() - t0call);       
+    if(ev.type === 'tentative_user_transcript' && tSpeak)
+      stats.tent_gap_max = Math.max(stats.tent_gap_max || 0, Math.round(performance.now() - (stats._lastTent || tSpeak)));
+    if(ev.type === 'tentative_user_transcript') stats._lastTent = performance.now();
+    if(ev.type === 'user_transcript') stats._lastTent = 0;
+    try{
+      switch(ev.type){
+        case 'tentative_user_transcript': herLive((ev.tentative_user_transcription_event || {}).user_transcript); break;
+        case 'user_transcript':           herDone((ev.user_transcription_event || {}).user_transcript); break;
+        case 'agent_chat_response_part':  onPart(ev.text_response_part); break;
+        case 'agent_response':            onAgentResponse((ev.agent_response_event || {}).agent_response); break;
+        case 'agent_response_correction': onCorrection(ev.agent_response_correction_event); break;
+        case 'interruption':              onBarge(); break;
+      }
+    }catch(e){ console.warn('[v4]', e); }
+  }
+
+  Object.assign(WIRE, {
+    async start(opt){
+      closing = false; mode = 'listening'; tSpeak = 0; tHeard = 0; typed = ''; newTurn();
+      stats = {}; t0call = 0;
+      const r = await fetch('/api/el/agent/token', {credentials:'same-origin'});
+      const d = await r.json().catch(()=>({}));
+      if(!r.ok || !d.token) throw new Error(d.error || ('没拿到令牌 ' + r.status));
+      callId = d.call_id; lang = d.lang || 'en';
+      const { Conversation } = await import('https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.26.0/+esm');
+      conv = await Conversation.startSession({
+        conversationToken: d.token, connectionType: 'webrtc',
+        customLlmExtraBody: {call_id: callId},
+        onConnect: ()=>{
+          t0call = performance.now();
+          __call.setPhase('listening');
+           
+          if(opt && opt.incoming){
+            tHeard = performance.now(); newTurn(); __call.setPhase('thinking');
+            try{ conv && conv.sendUserMessage('〔接通〕'); }catch(e){}
+          }
+        },
+        onIncomingEvent: onEvent,
+        onModeChange: ({mode: m})=>{
+          mode = m;
+          if(m === 'speaking'){ __call.setPhase('speaking'); step(); return; }
+           
+          if(M.done){ finishLine(); __call.setPhase('listening'); }
+          else __call.setPhase(M.full ? 'thinking' : 'listening');
+        },
+        onError: e =>{ __call.notice('v4 出错了：' + String((e && e.message) || e).slice(0, 60), true); },
+        onDisconnect: ()=>{
+          clearInterval(lvl); clearTimeout(mouth); mouth = null; conv = null; tellServer();
+          if(!closing){ __call.notice('线断了 · 挂掉重拨一次', true); try{ __call.setPhase('ended'); }catch(e){} }
+        }
+      });
+       
+      lvl = setInterval(()=>{
+        try{
+          if(!conv) return;
+          const v = mode === 'speaking' ? conv.getOutputVolume() : conv.getInputVolume();
+          __call.setLevel(Math.min(1, (v || 0) * 3));
+        }catch(e){}
+      }, 120);
+    },
+    stop(){
+      closing = true; clearInterval(lvl); clearTimeout(mouth); mouth = null;
+      const c = conv; conv = null;
+      if(c){ try{ c.endSession(); }catch(e){} }
+      tellServer();
+      try{ __call.notice(''); }catch(e){}
+      if(typeof releaseSession === 'function') releaseSession();
+    },
+    barge(){ onBarge(); },
+    stopAudio(){},             
+    maybe(){},
+  });
+   
+  $('#mute').addEventListener('click', ()=>{ try{ conv && conv.setMicMuted(S.muted); }catch(e){} });
+   
+  ['#typeopen', '#typeclose'].forEach(sel =>{
+    const b = $(sel);
+    if(b) b.addEventListener('click', ()=>{ try{ conv && conv.setMicMuted(S.muted); }catch(e){} });
+  });
+  
+
+  document.addEventListener('submit', e =>{
+    if(!e.target || e.target.id !== 'typerow' || !conv) return;
+    const v = ($('#draft').value || '').trim();
+    if(v){ typed = v; tHeard = performance.now(); newTurn(); try{ conv.sendUserMessage(v); }catch(err){} }
+  }, true);
+}
+
+
+const NATIVE = new URLSearchParams(location.search).get('native') === '1';
+if(NATIVE && !DEMO && !REPLAY_ID){
+  document.documentElement.dataset.native = '1';
+  const css = document.createElement('style');
+   
+   
+  css.textContent = 'html[data-native] .ear{display:none!important}'
+    + 'html[data-native] .typebar,html[data-native] .lethim,html[data-native]:not([data-ring]) #answer{display:none!important}'
+    + '#engtag{color:var(--hint);font-size:12px}';
+  document.head.appendChild(css);
+  
+
+  const tmEl = $('#timer');
+  if(tmEl && !$('#engtag')){
+    const tg = document.createElement('span');
+    tg.id = 'engtag'; tg.textContent = 'v3 电话';
+    tmEl.after(tg);
+  }
+  const eb = $('#earbtn');
+  if(eb){
+    eb.setAttribute('aria-label', '扬声器');
+    /* Tabler volume（MIT），跟这页别的键同一套线 */
+    eb.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 8a5 5 0 0 1 0 8"></path>'
+      + '<path d="M17.7 5a9 9 0 0 1 0 14"></path><path d="M6 15h-2a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h2l3.5 -4.5a.8 .8 0 0 1 1.5 .5v14a.8 .8 0 0 1 -1.5 .5l-3.5 -4.5"></path></svg>';
+    const lb = eb.parentElement && eb.parentElement.querySelector('.keylabel');
+    if(lb) lb.textContent = '扬声器';
+  }
+
+  function post(act){
+    try{
+      const h = (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.huancall)
+             || (window.parent !== window && window.parent.webkit && window.parent.webkit.messageHandlers
+                 && window.parent.webkit.messageHandlers.huancall);
+      if(h){ h.postMessage({act}); return true; }
+    }catch(e){}
+    __call.notice('这颗键要在连环 app 里才按得动');
+    return false;
+  }
+
+  let seen = false, ended = false, endWait = 0, secs = null, secsAt = 0, nTick = null;
+   
+  let byeWait = 0;
+   
+  let ringing = false;
+  function ringOff(){ ringing = false; delete document.documentElement.dataset.ring; }
+  
+
+  let zhHold = null, turnOpen = false;
+  function zhFlush(){ if(zhHold != null){ const z = zhHold; zhHold = null; __call.setAlt(z); } }
+  
+
+  function end(hold){
+    if(ended) return;
+    ended = true; clearTimeout(endWait); clearTimeout(byeWait);
+    stopRun();
+    S.ear = false; S.typing = false; S.muted = false;
+    setPhase('ended');
+    timers.push(setTimeout(()=>{ S.lines = []; setPhase('idle'); }, hold || 1400));
+  }
+   
+  function showSecs(){
+    if(secs == null) return;
+    const s = Math.max(0, Math.floor(secs + (performance.now() - secsAt) / 1000));
+    $('#timer').textContent = String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0');
+  }
+
+  document.addEventListener('click', e =>{
+    const b = e.target.closest && e.target.closest('#primary, #mute, #earbtn, #answer, #lethim, #typeopen');
+    if(!b) return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    if(ended) return;
+    if(ringing){       
+      if(b.id === 'answer'){
+        if(post('answer')) $('#presub').textContent = '在接';
+      }else if(b.id === 'primary'){
+        if(!post('decline')) return;
+        $('#presub').textContent = '按掉了';
+        endWait = setTimeout(end, 4000);     
+      }
+      return;
+    }
+    if(b.id === 'primary'){
+      if(!post('end')) return;
+      $('#word').textContent = '在挂断';
+      endWait = setTimeout(end, 4000);       
+    }else if(b.id === 'mute'){
+      const want = !S.muted;
+      if(post(want ? 'mute' : 'unmute')){ S.muted = want; paint(); }
+    }else if(b.id === 'earbtn'){
+      const want = !S.ear;
+      if(post(want ? 'speaker' : 'receiver')){ S.ear = want; paint(); }
+    }
+  }, true);
+
+  window.__huanCall = {
+    __native: true,
+    event(m){
+      if(!m || typeof m !== 'object') return false;
+      seen = true;
+      if(ended) return true;
+       
+      if(m.t === 'hers_partial' || m.t === 'hers' || m.t === 'thinking' || m.t === 'spoke_end' || m.t === 'barge' || m.t === 'bye'){
+        zhFlush(); turnOpen = false;
+      }
+      if(m.t === 'mine' || m.t === 'speaking') turnOpen = true;
+      if(m.t === 'ready')              __call.setPhase('listening');
+      else if(m.t === 'hers_partial')  __call.hersLive(m.text || '');
+      else if(m.t === 'hers')          __call.hersDone(m.text, m.ms);
+      else if(m.t === 'thinking')      __call.setPhase('thinking');
+      else if(m.t === 'mine')          __call.pushMine(m.text, m.alt || null, m.ms);
+      else if(m.t === 'mine_zh'){ if(turnOpen) zhHold = m.text || ''; else __call.setAlt(m.text || ''); }
+      else if(m.t === 'speaking')      __call.setPhase('speaking');
+      else if(m.t === 'spoke_end'){ __call.finishMine(); __call.setPhase('listening'); }
+      else if(m.t === 'barge')         __call.barge();
+      else if(m.t === 'bye'){ clearTimeout(byeWait); byeWait = setTimeout(()=>end(), 1200); }    
+      return true;
+    },
+    state(s){
+      if(!s || typeof s !== 'object') return false;
+      seen = true;
+      if(ended) return true;
+       
+      if(s.ringing === true && s.connected !== true){
+        if(!ringing){ ringing = true; document.documentElement.dataset.ring = '1'; incomingCall(); }
+        return true;
+      }
+      if(ringing){ ringOff(); if(s.connected !== true){ end(); return true; } }    
+      if(s.connected === false){ end(); return true; }
+      if(typeof s.muted === 'boolean') S.muted = s.muted;
+      if(typeof s.speaker === 'boolean') S.ear = s.speaker;
+      if(typeof s.secs === 'number' && isFinite(s.secs)){
+        secs = s.secs; secsAt = performance.now();
+        if(!nTick || tick !== nTick){ stopTimer(); nTick = tick = setInterval(showSecs, 250); }
+        showSecs();
+      }
+      if(s.connected === true && (S.phase === 'connecting' || S.phase === 'incoming')) setPhase('listening');    
+      paint();
+      return true;
+    },
+  };
+
+  setPhase('connecting');
+  try{
+    if(window.parent !== window && window.parent.__huanCall && window.parent.__huanCall.replay)
+      window.parent.__huanCall.replay(window.__huanCall);
+  }catch(e){}
+   
+  setTimeout(()=>{
+    if(seen || ended) return;
+    __call.notice('这通电话没接上，回去再点一次灵动岛', true);
+    end(4000);       
+  }, 8000);
+}
+})();
+</script>
+</body>
+</html>
