@@ -1711,6 +1711,30 @@ document.addEventListener('click', e => {
     if (IN_APP) try { if (localStorage.getItem('huan.glasspanel') === '1' && window.liquidPanelToggle) window.liquidPanelToggle(false); } catch (e) {}
   })();
 
+  /* (1129 小枫 · 晚) 她：「玻璃皮肤要么默认没有漂浮物……我自己 app 是默认不开的因为会发烫，你可以备注上去让用户自己选择，
+     下面日记那个默认分档……删掉这个选项」
+     ① 漂浮物：账号里的设置回来以后，没人挑过（PREF 里没有 floatKind）、皮肤是玻璃 → 替他点一下「不要」，走她原来那套；挑过的一个不碰
+     ② 漂浮物那一行底下一句提醒（新家把说明小字都藏了，这句单独露着）
+     ③ 日记本「分档 / 普通」那一行藏掉，固定分档 */
+  (function floatAndDiary() {
+    const R = document.documentElement; let tried = false;
+    const floatDefault = () => { try {
+      if (tried || R.getAttribute('data-skin') !== 'liquid' || typeof PREF === 'undefined') return;
+      const SENT = '__unset__'; if (PREF.get('floatKind', SENT) !== SENT) { tried = true; return; }
+      const b = [...document.querySelectorAll('#floatpick button')].find(x => x.textContent.trim() === '不要');
+      if (b) { tried = true; if (!b.classList.contains('on')) b.click(); }
+    } catch (e) {} };
+    try { if (typeof PREF !== 'undefined' && PREF.onload) PREF.onload(() => setTimeout(floatDefault, 80)); } catch (e) {}
+    setTimeout(floatDefault, 3000);
+    const note = () => { const fp = document.getElementById('floatpick'); if (!fp || document.querySelector('.xs-floatnote')) return;
+      const n = document.createElement('div'); n.className = 'xs-floatnote'; n.textContent = '飘着的东西会让手机发热，玻璃皮下默认不开，想要就自己挑';
+      (fp.parentElement.querySelector('.fltune') || fp).after(n); };
+    const diary = () => { const dp = document.getElementById('diarypick'); if (!dp) return;
+      const q = dp.querySelector('[data-diary-style="qf"]'); if (q && !q.classList.contains('on')) q.click();
+      const r = dp.closest('.swrow'); if (r) r.classList.add('xs-hidden'); };
+    note(); diary(); setTimeout(() => { note(); diary(); }, 900); setTimeout(() => { note(); diary(); }, 2500);
+  })();
+
   /* 动效那一组：底栏的珠子、长按浮起来都固定用有动效的那个，这两行不再出现；回话出来的样子留着能切 */
   if (XON('set')) {
     const pin = () => { [['[data-rubtabrow]', '[data-rubtab="1"]'], ['[data-liftrow]', '[data-liftv="1"]']].forEach(([row, on]) => { const r = document.querySelector(row); if (!r) return;
