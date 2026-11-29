@@ -381,8 +381,19 @@ if (XON('page')) (function edgeSwipe() {
     if (G.dx < 4 || !G.started) { G.el.style.transform = ''; return; }
     if (G.dx > G.W * .32 || G.v > 520) {
       G.st.swiped = G.dx; haptic('light');
-      const c = G.el.querySelector(`[data-close="${G.el.id}"]`) || G.el.querySelector('[data-close]');
-      if (c) c.click(); else G.el.classList.remove('on');
+      /* (1129 晚) 她：「设置、美化、名字/头像，我返回应该是美化，但是会直接回到设置页。边缘从左往右滑」。
+         app 壳自己接了左边缘（拉过 60pt 松手就 history.back()），iOS 的 Safari / PWA 也有系统的左边缘后退——
+         加上这里再点一次返回，一划退两层。松手先不关，盯 0.7 秒：这期间系统 / 壳的后退到了（popstate）就不再关；没来（电脑上鼠标拖、轻甩没到壳的 60pt）才自己关 */
+      const el = G.el; let popped = false;
+      const onPop = () => { popped = true; };   // 系统 / 壳那一下后退到了：她的返回桥会关掉最上面这一层，这里就不再关
+      addEventListener('popstate', onPop, true);
+      setTimeout(() => {
+        removeEventListener('popstate', onPop, true);
+        if (popped || !el.classList.contains('on')) return;
+        window.__edgeClosedAt = Date.now();   // 返回桥认得：之后再来的那一下后退是同一划带来的（index.html edgeback-1129）
+        const c = el.querySelector(`[data-close="${el.id}"]`) || el.querySelector('[data-close]');
+        if (c) c.click(); else el.classList.remove('on');
+      }, 700);
     } else {
       G.el.animate([{ transform: `translateX(${G.dx}px)` }, { transform: 'none' }], { duration: 340, easing: EASE.out }); G.el.style.transform = '';
       if (G.under) { const f = G.under.style.transform; G.under.style.transform = ''; G.st.underAnim = G.under.animate([{ transform: f || 'none' }, { transform: G.st.underT || 'none' }], { duration: 340, easing: EASE.out, fill: 'forwards' }); }
@@ -1578,8 +1589,18 @@ document.addEventListener('click', e => {
       g = document.createElement('div'); g.className = 'setgroup xs-splash'; g.innerHTML = '<div class="eyebrow">开屏</div><div class="setlist"></div>'; home.after(g); }
     const gl = g.querySelector('.setlist'); rows.forEach(r => { r.__bpMoves = 1e9; if (r.parentElement !== gl) gl.append(r); });
   }
+  /* (1129 晚) 浏览器 / PWA 里「主页」那组（排法、拖动主页、风）挪到名片下面、所有设置的第一组。
+     她：「pwa 再把这几个设置往上放一下，不然别人都不知能换排布」。app 里不动。顶上那排跳转标签按页面里的先后排，跟着变 */
+  function homeFirst() {
+    if (IN_APP) return;
+    const w = document.querySelector('#beautypage .subwrap'); if (!w) return;
+    const gs = [...w.querySelectorAll(':scope > .setgroup')], ttl = g => ((g.querySelector('.eyebrow') || {}).textContent || '').trim();
+    const home = gs.find(g => ttl(g) === '主页'); if (!home) return;
+    const card = gs.find(g => ttl(g) === '名片');
+    if (card) { if (card.nextElementSibling !== home) card.after(home); } else if (w.firstElementChild !== home) w.prepend(home);
+  }
   function beautyNav() {
-    regroupBeauty();
+    regroupBeauty(); homeFirst();
     const bp = document.getElementById('beautypage'); if (!bp || bp.querySelector('.xs-nav')) return;
     const w = bp.querySelector('.subwrap'); if (!w) return;
     const gs = [...w.querySelectorAll(':scope > .setgroup')].filter(g => g.querySelector('.eyebrow') && g.offsetParent !== null);

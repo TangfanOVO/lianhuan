@@ -47,8 +47,18 @@
       g = document.createElement('div'); g.className = 'setgroup xs-splash'; g.innerHTML = '<div class="eyebrow">开屏</div><div class="setlist"></div>'; home.after(g); }
     const gl = g.querySelector('.setlist'); rows.forEach(r => { r.__bpMoves = 1e9; if (r.parentElement !== gl) gl.append(r); });
   }
+  /* (1129 晚) 浏览器 / PWA 里「主页」那组（排法、拖动主页、风）挪到名片下面、所有设置的第一组。
+     她：「pwa 再把这几个设置往上放一下，不然别人都不知能换排布」。app 里不动。顶上那排跳转标签按页面里的先后排，跟着变 */
+  function homeFirst() {
+    if (IN_APP) return;
+    const w = document.querySelector('#beautypage .subwrap'); if (!w) return;
+    const gs = [...w.querySelectorAll(':scope > .setgroup')], ttl = g => ((g.querySelector('.eyebrow') || {}).textContent || '').trim();
+    const home = gs.find(g => ttl(g) === '主页'); if (!home) return;
+    const card = gs.find(g => ttl(g) === '名片');
+    if (card) { if (card.nextElementSibling !== home) card.after(home); } else if (w.firstElementChild !== home) w.prepend(home);
+  }
   function beautyNav() {
-    regroupBeauty();
+    regroupBeauty(); homeFirst();
     const bp = document.getElementById('beautypage'); if (!bp || bp.querySelector('.xs-nav')) return;
     const w = bp.querySelector('.subwrap'); if (!w) return;
     const gs = [...w.querySelectorAll(':scope > .setgroup')].filter(g => g.querySelector('.eyebrow') && g.offsetParent !== null);

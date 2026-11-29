@@ -15338,6 +15338,10 @@ window.haptic = haptic;
         dx = 0; dragging = false;
         return;
       }
+      /* (1129 小枫 edgeback-1129) 壳 / Safari 的左边缘后退要是先到了，返回桥已经把这一页关掉：这儿就别再关、也别 navBack。
+         自己关的时候记一下时刻，返回桥认得接下来那一下后退是同一划带来的。她：「设置、美化、名字/头像，我返回应该是美化，但是会直接回到设置页」 */
+      if (!p.classList.contains('on')) { p.style.transition = ''; p.style.transform = ''; p.style.opacity = ''; dx = 0; dragging = false; return; }
+      window.__edgeClosedAt = Date.now();
       p.classList.remove('on');
       haptic();
       if (window.navBack) window.navBack();                  
@@ -22564,6 +22568,8 @@ window._kmMount = function(){
     lastPop = now;
     pinTo(DEPTH);                         
     if (burst) return;                    
+    /* (1129 小枫 edgeback-1129) 手指从左边缘划关了一页，壳 / Safari 的左边缘后退又发来这一下：只补哨兵，别再关一层 */
+    if (now - (window.__edgeClosedAt || 0) < 700) return;
     closeTop();                           
   });
 
