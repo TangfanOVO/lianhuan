@@ -702,7 +702,7 @@ html.xg.xg-frost[data-skin][data-glasstone] :is(#app > .top .iconbtn,#app > .top
   box-shadow:inset 1px 1px 0 rgb(255 255 255 / .42),inset -1px -1px 0 rgb(255 255 255 / .16),inset 0 0 0 .5px rgb(255 255 255 / .1),0 0 0 .5px rgb(0 0 0 / .25),0 8px 24px -8px rgb(0 0 0 / .3)!important}
 /* 套在别的玻璃里面的小控件（底栏里的珠子和中间那片叶、二级页顶上的返回和标题）：外面那块已经在折射了，
    里面再折一次只会拿到一片空，所以只给它更亮一档的玻璃面 + 亮边，不再糊不再弯 */
-html.xg.xg-frost[data-skin][data-glasstone] :is(#app #rubtab,#app .tabbar .leaf.on,#app .sub.on > .top .iconbtn,#app .sub.on > .top .stamp,#app .sub[data-liqout] > .top .iconbtn,#app .sub[data-liqout] > .top .stamp){
+html.xg.xg-frost[data-skin][data-glasstone] :is(#app #rubtab,#app .sub.on > .top .iconbtn,#app .sub.on > .top .stamp,#app .sub[data-liqout] > .top .iconbtn,#app .sub[data-liqout] > .top .stamp){
   background:rgb(255 255 255 / .5)!important;background-image:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-color:transparent!important;
   box-shadow:inset 1px 1px 0 #fff,inset -1px -1px 0 rgb(255 255 255 / .55),inset 0 0 12px rgb(255 255 255 / .4),0 0 0 .5px rgb(0 0 0 / .06),0 6px 16px -8px rgb(30 34 40 / .2)!important}
 html.xg.xg-frost[data-skin][data-glasstone] #app #rubtab{background:rgb(255 255 255 / .42)!important}
@@ -747,7 +747,7 @@ html.xg.xg-clear[data-skin][data-glasstone] :is(#app .msg:not(.papernote),#app .
   background:rgb(30 30 34 / calc(var(--gw-a) + .16))!important;--ink:#fff;--sub:rgba(255,255,255,.74);--hint:rgba(255,255,255,.52);
   -webkit-backdrop-filter:blur(var(--gw-blur,var(--gwx-blur,.5px))) saturate(1.04) brightness(.8)!important;backdrop-filter:blur(var(--gw-blur,var(--gwx-blur,.5px))) saturate(1.04) brightness(.8) var(--glass-lens,)!important}
 /* 底栏里的珠子和中间那片叶：外面底栏已经在弯了，里面只给更亮的面和亮边 */
-html.xg.xg-clear[data-skin][data-glasstone] :is(#app #rubtab,#app .tabbar .leaf.on){background:rgb(255 255 255 / .34)!important;background-image:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+html.xg.xg-clear[data-skin][data-glasstone] :is(#app #rubtab){background:rgb(255 255 255 / .34)!important;background-image:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
   box-shadow:inset 1.5px 1.5px 1px -1px #fff,inset -1.5px -1.5px 1px -1px rgb(255 255 255 / .6),inset 0 0 12px rgb(255 255 255 / .35),0 0 0 .5px rgb(0 0 0 / .07),0 4px 12px -6px rgb(30 34 40 / .18)!important}
 html.xg.xg-clear #app .tabbar .leaf svg{fill:var(--ink)}
 html.xg.xg-clear[data-skin][data-glasstone] #composer :is(textarea,.cin,.cbox){background:none!important;box-shadow:none!important}
@@ -839,8 +839,12 @@ html.xin :is([data-glassclearrow],[data-bedsdrrow]){display:none!important}
 html.xin-app [data-glasspanelrow]{display:none!important}
 /* (1129 小枫 · 傍晚) 玻璃皮下底栏是平的：枫叶那格跟别的格一样嵌在底栏里，不再是一颗往上鼓出来的圆。
    她：「家里是平 tab，仓库也改吧，不然玻璃能看出来是一个长方形一个圆形」——app 里原生底栏选中主页时是一块白底圆角方块，照它。
-   选中时的料跟别的格选中时那颗珠子同一种（第 702 / 748 行那两条只刷 .leaf.on 了），没选中就只剩叶子。
+   选中主页时只有那颗滑块一层（它会滑到叶子底下），叶子自己什么都不刷。
    纸皮那颗浮起来的圆是另一个设计，不动。transform 不用 !important，按下去那一下的回弹（动画）照旧盖得上 */
-html.xin[data-skin="liquid"] nav.tabbar button.leaf{width:68px;height:56px;border-radius:12px;transform:none;padding:0}   /* 跟底栏那颗珠子量出来一样大：68×56、圆角 12 */
-html.xin[data-skin="liquid"] nav.tabbar button.leaf:active{transform:scale(.94)}
-html.xin[data-skin="liquid"] nav.tabbar button.leaf:not(.on){background:transparent!important;box-shadow:none!important}
+html.xin[data-skin="liquid"] #app nav.tabbar button.leaf{width:68px;height:56px;border-radius:12px;transform:none;padding:0}   /* 跟底栏那颗珠子量出来一样大：68×56、圆角 12 */
+html.xin[data-skin="liquid"] #app nav.tabbar button.leaf:active{transform:scale(.94)}
+html.xin[data-skin="liquid"] #app nav.tabbar button.leaf{background:transparent!important;box-shadow:none!important}   /* (1129 晚) 选中主页时那颗滑块（#rubtab）就滑到它底下，叶子自己再刷一层就成了两层（她手机截图）。叶子永远不刷，选中只有滑块那一层。
+   带 #app：她原来那层玻璃皮有一条 :root[data-skin=liquid][data-glasstone=light] .tabbar .leaf（66% 白底＋亮边、!important），权重得压过它 */
+/* (1129 晚) 滑块（#rubtab）落到叶子上时按「叶子宽度的一半」算圆角——原来叶子是正圆；现在玻璃皮下叶子是方块，就成了 28 的胶囊，又是一方一圆。
+   玻璃皮下一律 12（跟落在别的格上一样）。她那段逐帧写的是行内样式，这里用 !important 压住；纸皮下叶子还是圆，不动 */
+html.xin[data-skin="liquid"] #app #rubtab{border-radius:12px!important}
