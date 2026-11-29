@@ -14,16 +14,17 @@ if (XV.base === 'glass' && XV.gl !== 'old') (function () {
   const webkit = /AppleWebKit/.test(ua) && !/Chrome\/|Chromium|Edg\//.test(ua);
   const CLEAR = XV.glassk !== 'frost';   // 清透（默认）：全是液态玻璃；磨砂：内容是磨砂、控件是玻璃
   root.classList.add('xg', CLEAR ? 'xg-clear' : 'xg-frost'); root.dataset.engine = webkit ? 'webkit' : 'blink';
-  root.setAttribute('data-glasstone', 'light');
-  new MutationObserver(() => { if (root.getAttribute('data-glasstone') !== 'light') root.setAttribute('data-glasstone', 'light'); }).observe(root, { attributes: true, attributeFilter: ['data-glasstone'] });
+  root.setAttribute('data-glasstone', xinTone());   // (1129 傍晚) 原来写死成白、谁改都改回白；现在跟外观走，后面的变化由 x-set 的 toneFollowsLook 管
   // 状态栏 / 手机顶上那条跟着壁纸顶上的颜色
-  document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute('content', '#d2d2d1'));
+  const metaTone = () => document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute('content', root.getAttribute('data-glasstone') === 'light' ? '#d2d2d1' : '#16181d'));
+  metaTone();
 
   /* ---------- 壁纸 ---------- */
   const wall = document.createElement('div'); wall.className = 'xg-wall'; wall.setAttribute('aria-hidden', 'true');
   const WALL = 'xin/glass-wall.jpg';
   const abs = u => { try { return /^data:/.test(u) ? u : new URL(u, location.href).href; } catch (e) { return u; } };   // 写进 CSS 变量的图要绝对地址，不然在 xin.css 里会按 xin/ 去找
-  const img = new Image(); img.alt = ''; img.decoding = 'async'; img.src = xinWallURLs().light || '/huan/wall2.png';
+  const pickWall = () => { const u = xinWallURLs(); return (root.getAttribute('data-glasstone') === 'light' ? u.light : (u.dark || u.light)) || '/huan/wall2.png'; };   // (1129 傍晚) 白用昼那张、黑用夜那张
+  const img = new Image(); img.alt = ''; img.decoding = 'async'; img.src = pickWall();
   wall.append(img); APP.prepend(wall);
   /* 折射哪张图：美化「玻璃背景图」里挑（山 / 枫 / 原来 / 自己的），x-set 调 __xgSetWall；
      在「自己的」下面点 昼 / 夜 传了新图，她那边会调 liquidSetWall，这里接住、记成「自己的」 */
@@ -33,12 +34,13 @@ if (XV.base === 'glass' && XV.gl !== 'old') (function () {
   const setWall = url => { if (!url || img.getAttribute('src') === url) return; img.src = url; root.style.setProperty('--xg-wall-css', url === WALL ? '' : `url("${abs(url)}")`);
     img.decode().catch(() => {}).then(() => { try { captured(); scan(); } catch (e) {} if (typeof wallAlign === 'function') wallAlign(); window.dispatchEvent(new Event('xg-wall')); }); };
   window.__xgSetWall = setWall;
+  window.addEventListener('xin-tone', () => { setWall(pickWall()); metaTone(); });   // (1129 傍晚) 外观一换，背景图跟着换昼 / 夜
   if (img.getAttribute('src') !== WALL) root.style.setProperty('--xg-wall-css', `url("${abs(img.getAttribute('src'))}")`);
   const origSetWall = window.liquidSetWall;
   window.liquidSetWall = function (which, url) {
     const r = origSetWall ? origSetWall.apply(this, arguments) : undefined;
     if ((which === 'light' || which === 'dark') && url && Date.now() - wantWall < 20000 && !/\/huan\/wall2?\.png$/.test(url)) {
-      try { localStorage.setItem('xin.wall', 'her'); } catch (e) {} setWall(url); window.dispatchEvent(new Event('xin-wall')); }
+      try { localStorage.setItem('xin.wall', 'her'); } catch (e) {} if (which === (root.getAttribute('data-glasstone') === 'light' ? 'light' : 'dark')) setWall(url); window.dispatchEvent(new Event('xin-wall')); }   // (1129 傍晚) 只有传的正好是眼下那一档才马上换
     return r;
   };
 
@@ -200,4 +202,7 @@ if (XV.base === 'glass' && XV.gl !== 'old') (function () {
   window.liquidPanelToggle = on => { try { localStorage.setItem('huan.glasspanel', on ? '1' : '0'); } catch (e) {} const hp = document.getElementById('liqpanel'); hp && hp.remove(); xgPanel(on); };
   const killHers = () => { const hp = document.getElementById('liqpanel'); hp && hp.remove(); };
   killHers(); setTimeout(killHers, 1500); if (panelWanted()) setTimeout(() => xgPanel(true), 600);
+  /* (1129 傍晚) 黑白跟外观走以后，她原来那层一看到 data-glasstone 变了就会把自己的盘（#liqpanel，挂在 body 上）重新搭起来，
+     浏览器里就同时摆着两块调节盘。它什么时候冒出来，就什么时候收掉（只在新家画玻璃时，这一段才跑） */
+  new MutationObserver(ms => { if (ms.some(m => [...m.addedNodes].some(n => n.id === 'liqpanel'))) killHers(); }).observe(document.body, { childList: true });
 })();

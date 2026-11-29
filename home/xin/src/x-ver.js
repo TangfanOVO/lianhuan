@@ -37,6 +37,12 @@ const XV_PIN = { plus: 'list', drawer: 'fold', glassk: 'clear' };
 const IN_APP = (() => { try { const w = window.webkit && window.webkit.messageHandlers; return !!(w && w.huantab); } catch (e) { return false; } })();
 const NATIVE_KEYS = ['huan.nativebar', 'huan.nativetop', 'huan.nativesubtop', 'huan.nativedrawer', 'huan.nativesheet', 'huan.nativemenu', 'huan.nativelift', 'huan.nativecomposer', 'huan.nativebed', 'huan.nativetoast', 'huan.nativedemo'];
 /* app 里选了玻璃：那 11 样原生玻璃一律开（各自的记号写 '0' 才是网页的，这里把 '0' 清掉）。清了东西返回 true，要重开一次家各段才认 */
+/* (1129 小枫 · 傍晚) 玻璃皮的黑白跟「外观」那行走：日＝白、夜＝黑、跟随系统＝跟手机深浅。
+   她：「黑白玻璃必须要开调节盘吗，调节盘不是给 pwa 用的给画布画玻璃用的吗」——原来黑白只在调节盘那颗按钮上、存在本机 huan.liquid.tone
+   （11-29 10:50 她手机换了一份本机存储就丢了）；外观存在账号里（PREF theme），换设备、换存储都在。 */
+const XMQ = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
+function xinTone() { const th = document.documentElement.getAttribute('data-theme'); return th === 'dark' ? 'dark' : th === 'light' ? 'light' : (XMQ && XMQ.matches ? 'dark' : 'light'); }
+if (IN_APP) document.documentElement.classList.add('xin-app');
 function nativeAllOn() { let n = 0; try { NATIVE_KEYS.forEach(k => { if (localStorage.getItem(k) === '0') { localStorage.removeItem(k); n++; } }); } catch (e) {} return n > 0; }
 const XV = (() => { let v = {}; try { v = JSON.parse(localStorage.getItem('xin.v') || '{}') || {}; } catch (e) {}
   XV_DEF.forEach(([k, , o]) => { if (k === 'base') { if (!o.some(x => x[0] === v[k])) v[k] = o[0][0]; } else v[k] = XV_PIN[k] || o[0][0]; });

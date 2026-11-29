@@ -835,3 +835,5 @@ html.xin :is([data-nbrow],[data-ntrow],[data-nsubtoprow],[data-ndrow],[data-nsro
 /* (1129 小枫 · 下午) 她：「撤」——原生玻璃那组剩下的「玻璃的料（清透 / 乳白）」「气泡的亮（五档）」也藏掉；
    值不动，停在她选好的（huan.glassclear、huan.bedsdr），壳照旧按它们画 */
 html.xin :is([data-glassclearrow],[data-bedsdrrow]){display:none!important}
+/* (1129 小枫 · 傍晚) app 里全原生，玻璃调节盘（调画布画的那层）用不上，藏掉；浏览器 / PWA 里照旧在 */
+html.xin-app [data-glasspanelrow]{display:none!important}

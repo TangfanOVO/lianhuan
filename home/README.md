@@ -20,7 +20,18 @@
 - **在线**：[tangfanovo.github.io/lianhuan/app/](https://tangfanovo.github.io/lianhuan/app/)。路径都是相对的，挂在任何子路径下面都能用。
 - **本机**：在这个文件夹里跑 `python3 -m http.server 8000`，打开 `http://localhost:8000/`。直接双击 `index.html` 打不开（`file://` 下读不到别的文件）。
 - 用手机尺寸看最像（开发者工具切到 393 × 852）。开屏是一片枫叶水面，按住往上斜着划一长道进门。
-- 皮肤选「玻璃」：浏览器里是算法画的液态玻璃（glasswork）；装进她的 app 里才是系统的原生玻璃，这里看不到那一种。
+- 皮肤选「玻璃」：浏览器里是算法画的液态玻璃（glasswork）。黑白跟着「外观」那行走：日是白玻璃，夜是黑玻璃，跟随系统就跟着手机的深浅模式换；背景图昼夜各用各的那张。
+
+## 想要系统的原生玻璃
+
+浏览器里只能画玻璃。要系统的 Liquid Glass（iOS 26），得做一个包着这个网页的 iOS app。这份网页已经留好了接原生的那一半，app 那一半要你自己写。路数：
+
+1. app 里放一个 `WKWebView` 加载这个家，用 `WKScriptMessageHandler` 一样注册一座桥。首页里认的名字：`huantab`（底栏）、`huantop`（顶栏）、`huansubtop`（二级页顶栏）、`huandrawer`（三杠）、`huansheet`（底下弹出的单子）、`huanthink`（思考面板）、`huanmodel`（换模型）、`huancomposer`（打字框）、`huanmenu`（长按菜单）、`huantoast`（提示条）、`huanbed`（消息和卡片底下垫的玻璃）、`huanglass` / `huanbedsdr`（玻璃的料、气泡亮度）。
+2. 网页看见桥在、皮肤是玻璃，就把自己那一块设成透明：位置照占，点击照样落在它上面。它会不停把位置、字、颜色、开没开报给 app，app 照着在同一个位置画原生控件。
+3. app 那边点了哪一颗，就回头调网页里对应的那颗（比如 `window.huanNativeDrawer.tap(i)`），原来的逻辑一样不少。
+4. 能换成原生的只有浮在内容上面的控件。消息和卡片在网页自己的滚动内容里，要垫原生玻璃，得把玻璃插进 `WKWebView` 自己的滚动视图最底层、按内容坐标摆（`huanbed` 那一段），难很多。
+5. 原生玻璃用深色还是浅色，读页面上的 `data-glasstone`，跟着「外观」那行走。
+6. 网页这一半的代码都在 `index.html` 里，搜 `nativebar` `nativedrawer` `nativesheet` `nativebed` 就能找到；没有桥的时候它们什么都不做，浏览器里照常是画的玻璃。
 
 ## 用到的别人的东西
 

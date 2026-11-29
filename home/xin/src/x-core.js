@@ -184,6 +184,6 @@ let __xinMaple = null;
 function xinWallURLs(w = xinWall()) {
   if (w === 'maple') return (__xinMaple = __xinMaple || { light: xinMapleWall(false), dark: xinMapleWall(true) });
   if (w === 'her') { let l = null, d = null; try { l = PREF.get('liquid.bg.light', null); d = PREF.get('liquid.bg.dark', null); } catch (e) {} if (l || d) return { light: l || d, dark: d || l }; w = 'mtn'; }
-  if (w === 'mtn') return { light: 'xin/glass-wall.jpg', dark: 'xin/glass-wall.jpg' };
+  if (w === 'mtn') return { light: 'xin/glass-wall.jpg', dark: '/huan/wall.png' };   // (1129 傍晚) 夜里用暗的那张（仓库那份是暗灰山）
   return { light: null, dark: null };
 }

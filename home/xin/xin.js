@@ -189,7 +189,7 @@ let __xinMaple = null;
 function xinWallURLs(w = xinWall()) {
   if (w === 'maple') return (__xinMaple = __xinMaple || { light: xinMapleWall(false), dark: xinMapleWall(true) });
   if (w === 'her') { let l = null, d = null; try { l = PREF.get('liquid.bg.light', null); d = PREF.get('liquid.bg.dark', null); } catch (e) {} if (l || d) return { light: l || d, dark: d || l }; w = 'mtn'; }
-  if (w === 'mtn') return { light: 'xin/glass-wall.jpg', dark: 'xin/glass-wall.jpg' };
+  if (w === 'mtn') return { light: 'xin/glass-wall.jpg', dark: './huan/wall.png' };   // (1129 傍晚) 夜里用暗的那张（仓库那份是暗灰山）
   return { light: null, dark: null };
 }
 
@@ -249,6 +249,12 @@ const XV_PIN = { plus: 'list', drawer: 'fold', glassk: 'clear' };
 const IN_APP = (() => { try { const w = window.webkit && window.webkit.messageHandlers; return !!(w && w.huantab); } catch (e) { return false; } })();
 const NATIVE_KEYS = ['huan.nativebar', 'huan.nativetop', 'huan.nativesubtop', 'huan.nativedrawer', 'huan.nativesheet', 'huan.nativemenu', 'huan.nativelift', 'huan.nativecomposer', 'huan.nativebed', 'huan.nativetoast', 'huan.nativedemo'];
 /* app 里选了玻璃：那 11 样原生玻璃一律开（各自的记号写 '0' 才是网页的，这里把 '0' 清掉）。清了东西返回 true，要重开一次家各段才认 */
+/* (1129 小枫 · 傍晚) 玻璃皮的黑白跟「外观」那行走：日＝白、夜＝黑、跟随系统＝跟手机深浅。
+   她：「黑白玻璃必须要开调节盘吗，调节盘不是给 pwa 用的给画布画玻璃用的吗」——原来黑白只在调节盘那颗按钮上、存在本机 huan.liquid.tone
+   （11-29 10:50 她手机换了一份本机存储就丢了）；外观存在账号里（PREF theme），换设备、换存储都在。 */
+const XMQ = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
+function xinTone() { const th = document.documentElement.getAttribute('data-theme'); return th === 'dark' ? 'dark' : th === 'light' ? 'light' : (XMQ && XMQ.matches ? 'dark' : 'light'); }
+if (IN_APP) document.documentElement.classList.add('xin-app');
 function nativeAllOn() { let n = 0; try { NATIVE_KEYS.forEach(k => { if (localStorage.getItem(k) === '0') { localStorage.removeItem(k); n++; } }); } catch (e) {} return n > 0; }
 const XV = (() => { let v = {}; try { v = JSON.parse(localStorage.getItem('xin.v') || '{}') || {}; } catch (e) {}
   XV_DEF.forEach(([k, , o]) => { if (k === 'base') { if (!o.some(x => x[0] === v[k])) v[k] = o[0][0]; } else v[k] = XV_PIN[k] || o[0][0]; });
@@ -1595,9 +1601,10 @@ document.addEventListener('click', e => {
   const NEWGL = () => XV.gl !== 'old';
   function applyWall(w) {
     const u = xinWallURLs(w);
-    if (XV.base === 'glass' && NEWGL()) { if (window.__xgSetWall) window.__xgSetWall(u.light || './huan/wall2.png'); return; }
-    if (!window.liquidSetWall) return;
-    window.liquidSetWall('light', u.light || undefined); window.liquidSetWall('dark', u.dark || undefined);
+    if (XV.base === 'glass' && NEWGL()) { if (window.__xgSetWall) window.__xgSetWall((xinTone() === 'light' ? u.light : (u.dark || u.light)) || './huan/wall2.png'); return; }
+    /* (1129 小枫 · 傍晚) app 里（原生玻璃）背景图一律她原来那套自己管，新家不碰。下午那版这里会调 liquidSetWall：
+       开家那一刻账号里的背景图还没从服务器回来，就当她没传过、换成山那张，还被记进她那排缩略图（她：「自动把我刚刚调好的换走了」） */
+    return;
   }
   function reloadHome() {
     try { const t = document.querySelector('.tabbar .on'); sessionStorage.setItem('xin.back', (t && t.dataset.go) || 'chat'); sessionStorage.setItem('sp_seen_at', Date.now()); } catch (e) {}
@@ -1616,7 +1623,7 @@ document.addEventListener('click', e => {
     }
     const sk = document.querySelector(`#skinpick [data-k="${b === 'paper' ? 'paper' : 'liquid'}"]`);
     if (sk && !sk.classList.contains('on')) sk.click();
-    if (b === 'glass') setTimeout(() => applyWall(), 60);
+    if (b === 'glass' && NEWGL()) setTimeout(() => applyWall(), 60);   // (1129 傍晚) 只在新家自己画玻璃时（浏览器 / PWA）才换图
     document.querySelectorAll('[data-xbase]').forEach(x => x.classList.toggle('on', x.dataset.xbase === b));
     if (!quiet) haptic('light');
   }
@@ -1648,7 +1655,15 @@ document.addEventListener('click', e => {
     /* (1129 小枫 · 下午) 上午加的「玻璃怎么画」那一行也撤了：app 里一律原生，浏览器 / 主屏 PWA 里一律 glasswork（x-ver.js IN_APP） */
   }
   addRow(); setTimeout(addRow, 800);
-  const bp = document.getElementById('beautypage'); if (bp) new MutationObserver(() => { if (!bp.classList.contains('on')) return; addRow(); setTimeout(addRow, 120); setTimeout(addRow, 500); }).observe(bp, { attributes: true, attributeFilter: ['class'] });
+  /* (1129 小枫 · 傍晚) 她手机上美化里「玻璃」整组不见了：美化页一打开就把「一行都看不见」的组收起来（beauty-page.js 的 tidy），
+     玻璃背景图、调节盘那两行只在玻璃皮下露、而且只在开家 / 换皮时判断一次——真机上开家的先后跟假壳不一样，打开美化那一刻它俩恰好还藏着，整组就被收了。
+     每次打开美化：先让那两行按现在的皮肤重判一次，再把有东西露着的组放出来（只放 tidy 收的那种，style.display=none 的） */
+  function bpResync() {
+    try { window.syncGlassRow && window.syncGlassRow(); window.syncGlassBgRow && window.syncGlassBgRow(); } catch (e) {}
+    document.querySelectorAll('#beautypage .setgroup').forEach(g => { const l = g.querySelector('.setlist'); if (!l || g.style.display !== 'none') return;
+      if ([...l.children].some(c => !c.hidden && getComputedStyle(c).display !== 'none')) g.style.display = ''; });
+  }
+  const bp = document.getElementById('beautypage'); if (bp) new MutationObserver(() => { if (!bp.classList.contains('on')) return; addRow(); setTimeout(addRow, 120); setTimeout(addRow, 500); setTimeout(bpResync, 80); setTimeout(bpResync, 600); }).observe(bp, { attributes: true, attributeFilter: ['class'] });
   // 纸还是玻璃听皮肤的（换皮页、设置里点的都算）
   let cur = 'glass', pf = {};
   try { cur = localStorage.getItem('xin.base') || 'glass'; pf = JSON.parse(localStorage.getItem('huan.prefs') || '{}'); } catch (e) {}
@@ -1656,6 +1671,24 @@ document.addEventListener('click', e => {
   setBase(cur, true);
   /* (1129 小枫 · 下午) app 里、玻璃皮：之前哪一样被切成「网页的」，清回原生，重开一次各段才认；一场最多重开一次，不会来回转 */
   try { if (IN_APP && cur === 'glass' && !sessionStorage.getItem('xin.nativefix') && nativeAllOn()) { sessionStorage.setItem('xin.nativefix', '1'); reloadHome(); } } catch (e) {}
+
+  /* (1129 小枫 · 傍晚) 玻璃皮下「外观」那行管黑白（x-ver 的 xinTone）：app 里原生玻璃和她原来那层都读 data-glasstone，浏览器里新家画的那层也跟着换。
+     顺手写回 huan.liquid.tone，她原来那层开家时读的就是它。 */
+  (function toneFollowsLook() {
+    const R = document.documentElement;
+    function sync() {
+      if (R.getAttribute('data-skin') !== 'liquid') return;
+      const t = xinTone();
+      if (R.getAttribute('data-glasstone') !== t) { if (window.liquidSkin && window.liquidSkin.tone) window.liquidSkin.tone(t); else R.setAttribute('data-glasstone', t); }
+      try { const s = JSON.parse(localStorage.getItem('huan.liquid') || '{}'); if (s.tone !== t) { s.tone = t; localStorage.setItem('huan.liquid', JSON.stringify(s)); } } catch (e) {}
+      window.dispatchEvent(new CustomEvent('xin-tone', { detail: t }));
+    }
+    sync(); setTimeout(sync, 300); setTimeout(sync, 1500);
+    new MutationObserver(sync).observe(R, { attributes: true, attributeFilter: ['data-theme', 'data-skin'] });
+    if (XMQ) { if (XMQ.addEventListener) XMQ.addEventListener('change', sync); else if (XMQ.addListener) XMQ.addListener(sync); }
+    // app 里全原生，调节盘（调的是画布画的那层）用不上：那一行藏掉（xin.css 的 html.xin-app），开着的盘收掉
+    if (IN_APP) try { if (localStorage.getItem('huan.glasspanel') === '1' && window.liquidPanelToggle) window.liquidPanelToggle(false); } catch (e) {}
+  })();
 
   /* 动效那一组：底栏的珠子、长按浮起来都固定用有动效的那个，这两行不再出现；回话出来的样子留着能切 */
   if (XON('set')) {
@@ -2828,16 +2861,17 @@ if (XV.base === 'glass' && XV.gl !== 'old') (function () {
   const webkit = /AppleWebKit/.test(ua) && !/Chrome\/|Chromium|Edg\//.test(ua);
   const CLEAR = XV.glassk !== 'frost';   // 清透（默认）：全是液态玻璃；磨砂：内容是磨砂、控件是玻璃
   root.classList.add('xg', CLEAR ? 'xg-clear' : 'xg-frost'); root.dataset.engine = webkit ? 'webkit' : 'blink';
-  root.setAttribute('data-glasstone', 'light');
-  new MutationObserver(() => { if (root.getAttribute('data-glasstone') !== 'light') root.setAttribute('data-glasstone', 'light'); }).observe(root, { attributes: true, attributeFilter: ['data-glasstone'] });
+  root.setAttribute('data-glasstone', xinTone());   // (1129 傍晚) 原来写死成白、谁改都改回白；现在跟外观走，后面的变化由 x-set 的 toneFollowsLook 管
   // 状态栏 / 手机顶上那条跟着壁纸顶上的颜色
-  document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute('content', '#d2d2d1'));
+  const metaTone = () => document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute('content', root.getAttribute('data-glasstone') === 'light' ? '#d2d2d1' : '#16181d'));
+  metaTone();
 
   /* ---------- 壁纸 ---------- */
   const wall = document.createElement('div'); wall.className = 'xg-wall'; wall.setAttribute('aria-hidden', 'true');
   const WALL = 'xin/glass-wall.jpg';
   const abs = u => { try { return /^data:/.test(u) ? u : new URL(u, location.href).href; } catch (e) { return u; } };   // 写进 CSS 变量的图要绝对地址，不然在 xin.css 里会按 xin/ 去找
-  const img = new Image(); img.alt = ''; img.decoding = 'async'; img.src = xinWallURLs().light || './huan/wall2.png';
+  const pickWall = () => { const u = xinWallURLs(); return (root.getAttribute('data-glasstone') === 'light' ? u.light : (u.dark || u.light)) || './huan/wall2.png'; };   // (1129 傍晚) 白用昼那张、黑用夜那张
+  const img = new Image(); img.alt = ''; img.decoding = 'async'; img.src = pickWall();
   wall.append(img); APP.prepend(wall);
   /* 折射哪张图：美化「玻璃背景图」里挑（山 / 枫 / 原来 / 自己的），x-set 调 __xgSetWall；
      在「自己的」下面点 昼 / 夜 传了新图，她那边会调 liquidSetWall，这里接住、记成「自己的」 */
@@ -2847,12 +2881,13 @@ if (XV.base === 'glass' && XV.gl !== 'old') (function () {
   const setWall = url => { if (!url || img.getAttribute('src') === url) return; img.src = url; root.style.setProperty('--xg-wall-css', url === WALL ? '' : `url("${abs(url)}")`);
     img.decode().catch(() => {}).then(() => { try { captured(); scan(); } catch (e) {} if (typeof wallAlign === 'function') wallAlign(); window.dispatchEvent(new Event('xg-wall')); }); };
   window.__xgSetWall = setWall;
+  window.addEventListener('xin-tone', () => { setWall(pickWall()); metaTone(); });   // (1129 傍晚) 外观一换，背景图跟着换昼 / 夜
   if (img.getAttribute('src') !== WALL) root.style.setProperty('--xg-wall-css', `url("${abs(img.getAttribute('src'))}")`);
   const origSetWall = window.liquidSetWall;
   window.liquidSetWall = function (which, url) {
     const r = origSetWall ? origSetWall.apply(this, arguments) : undefined;
     if ((which === 'light' || which === 'dark') && url && Date.now() - wantWall < 20000 && !/\/huan\/wall2?\.png$/.test(url)) {
-      try { localStorage.setItem('xin.wall', 'her'); } catch (e) {} setWall(url); window.dispatchEvent(new Event('xin-wall')); }
+      try { localStorage.setItem('xin.wall', 'her'); } catch (e) {} if (which === (root.getAttribute('data-glasstone') === 'light' ? 'light' : 'dark')) setWall(url); window.dispatchEvent(new Event('xin-wall')); }   // (1129 傍晚) 只有传的正好是眼下那一档才马上换
     return r;
   };
 
@@ -3014,6 +3049,9 @@ if (XV.base === 'glass' && XV.gl !== 'old') (function () {
   window.liquidPanelToggle = on => { try { localStorage.setItem('huan.glasspanel', on ? '1' : '0'); } catch (e) {} const hp = document.getElementById('liqpanel'); hp && hp.remove(); xgPanel(on); };
   const killHers = () => { const hp = document.getElementById('liqpanel'); hp && hp.remove(); };
   killHers(); setTimeout(killHers, 1500); if (panelWanted()) setTimeout(() => xgPanel(true), 600);
+  /* (1129 傍晚) 黑白跟外观走以后，她原来那层一看到 data-glasstone 变了就会把自己的盘（#liqpanel，挂在 body 上）重新搭起来，
+     浏览器里就同时摆着两块调节盘。它什么时候冒出来，就什么时候收掉（只在新家画玻璃时，这一段才跑） */
+  new MutationObserver(ms => { if (ms.some(m => [...m.addedNodes].some(n => n.id === 'liqpanel'))) killHers(); }).observe(document.body, { childList: true });
 })();
 
 verPanel();
