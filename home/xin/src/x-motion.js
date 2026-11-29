@@ -52,6 +52,13 @@ function subLeave(el, st) {
     a = el.animate([{ transform: `translateX(${from}px)` }, { transform: 'translateX(100%)' }], { duration: from ? 260 : 340, easing: from ? EASE.out : 'cubic-bezier(.4,0,.6,1)' });
   }
   st.swiped = 0; el.style.transform = '';
+  /* (1129 晚) 玻璃皮下关页：她原来那层给正在关的页挂 data-liqout，玻璃多撑 0.32 秒（够她原来 0.22 秒的滑出）；
+     新家这段缩回去 / 滑走要 0.34–0.42 秒，最后一截玻璃先撤、露出纸色（她：「过程会变成纸色，而不是玻璃」）。动画没走完就一直续上，走完再摘 */
+  if (a && document.documentElement.getAttribute('data-skin') === 'liquid') {
+    const keep = () => { if (!el.hasAttribute('data-liqout')) el.setAttribute('data-liqout', ''); };
+    keep(); const iv = setInterval(keep, 50);
+    a.finished.catch(() => {}).then(() => { clearInterval(iv); if (!el.classList.contains('on')) el.removeAttribute('data-liqout'); });
+  }
   const u = st.under || underOf(el);
   if (st.underAnim) { st.underAnim.cancel(); st.underAnim = null; }
   if (u && u !== el) { const from = u.style.transform || st.underT || 'scale(.955)'; u.style.transform = ''; u.animate([{ transform: from }, { transform: 'none' }], { duration: o ? 460 : 380, easing: EASE.page }); }

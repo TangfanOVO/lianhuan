@@ -18,7 +18,7 @@ if (XON('wb')) (function () {
   wrap.prepend(box);
   const top = box.querySelector('.xwb-top'), sub = box.querySelector('.xwb-sub'), stc = box.querySelector('.xwb-st'), list = box.querySelector('.xwb-list');
   let ALL = [], TURNS = [], tab = '要做的', f1 = '没做完', f2 = '全部';
-  const meta = x => KEEP[x.id] || (KEEP[x.id] = { type: guessType(x), status: '没看', credit: '' });
+  const meta = x => KEEP[x.id] || (KEEP[x.id] = { type: x.ref_type || guessType(x), status: x.ref_status || '没看', credit: x.credit || '' });   // (1129) 条目自己带了这三项（后端接上以后、或演示数据）就先用它的
   const chip = (n, c, on) => `<button class="chip${on ? ' on' : ''}" data-f="${n}">${n}${c != null ? `<span class="c">${c}</span>` : ''}</button>`;
   function counts() {
     const todo = ALL.filter(x => x.kind === 'todo' || x.kind === 'idea'), res = ALL.filter(x => x.kind === 'resource'), note = ALL.filter(x => x.kind === 'note');
