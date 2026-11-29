@@ -387,3 +387,8 @@ svg.i{
   .acts button.playing svg{animation:none}
   .sheet{transition:transform .01s linear}
 }
+
+/* 长按出菜单：iPhone 的 Safari 一按住字就先开始选字、弹系统菜单，把这次按压取消掉，0.6 秒的计时走不完。
+   气泡上关掉选字和系统菜单（链接照旧能长按），跟完整版里的做法一样。 */
+#chatlog .msg{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#chatlog .msg a{-webkit-touch-callout:default}

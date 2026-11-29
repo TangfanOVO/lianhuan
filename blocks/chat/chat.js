@@ -584,8 +584,17 @@
         var h = hit(e); if (!h) return;
         target = h.el; sx = h.x; syy = h.y;
         clearTimeout(timer);
-        timer = setTimeout(function () { if (target) openFor(target, sx, syy); target = null; }, HOLD);
+        timer = setTimeout(function () { if (target) { openFor(target, sx, syy); held = Date.now(); } target = null; }, HOLD);
       }, {passive: true});
+      /* 长按到点、菜单弹出来以后，手一松浏览器会补一下「点击」——这一下会被当成点到了菜单外面，菜单刚出来就关。
+         长按刚弹的那 0.8 秒里，吞掉紧跟着的这一下（完整版里一直有这一段，搬成积木时没带上） */
+      var held = 0;
+      document.addEventListener('click', function (e) {
+        if (!held || Date.now() - held > 800) return;
+        held = 0;
+        if (e.target.closest && e.target.closest('.popmenu')) return;
+        e.stopPropagation(); e.preventDefault();
+      }, true);
       var cancel = function () { clearTimeout(timer); target = null; };
       log.addEventListener('touchend', cancel);
       log.addEventListener('touchcancel', cancel);
@@ -594,6 +603,19 @@
         var t = e.touches[0];
         if (Math.abs(t.clientX - sx) > 8 || Math.abs(t.clientY - syy) > 8) cancel();  /* 手在滚，不算长按 */
       }, {passive: true});
+      /* 桌面：按住鼠标也算长按（跟手指同一个 HOLD）；右键照旧直接弹 */
+      log.addEventListener('mousedown', function (e) {
+        if (e.button !== 0) return;
+        var h = hit(e); if (!h) return;
+        target = h.el; sx = h.x; syy = h.y;
+        clearTimeout(timer);
+        timer = setTimeout(function () { if (target) { openFor(target, sx, syy); held = Date.now(); } target = null; }, HOLD);
+      });
+      document.addEventListener('mouseup', cancel);
+      log.addEventListener('mousemove', function (e) {
+        if (!target || !(e.buttons & 1)) return;
+        if (Math.abs(e.clientX - sx) > 8 || Math.abs(e.clientY - syy) > 8) cancel();
+      });
       /* 桌面：右键同样弹它 */
       log.addEventListener('contextmenu', function (e) {
         var h = hit(e); if (!h) return;
