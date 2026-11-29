@@ -677,7 +677,7 @@ html.xg .xg-rf.xg-rf-c{z-index:0}
 /* 顶上滚动边：往上滚的东西在按钮后面渐渐糊掉、淡掉（不是一块板） */
 html.xg .xg-edge{position:absolute;left:0;right:0;top:0;height:var(--xg-edge,92px);z-index:3;pointer-events:none;background:linear-gradient(to bottom,rgb(var(--xg-veil) / .5),rgb(var(--xg-veil) / 0));-webkit-backdrop-filter:blur(5px) saturate(1.04);backdrop-filter:blur(5px) saturate(1.04);-webkit-mask-image:linear-gradient(to bottom,#000 45%,transparent);mask-image:linear-gradient(to bottom,#000 45%,transparent);transition:height .4s var(--xe-out)}
 html.xg[data-skin][data-glasstone] #app > .top{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}
-html.xg[data-skin][data-glasstone] #app .sub.on > .top,html.xg[data-skin][data-glasstone] #app .sub[data-liqout] > .top{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}
+html.xg[data-skin][data-glasstone] #app .sub.on > .top,html.xg[data-skin][data-glasstone] #app .sub:is([data-liqout],.xin-out) > .top{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}
 
 /* 1 内容 */
 html.xg.xg-frost[data-skin][data-glasstone] #app .msg:not(.papernote){background:rgb(255 255 255 / .8)!important;-webkit-backdrop-filter:blur(20px) saturate(1.04)!important;backdrop-filter:blur(20px) saturate(1.04)!important;box-shadow:0 0 0 .5px rgb(0 0 0 / .05),0 1px 2px rgb(0 0 0 / .04)!important;border-color:transparent!important}
@@ -702,7 +702,7 @@ html.xg.xg-frost[data-skin][data-glasstone] :is(#app > .top .iconbtn,#app > .top
   box-shadow:inset 1px 1px 0 rgb(255 255 255 / .42),inset -1px -1px 0 rgb(255 255 255 / .16),inset 0 0 0 .5px rgb(255 255 255 / .1),0 0 0 .5px rgb(0 0 0 / .25),0 8px 24px -8px rgb(0 0 0 / .3)!important}
 /* 套在别的玻璃里面的小控件（底栏里的珠子和中间那片叶、二级页顶上的返回和标题）：外面那块已经在折射了，
    里面再折一次只会拿到一片空，所以只给它更亮一档的玻璃面 + 亮边，不再糊不再弯 */
-html.xg.xg-frost[data-skin][data-glasstone] :is(#app #rubtab,#app .sub.on > .top .iconbtn,#app .sub.on > .top .stamp,#app .sub[data-liqout] > .top .iconbtn,#app .sub[data-liqout] > .top .stamp){
+html.xg.xg-frost[data-skin][data-glasstone] :is(#app #rubtab,#app .sub.on > .top .iconbtn,#app .sub.on > .top .stamp,#app .sub:is([data-liqout],.xin-out) > .top .iconbtn,#app .sub:is([data-liqout],.xin-out) > .top .stamp){
   background:rgb(255 255 255 / .5)!important;background-image:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-color:transparent!important;
   box-shadow:inset 1px 1px 0 #fff,inset -1px -1px 0 rgb(255 255 255 / .55),inset 0 0 12px rgb(255 255 255 / .4),0 0 0 .5px rgb(0 0 0 / .06),0 6px 16px -8px rgb(30 34 40 / .2)!important}
 html.xg.xg-frost[data-skin][data-glasstone] #app #rubtab{background:rgb(255 255 255 / .42)!important}
@@ -714,7 +714,7 @@ html.xg.xg-frost[data-skin][data-glasstone] #composer :is(textarea,.cin,.cbox){b
 html.xg.xg-frost[data-skin][data-glasstone] :is(#app .xin-card,#app .popmenu,#app .toolcard){background:rgb(255 255 255 / .5)!important;-webkit-backdrop-filter:blur(18px) saturate(1.04) brightness(1.05)!important;backdrop-filter:blur(18px) saturate(1.04) brightness(1.05) var(--glass-lens,)!important;border-color:transparent!important;
   box-shadow:inset 1px 1px 0 rgb(255 255 255 / .95),inset -1px -1px 0 rgb(255 255 255 / .4),inset 0 0 0 .5px rgb(255 255 255 / .5),0 0 0 .5px rgb(0 0 0 / .06),0 20px 50px -18px rgb(30 34 40 / .28)!important}
 /* 整页的层 */
-html.xg.xg-frost[data-skin][data-glasstone] :is(#app .sub.on,#app .sub[data-liqout]){background:rgb(246 247 249 / .58)!important;-webkit-backdrop-filter:blur(30px) saturate(1.04)!important;backdrop-filter:blur(30px) saturate(1.04)!important;box-shadow:none!important}
+html.xg.xg-frost[data-skin][data-glasstone] :is(#app .sub.on,#app .sub:is([data-liqout],.xin-out)){background:rgb(246 247 249 / .58)!important;-webkit-backdrop-filter:blur(30px) saturate(1.04)!important;backdrop-filter:blur(30px) saturate(1.04)!important;box-shadow:none!important}
 html.xg.xg-frost[data-skin][data-glasstone] :is(#app .drawer,#app .sheet){background:rgb(246 247 249 / .62)!important;-webkit-backdrop-filter:blur(30px) saturate(1.04)!important;backdrop-filter:blur(30px) saturate(1.04)!important;box-shadow:inset 1px 1px 0 rgb(255 255 255 / .9),0 0 0 .5px rgb(0 0 0 / .06),0 24px 60px -24px rgb(0 0 0 / .25)!important}
 html.xg .xin-fscrim{background:rgb(40 44 52 / .1)}
 /* 手机上 WebGL 画了的那几块：背后已经画好了，自己不再糊 */
@@ -727,7 +727,7 @@ html.xg[data-xgrf] .xg-rfs{-webkit-backdrop-filter:none!important;backdrop-filte
    底色 0（字要读不清时才按 4.5:1 补一点）、背后只糊 1.5px、饱和 1.8、提亮 1.06；左上亮边 + 一圈很薄的斜面；边缘把后面的东西弯进来、红蓝分开。
    消息、主页卡片、顶上按钮、底栏、输入框、浮卡、菜单、二级页顶上的返回和标题，都是这一种。
    二级页、三杠、底下弹出来的单子不再糊住后面：它们自己就是一层壁纸（同一张壁纸，对齐着），上面的东西照样是玻璃。 */
-html.xg.xg-clear[data-skin][data-glasstone] :is(#app .msg:not(.papernote):not(.vnmsg):not(.sticker),#app .page [data-glass]:not([data-nogl]),#app > .top .iconbtn,#app > .top .me,#app nav.tabbar,#composer,#app .vn-cap,#app .vn-bead,body .xv-fab,#app .sub.on > .top .iconbtn,#app .sub.on > .top .stamp,#app .sub[data-liqout] > .top .iconbtn,#app .sub[data-liqout] > .top .stamp,#app .xin-card,#app .popmenu,#app .xin-search){
+html.xg.xg-clear[data-skin][data-glasstone] :is(#app .msg:not(.papernote):not(.vnmsg):not(.sticker),#app .page [data-glass]:not([data-nogl]),#app > .top .iconbtn,#app > .top .me,#app nav.tabbar,#composer,#app .vn-cap,#app .vn-bead,body .xv-fab,#app .sub.on > .top .iconbtn,#app .sub.on > .top .stamp,#app .sub:is([data-liqout],.xin-out) > .top .iconbtn,#app .sub:is([data-liqout],.xin-out) > .top .stamp,#app .xin-card,#app .popmenu,#app .xin-search){
   --gw-a:min(.9,max(var(--floor,0),calc(var(--gw-t0,0) + var(--gwx-tint,0) + var(--gw-t1,.03) * var(--density,.3))));
   background:rgb(255 255 255 / var(--gw-a))!important;background-image:none!important;border-color:transparent!important;isolation:isolate;color:var(--ink);
   -webkit-backdrop-filter:blur(var(--gw-blur,var(--gwx-blur,.5px))) saturate(1.04) brightness(var(--gwx-bri,1.06))!important;
@@ -752,7 +752,7 @@ html.xg.xg-clear[data-skin][data-glasstone] :is(#app #rubtab){background:rgb(255
 html.xg.xg-clear #app .tabbar .leaf svg{fill:var(--ink)}
 html.xg.xg-clear[data-skin][data-glasstone] #composer :is(textarea,.cin,.cbox){background:none!important;box-shadow:none!important}
 /* 二级页、三杠、底下的单子：自己是一层对齐着的壁纸，不糊 */
-html.xg.xg-clear[data-skin][data-glasstone] :is(#app .sub.on,#app .sub[data-liqout]){
+html.xg.xg-clear[data-skin][data-glasstone] :is(#app .sub.on,#app .sub:is([data-liqout],.xin-out)){
   background:var(--xg-bg) var(--xg-wall-css,url(glass-wall.jpg)) no-repeat!important;background-size:var(--xg-ws,cover)!important;background-position:var(--xg-wx,50%) var(--xg-wy,50%)!important;
   -webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}
 /* 三杠、底下弹出来的单子（换个脑子、表情……）：是玻璃，透出去；后面那页退成一层浅灰，单子上的字才不打架 */
@@ -851,3 +851,5 @@ html.xin[data-skin="liquid"] #app #rubtab{border-radius:12px!important}
 /* (1129 晚) 滑杆拇指 margin-top -12 → -14：几何上居中，可叶柄把叶子的重心往下拽，看着低 3px（她：「枫叶有点靠下了，能不能视觉上在滑杆中间」）。提 2px，叶身落在线上，后面那圈圆只高不到 1px */
 /* (1129 晚) 漂浮物那一行底下的发热提醒 */
 html.xin .xs-floatnote{font-size:12px;line-height:1.5;color:var(--sub);padding:6px 2px 2px 42px}
+/* (1129 · 11-30) 关页过场变纸色：她原来那层给正在关的页挂 data-liqout 只续 0.32 秒，新家缩回卡片要 0.42 秒，模拟器录屏第 0.33 秒那一帧整块变纸色。
+   上面所有 .sub[data-liqout] 都改成 .sub:is([data-liqout],.xin-out)——xin-out 是新家关页一开始挂、动画走完才摘，整段都有玻璃 */
