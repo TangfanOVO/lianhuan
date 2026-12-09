@@ -1125,6 +1125,8 @@ h3{font-size:15.5px;font-weight:600;margin:0 0 3px;line-height:1.45}
 .crab.dragging{cursor:grabbing;transition:none;transform:scale(1.08)}
 .crab{touch-action:none}          
 .crab img{width:100%;height:100%;display:block;pointer-events:none}
+.crab{pointer-events:none}
+.crab::before{content:'';position:absolute;left:21%;right:21%;top:29%;bottom:6%;pointer-events:auto}
 
 
 #app:not(:has(> .body > #p-chat.on)) > .crab{top:calc(env(safe-area-inset-top,0px) + 106px);bottom:auto}
