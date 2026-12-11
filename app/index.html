@@ -1753,6 +1753,7 @@ h3{font-size:15.5px;font-weight:600;margin:0 0 3px;line-height:1.45}
 .dit.fold.open::after{opacity:0}
 .dit .pic{margin-top:9px;border-radius:11px;overflow:hidden;background:var(--card2)}
 .dit .pic img{display:block;width:100%;height:auto}
+.dit .pic video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000}
 .dit .cmts{margin-top:9px;padding-top:8px;border-top:1px solid var(--line);
   display:flex;flex-direction:column;gap:5px}
 .dit .cmt{font-size:12px;line-height:1.65;color:var(--sub)}
@@ -8967,7 +8968,9 @@ const W = (function(){
         t    : String(x.t || '').slice(6),
         name : mine ? '他' : (x.author || '你'),
         text : x.content || '',
-        extra: (x.image ? '<div class="pic"><img src="' + W.esc(W.imgUrl(x.image)) + '" alt="" loading="lazy"></div>' : '')
+        extra: (x.image ? '<div class="pic">' + (/\.(mp4|m4v|mov|webm)(?:[?#]|$)/i.test(x.image)
+                 ? '<video src="' + W.esc(W.imgUrl(x.image)) + '" preload="none" controls playsinline></video>'
+                 : '<img src="' + W.esc(W.imgUrl(x.image)) + '" alt="" loading="lazy">') + '</div>' : '')
              + (cm ? '<div class="cmts">' + cm + '</div>' : '')
              /* 每条底下留一个「回一句」——0805 报的不能回复，就是这儿没入口 */
              + (x.id ? '<div class="rep"><button data-reply="' + W.esc(x.id) + '">回一句</button></div>' : ''),
