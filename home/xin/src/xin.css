@@ -24,6 +24,7 @@ html.x-page .sub.xin-out{transform:none}
 html.x-drop .xin-drop,.xv-p .xin-drop{position:relative;isolation:isolate}
 html.x-drop .xin-drop::before,.xv-p .xin-drop::before{content:"";position:absolute;left:0;top:var(--dt,0);height:var(--dh,0);width:var(--dw,0);transform:translateX(var(--dx,0)) scaleY(var(--dy,1));border-radius:999px;background:var(--xin-dropbg);z-index:0;pointer-events:none;box-shadow:0 4px 12px rgba(40,25,15,.12),inset 0 .6px 0 rgba(255,255,255,.6);-webkit-backdrop-filter:blur(8px) saturate(1.6);backdrop-filter:blur(8px) saturate(1.6)}
 html.x-drop .xin-drop > *,.xv-p .xin-drop > *{position:relative;z-index:1}
+html.x-drop .sub .xin-drop{z-index:2}
 html.x-drop .xin-drop.xin-drop > button,html.x-drop .xin-drop.xin-drop > button.on,.xv-p .xin-drop.xin-drop > button,.xv-p .xin-drop.xin-drop > button.on{border-color:transparent!important;background:transparent!important;background-image:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html.x-drop .xin-drop.xin-drop > button.on,.xv-p .xin-drop.xin-drop > button.on{color:var(--xa)!important;font-weight:600}
 html.x-drop .xin-drop.xin-drop[data-xd] > button.on,.xv-p .xin-drop.xin-drop[data-xd] > button.on{color:var(--xin-dropfg)!important}
