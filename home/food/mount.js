@@ -1241,7 +1241,17 @@
   function pick(box, v) { [].forEach.call($(box).querySelectorAll('[data-v]'), function (c) { c.classList.toggle('on', c.dataset.v === v); c.setAttribute('aria-pressed', c.dataset.v === v); }); }
   function picked(box) { var c = $(box).querySelector('[data-v].on'); return c ? c.dataset.v : ''; }
   function fill(id, arr) { $(id).innerHTML = arr.filter(Boolean).filter(function (v, i, a) { return a.indexOf(v) === i; }).map(function (v) { return '<option value="' + esc(v) + '">'; }).join(''); }
-  function shopByName(n) { if (!D || !n) return null; n = low(n); return D.shops.filter(function (s) { return low(s.name) === n; })[0] || null; }
+  function shopKey(n) {   
+    var s = String(n || '').trim().replace(/^\s*[^|｜·•()（）]{1,8}[|｜]\s*/, '').split(/\s*[·•]\s*/)[0];
+    return low(s.replace(/[（(][^）)]*[）)]/g, '').replace(/\s+/g, '')) || low(String(n || '').trim());
+  }
+  function shopByName(n) {
+    if (!D || !n) return null;
+    var k = low(n), hit = D.shops.filter(function (s) { return low(s.name) === k; })[0];
+    if (hit) return hit;
+    k = shopKey(n);   
+    return D.shops.filter(function (s) { return shopKey(s.name) === k; })[0] || null;
+  }
   function setCur(cur) { $('fnCur').value = CUR[cur] ? cur : 'CNY'; }
   function dishRow() {
     var d = document.createElement('div');
