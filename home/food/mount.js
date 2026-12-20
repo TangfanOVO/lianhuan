@@ -431,7 +431,7 @@
   function badList(c) {
     var out = [];
     D.shops.forEach(function (s) {
-      if (black(s) && shopInCity(s, c)) out.push({ shop: s, name: s.name, why: s.note || '整家拉黑', tag: '拉黑', date: (mealsOfShop(s)[0] || {}).eaten_on || '' });
+      if (black(s) && shopInCity(s, c)) out.push({ shop: s, name: s.name, why: s.note || '整家拉黑', tag: '拉黑', date: (mealsOfShop(s)[0] || {}).eaten_on || String(s.verdict_at || '').slice(0, 10) });
     });
     D.dishes.forEach(function (d) {
       var s = X.shop[d.shop_id], st = stat(X.byDish[d.id] || []);
@@ -743,7 +743,7 @@
   }
   function shopRow(i) {
     var s = i.s, areas = (X.branchesOf[s.id] || []).map(function (b) { return b.area; }).filter(Boolean).filter(function (v, k, a) { return a.indexOf(v) === k; });
-    var meta = [s.cuisine, areas.join('、'), i.ms.length ? short(i.ms[0].eaten_on) + (i.ms.length > 1 ? ' · 来过 ' + i.ms.length + ' 次' : '') : ''].filter(Boolean).map(esc).join(' · ');   
+    var meta = [s.cuisine, areas.join('、'), i.ms.length ? short(i.ms[0].eaten_on) + (i.ms.length > 1 ? ' · 来过 ' + i.ms.length + ' 次' : '') : mealsOfShop(s).length ? '' : '没吃过'].filter(Boolean).map(esc).join(' · ');   
     var badline = i.bad.length ? '<span class="s"><b class="fd-vw bad">踩雷</b> ' + i.bad.map(function (x) { return esc(x.d.name); }).join('、') + '</span>' : '';
     return '<button class="fd-row" data-shop="' + s.id + '"><span class="fd-main"><span class="t">' + esc(s.name) + '</span>' +
       (meta ? '<span class="s">' + meta + '</span>' : '') + badline + '</span>' +
@@ -859,14 +859,14 @@
     $('fdshopname').textContent = shopEdit ? '改这家店' : s.name;   
     setTimeout(shopTitle, 0);
     $('fdagain').className = (black(s) ? 'fd-btn' : 'fd-primary') + ' fd-wide';
-    $('fdagain').textContent = black(s) ? '又吃了一次，记一笔' : '在这家再记一顿';
+    $('fdagain').textContent = mealsOfShop(s).length ? (black(s) ? '又吃了一次，记一笔' : '在这家再记一顿') : (black(s) ? '还是吃了，记一笔' : '在这家记一顿');
     $('fdshopedit').textContent = shopEdit ? '完成' : '编辑';
     $('fdshopdock').hidden = shopEdit;
     var i = shopInfo(s, ''), brs = X.branchesOf[s.id] || [], h;
     if (!shopEdit) {
       var where = brs.map(function (b) { return [b.city, b.area].filter(Boolean).join(' '); }).filter(function (v, k, a) { return v && a.indexOf(v) === k; }).join('、');
       h = (black(s) ? '<div class="fd-banner"><p><b>整家拉黑了。</b>下回别点它，我也会替你挡着。</p></div>' : '') +
-        '<div class="fd-head"><h2>' + esc(s.name) + '</h2><p>' + [s.cuisine, where, i.ms.length ? '来过 ' + i.ms.length + ' 次' : '', rec(s) ? '认准这家' : ''].filter(Boolean).map(esc).join(' · ') + '</p>' +
+        '<div class="fd-head"><h2>' + esc(s.name) + '</h2><p>' + [s.cuisine, where, i.ms.length ? '来过 ' + i.ms.length + ' 次' : '没吃过', rec(s) ? '认准这家' : ''].filter(Boolean).map(esc).join(' · ') + '</p>' +
         (s.note ? '<p class="fd-note">' + esc(s.note) + '</p>' : '') + '</div>';
       if (i.ds.length) {
         h += '<section class="fd-sec"><div class="fd-sh"><h2>点过的菜</h2></div><div class="fd-list">' + i.ds.sort(function (a, b) { return a.st.date < b.st.date ? 1 : a.st.date > b.st.date ? -1 : b.st.n - a.st.n; }).map(function (x) {
