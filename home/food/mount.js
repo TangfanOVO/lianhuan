@@ -275,7 +275,7 @@
     page = sub('foodpage');
     page.innerHTML = top('foodpage', TITLE, { noBack: SOLO, spacer: SOLO, right: '<button class="iconbtn fd-topbtn" id="fdtopdone" data-tedit style="visibility:hidden" tabindex="-1" aria-hidden="true">完成</button>' }) +    
       '<div class="fd-segbar"><div class="fd-seg">' +
-      '<button data-v="today">今天</button><button data-v="shops">店</button><button data-v="taste">口味</button></div></div>' +
+      '<button data-v="today">时间线</button><button data-v="shops">店</button><button data-v="taste">口味</button></div></div>' +   
       '<div class="subwrap"><div id="fdmain"><p class="fd-empty">翻一下…</p></div><div class="fd-live" id="fdlive" aria-live="polite"></div></div>' +
       '<div class="fd-dock" id="fddock"><label class="fd-search">' + svg('search') +
       '<input id="fdq" type="search" placeholder="找店、找菜" autocomplete="off" enterkeyhint="search">' +
@@ -338,10 +338,10 @@
   var D = null, X = null;
   var view = 'today', scope = null, shopFilter = 'all', q = '', tasteEdit = false, tasteOpen = {}, openedNow = 0, tasteMore = {}, addKind = '';   
   var diceMode = 'dish', diceBy = { dish: null, way: null }, rolling = false, autoRolled = false, shownDice = '', onlyCuisine = '';   
-  var banner = null, histLimit = 30, shopId = 0, shopEdit = false, mealId = 0, mealEdit = false;
+  var banner = null, histLimit = 30, tlDays = 14, shopId = 0, shopEdit = false, mealId = 0, mealEdit = false;
 
   function index(d) {
-    var x = { shop: {}, branch: {}, meal: {}, dish: {}, byMeal: {}, byDish: {}, byBranch: {}, branchesOf: {}, dishesOf: {} };
+    var x = { shop: {}, branch: {}, meal: {}, dish: {}, byMeal: {}, byDish: {}, byBranch: {}, branchesOf: {}, dishesOf: {}, say: {} };
     d.shops.forEach(function (s) { x.shop[s.id] = s; x.branchesOf[s.id] = []; x.dishesOf[s.id] = []; });
     d.branches.forEach(function (b) { x.branch[b.id] = b; (x.branchesOf[b.shop_id] = x.branchesOf[b.shop_id] || []).push(b); x.byBranch[b.id] = []; });
     d.meals.forEach(function (m) { x.meal[m.id] = m; x.byMeal[m.id] = []; if (m.branch_id && x.byBranch[m.branch_id]) x.byBranch[m.branch_id].push(m); });
@@ -352,6 +352,17 @@
   }
   function here() { return (D && D.here) || { city: '', today: new Date().toISOString().slice(0, 10) }; }
   function curCity() { return scope === null ? (here().city || '') : scope; }   
+  
+
+  var NZ = /新西兰|克赖斯特彻奇|皇后镇|瓦纳卡|特卡波|奥克兰|惠灵顿|但尼丁|christchurch|queenstown|wanaka|tekapo|auckland|wellington|dunedin/i;
+  function isRegion(c) { return c === '国内'; }
+  function inC(city, c) { return !c || (isRegion(c) ? !!city && /[\u4e00-\u9fff]/.test(city) && !AU.test(city) && !NZ.test(city) : city === c); }
+  function realCity() {   
+    var hc = here().city || '';
+    if (!isRegion(hc)) return hc;
+    var m = D.meals.filter(function (x) { return x.city && !isRegion(x.city) && inC(x.city, hc); }).sort(function (a, b) { return mealKey(a) < mealKey(b) ? 1 : -1; })[0];
+    return m ? m.city : '';
+  }
   function shopOfMeal(m) { var b = m.branch_id && X.branch[m.branch_id]; return b ? X.shop[b.shop_id] : null; }
   function mealKey(m) { return m.eaten_on + '|' + (SLOTS.indexOf(m.slot) < 0 ? 9 : SLOTS.indexOf(m.slot)) + '|' + ('00000000' + m.id).slice(-8); }
   function dishName(l) { return l.dish_id ? (X.dish[l.dish_id] || {}).name : l.name; }
@@ -382,33 +393,54 @@
     D.meals.forEach(function (m) { if (m.city) cs[m.city] = (cs[m.city] || 0) + 1; });
     D.branches.forEach(function (b) { if (b.city && !cs[b.city]) cs[b.city] = 0; });
     var hc = here().city;
-    return Object.keys(cs).sort(function (a, b) { return (b === hc) - (a === hc) || cs[b] - cs[a]; }).map(function (c) { return { city: c, n: cs[c] }; });
+    return Object.keys(cs).sort(function (a, b) { return (hc ? inC(b, hc) - inC(a, hc) : 0) || cs[b] - cs[a]; }).map(function (c) { return { city: c, n: cs[c] }; });
   }
-  function shopInCity(s, c) { return !c || (X.branchesOf[s.id] || []).some(function (b) { return b.city === c; }); }
+  function shopInCity(s, c) { return !c || (X.branchesOf[s.id] || []).some(function (b) { return inC(b.city, c); }); }
   function mealsOfShop(s) {
     var ms = [];
     (X.branchesOf[s.id] || []).forEach(function (b) { ms = ms.concat(X.byBranch[b.id] || []); });
     return ms.sort(function (a, b) { return mealKey(a) < mealKey(b) ? 1 : -1; });
   }
   function shopInfo(s, c) {
-    var ms = mealsOfShop(s).filter(function (m) { return !c || m.city === c; });
+    var ms = mealsOfShop(s).filter(function (m) { return inC(m.city, c); });
     var ds = (X.dishesOf[s.id] || []).map(function (d) { return { d: d, st: stat(X.byDish[d.id] || []) }; });
     return { ms: ms, ds: ds, bad: ds.filter(function (x) { return x.st.last === 'bad'; }), good: ds.filter(function (x) { return x.st.last === 'good'; }) };
   }
+  
+
+  function mealSay(m) {   
+    if (m.verdict) return m.verdict;
+    var g = 0, b = 0, n = 0;
+    (X.byMeal[m.id] || []).forEach(function (l) { if (l.verdict) { n++; if (l.verdict === 'good') g++; else if (l.verdict === 'bad') b++; } });
+    return g ? 'good' : b ? 'bad' : n ? 'meh' : null;
+  }
+  function shopSay(s) {
+    if (!s) return { v: null, auto: false };
+    if (X.say[s.id]) return X.say[s.id];
+    var pin = s.verdict || '', at = s.verdict_at || '~', ms = mealsOfShop(s), r = { v: pin || null, auto: false };
+    for (var i = 0; i < ms.length; i++) {
+      var v = mealSay(ms[i]);
+      if (!v || (pin && !(String(ms[i].created_at || '') > at))) continue;
+      r = { v: v, auto: true }; break;
+    }
+    return (X.say[s.id] = r);
+  }
+  function rec(s) { return shopSay(s).v === 'good'; }                          
+  function black(s) { var r = shopSay(s); return r.v === 'bad' && !r.auto; }   
    
   function badList(c) {
     var out = [];
     D.shops.forEach(function (s) {
-      if (s.verdict === 'bad' && shopInCity(s, c)) out.push({ shop: s, name: s.name, why: s.note || '整家拉黑', tag: '拉黑', date: (mealsOfShop(s)[0] || {}).eaten_on || '' });
+      if (black(s) && shopInCity(s, c)) out.push({ shop: s, name: s.name, why: s.note || '整家拉黑', tag: '拉黑', date: (mealsOfShop(s)[0] || {}).eaten_on || '' });
     });
     D.dishes.forEach(function (d) {
       var s = X.shop[d.shop_id], st = stat(X.byDish[d.id] || []);
-      if (st.last === 'bad' && !(s && s.verdict === 'bad') && (!c || st.cities[c])) out.push({ shop: s, name: d.name + (s ? ' · ' + s.name : ''), why: [wave(st), st.note].filter(Boolean).join(' · '), tag: '踩雷', date: st.date });
+      if (st.last === 'bad' && !(s && black(s)) && (!c || Object.keys(st.cities).some(function (x) { return inC(x, c); }))) out.push({ shop: s, name: d.name + (s ? ' · ' + s.name : ''), why: [wave(st), st.note].filter(Boolean).join(' · '), tag: '踩雷', date: st.date });
     });
     var seen = {};   
     D.meals.slice().sort(function (a, b) { return mealKey(a) < mealKey(b) ? 1 : -1; }).forEach(function (m) {
       var s = shopOfMeal(m);
-      if (m.verdict !== 'bad' || !s || s.verdict === 'bad' || seen[s.id] || (c && m.city !== c)) return;
+      if (m.verdict !== 'bad' || !s || black(s) || seen[s.id] || !inC(m.city, c)) return;
       if ((X.byMeal[m.id] || []).some(function (l) { return l.verdict === 'bad'; })) return;
       seen[s.id] = 1;
       out.push({ shop: s, name: s.name + ' · 这顿整体', why: m.note || short(m.eaten_on) + ' 那顿', tag: '踩雷', date: m.eaten_on });
@@ -566,7 +598,7 @@
     $('fdaddgo').textContent = addKind ? '加到' + TK[addKind] : '先选一档';
     $('fdaddgo').disabled = !addKind;
     if (anim && did) stamp(box);
-    if (did && view === 'today' && !q && !autoRolled && !diceBy.dish) { autoRolled = true; rollDice(true); }   
+    if (did && view === 'taste' && !tasteEdit && !q && !autoRolled && !diceBy.dish) { autoRolled = true; rollDice(true); }   
     if (did && openedNow) {   
       var ob = box.querySelector('[data-topen="' + openedNow + '"]'), te = ob && ob.closest('.fd-trow').nextElementSibling, sw = swOf(page);
       openedNow = 0;
@@ -604,27 +636,30 @@
     return '<button class="fd-row" data-shop="' + (b.shop ? b.shop.id : '') + '"><span class="fd-main"><span class="t">' + esc(b.name) + '</span>' +
       (b.why ? '<span class="s">' + esc(b.why) + '</span>' : '') + '</span><span class="fd-tag bad">' + b.tag + '</span><svg class="fd-chev" viewBox="0 0 24 24" aria-hidden="true">' + IC.chev + '</svg></button>';
   }
-  function drawToday() {
+  function drawToday() {   
+
     var t = here().today, h = '';
     if (banner && banner.shopId && !X.shop[banner.shopId]) banner = null;   
     if (banner) {
       h += '<div class="fd-banner"><p>记下了。<b>' + esc(banner.names.join('、')) + '</b> 放进别点了，下回替你挡。</p><div class="fd-acts">' +
-        (banner.shopId && X.shop[banner.shopId] && X.shop[banner.shopId].verdict !== 'bad' ? '<button class="fd-btn" data-bnblack="' + banner.shopId + '">这家整家拉黑</button>' : '') +
+        (banner.shopId && X.shop[banner.shopId] && !black(X.shop[banner.shopId]) ? '<button class="fd-btn" data-bnblack="' + banner.shopId + '">这家整家拉黑</button>' : '') +
         '<button class="fd-btn" data-bnok>好</button></div></div>';
     }
-    var todays = D.meals.filter(function (m) { return m.eaten_on >= t; }).sort(function (a, b) { return mealKey(a) < mealKey(b) ? -1 : 1; });
+    var by = {}, days = [t];
+    by[t] = [];
+    D.meals.slice().sort(function (a, b) { return mealKey(a) < mealKey(b) ? 1 : -1; }).forEach(function (m) {
+      var d = m.eaten_on >= t ? t : m.eaten_on;
+      if (!by[d]) { by[d] = []; days.push(d); }
+      by[d].push(m);
+    });
     var wk = D.meals.filter(function (m) { var dd = (new Date(t) - new Date(m.eaten_on)) / 864e5; return dd < 7 && m.slot !== '纯记录'; }).length;
-    h += '<section class="fd-sec"><div class="fd-sh"><h2>' + dayName(t) + '</h2>' +
-      (wk ? '<span class="meta fd-right">近 7 天 ' + wk + ' 顿</span>' : '') + '</div>' +
-      (todays.length ? '<div class="fd-list">' + todays.map(mealRow).join('') + '</div>' : '<p class="fd-empty">今天还没记。</p>') +
-      (D.meals.some(function (m) { return m.eaten_on !== t; }) ? '<button class="fd-link" data-fgo="hist">更早 ›</button>' : '') + '</section>';
-    var c = curCity(), bl = badList(c);    
-    h += '<section class="fd-sec" data-sec="bie"><div class="fd-sh"><h2>别点</h2>' + cityBtn() + (bl.length ? '<button class="fd-link fd-right" data-fgo="badall">全部 ›</button>' : '') + '</div>' +
-      (bl.length ? '<div class="fd-list">' + bl.slice(0, 3).map(badRow).join('') + '</div>' : '<p class="fd-empty">' + (c ? esc(c) : '') + '还没踩过雷。吃到难吃的记一笔，下回替你挡。</p>') + '</section>';
-    h += '<section class="fd-sec"><div class="fd-sh"><h2>这顿吃什么</h2><div class="fd-seg sm fd-right">' +
-      [['dish', '一道菜'], ['way', '一个方向']].map(function (p) { return '<button class="' + (diceMode === p[0] ? 'on' : '') + '" data-dm="' + p[0] + '" aria-pressed="' + (diceMode === p[0]) + '">' + p[1] + '</button>'; }).join('') +
-      '</div></div>' + diceCard() + '</section>';
-    h += '<section class="fd-sec"><div class="fd-sh"><h2>我的忌口</h2><button class="fd-link fd-right" data-fgo="taste">全部口味 ›</button></div>' + tasteCloud(6, ['never', 'hate']) + '</section>';
+    days.slice(0, tlDays).forEach(function (d, k) {
+      var ms = by[d].slice().reverse();   
+      h += '<section class="fd-sec"><div class="fd-sh"><h2' + (k ? ' style="font-size:16px"' : '') + '>' + dayName(d, t) + '</h2>' +
+        (!k && wk ? '<span class="meta fd-right">近 7 天 ' + wk + ' 顿</span>' : '') + '</div>' +
+        (ms.length ? '<div class="fd-list">' + ms.map(mealRow).join('') + '</div>' : '<p class="fd-empty">今天还没记。</p>') + '</section>';
+    });
+    if (days.length > tlDays) h += '<button class="fd-link" data-tlmore>还有 ' + (days.length - tlDays) + ' 天 ›</button>';
     return h;
   }
   function diceCard() {
@@ -686,46 +721,49 @@
       [['all', '全部'], ['good', '认准'], ['bad', '别点']].map(function (p) { return '<button class="chip' + (shopFilter === p[0] ? ' on' : '') + '" data-sf="' + p[0] + '">' + p[1] + '</button>'; }).join('') +
       '</div>' + '<span class="fd-right">' + cityBtn() + '</span></div>';
     var list = D.shops.filter(function (s) { return shopInCity(s, c); }).map(function (s) { var i = shopInfo(s, c); i.s = s; return i; }).filter(function (i) {
-      return shopFilter === 'all' || (shopFilter === 'good' ? i.s.verdict === 'good' : (i.s.verdict === 'bad' || i.bad.length || i.ms.some(function (m) { return m.verdict === 'bad'; })));
-    }).sort(function (a, b) { return (shopFilter === 'all' ? (a.s.verdict === 'bad') - (b.s.verdict === 'bad') : 0) || b.ms.length - a.ms.length || ((b.ms[0] || {}).eaten_on > (a.ms[0] || {}).eaten_on ? 1 : -1); });
+      return shopFilter === 'all' || (shopFilter === 'good' ? rec(i.s) : (black(i.s) || i.bad.length || i.ms.some(function (m) { return m.verdict === 'bad'; })));
+    }).sort(function (a, b) {   
+      var ka = a.ms[0] ? mealKey(a.ms[0]) : '', kb = b.ms[0] ? mealKey(b.ms[0]) : '';
+      return ka < kb ? 1 : ka > kb ? -1 : b.ms.length - a.ms.length;
+    });
     if (!list.length) {
       return h + '<p class="fd-empty">' + (shopFilter === 'bad' ? '这里还没有拉黑的店、踩过的雷。' : shopFilter === 'good' ? '还没认准哪家。去一家店的页面，点「编辑」就能认准它。' : '还没记过店。点「记一笔」，吃过的店就会出现在这儿。') + '</p>';
     }
     var groups = {}, order = [];
     list.forEach(function (i) {
-      var keys = c ? [c] : (X.branchesOf[i.s.id] || []).map(function (b) { return b.city; }).filter(function (v, k, a) { return a.indexOf(v) === k; });
+      var keys = c && !isRegion(c) ? [c] : (X.branchesOf[i.s.id] || []).map(function (b) { return b.city; }).filter(function (v, k, a) { return inC(v, c) && a.indexOf(v) === k; });
       if (!keys.length) keys = ['没写在哪'];
       keys.forEach(function (k) { if (!groups[k]) { groups[k] = []; order.push(k); } groups[k].push(i); });
     });
     order.forEach(function (g) {
-      if (!c) h += '<div class="fd-gh">' + esc(g) + '</div>';
+      if (!c || isRegion(c)) h += '<div class="fd-gh">' + esc(g) + '</div>';
       h += '<div class="fd-list">' + groups[g].map(shopRow).join('') + '</div>';
     });
     return h;
   }
   function shopRow(i) {
     var s = i.s, areas = (X.branchesOf[s.id] || []).map(function (b) { return b.area; }).filter(Boolean).filter(function (v, k, a) { return a.indexOf(v) === k; });
-    var meta = [s.cuisine, areas.join('、'), i.ms.length ? '来过 ' + i.ms.length + ' 次' : ''].filter(Boolean).map(esc).join(' · ');
+    var meta = [s.cuisine, areas.join('、'), i.ms.length ? short(i.ms[0].eaten_on) + (i.ms.length > 1 ? ' · 来过 ' + i.ms.length + ' 次' : '') : ''].filter(Boolean).map(esc).join(' · ');   
     var badline = i.bad.length ? '<span class="s"><b class="fd-vw bad">踩雷</b> ' + i.bad.map(function (x) { return esc(x.d.name); }).join('、') + '</span>' : '';
     return '<button class="fd-row" data-shop="' + s.id + '"><span class="fd-main"><span class="t">' + esc(s.name) + '</span>' +
       (meta ? '<span class="s">' + meta + '</span>' : '') + badline + '</span>' +
-      (s.verdict === 'bad' ? '<span class="fd-tag bad">拉黑</span>' : s.verdict === 'good' ? '<span class="fd-tag">认准</span>' : '') +
+      (black(s) ? '<span class="fd-tag bad">拉黑</span>' : rec(s) ? '<span class="fd-tag">认准</span>' : '') +
       '<svg class="fd-chev" viewBox="0 0 24 24" aria-hidden="true">' + IC.chev + '</svg></button>';
   }
 
   
   function drawTaste() {
     if (!tasteEdit) {
-      var h = '<section class="fd-sec"><div class="fd-sh"><h2>我的口味</h2><button class="iconbtn fd-topbtn fd-right" data-tedit>编辑</button></div>' + tasteCloud(12) + '</section>';
-      var often = oftenItems();
-      if (often.length) {
-        h += '<section class="fd-sec"><div class="fd-sh"><h2>常点的</h2><span class="meta">点过两次以上</span></div><div class="fd-list">' + often.map(function (x) {
-          var tag = x.shop ? 'button' : 'div';
-          return '<' + tag + ' class="fd-row"' + (x.shop ? ' data-shop="' + x.shop.id + '"' : '') + '><span class="fd-main"><span class="t">' + esc(x.name) + '</span>' +
-            '<span class="s">' + esc((x.shop ? x.shop.name : x.where) + ' · ' + x.st.n + ' 次' + (x.st.date ? ' · 最近 ' + short(x.st.date) : '')) + '</span></span>' +
-            (x.shop ? '<svg class="fd-chev" viewBox="0 0 24 24" aria-hidden="true">' + IC.chev + '</svg>' : '') + '</' + tag + '>';
-        }).join('') + '</div></section>';
-      }
+      var h = '<section class="fd-sec"><div class="fd-sh"><h2>这顿吃什么</h2><div class="fd-seg sm fd-right">' +   
+        [['dish', '一道菜'], ['way', '一个方向']].map(function (p) { return '<button class="' + (diceMode === p[0] ? 'on' : '') + '" data-dm="' + p[0] + '" aria-pressed="' + (diceMode === p[0]) + '">' + p[1] + '</button>'; }).join('') +
+        '</div></div>' + diceCard() + '</section>';
+      h += '<section class="fd-sec"><div class="fd-sh"><h2>我的口味</h2><button class="iconbtn fd-topbtn fd-right" data-tedit>编辑</button></div>' + tasteCloud(12) + '</section>';
+      [['goodx', '吃到好吃的', goodList(), ''], ['badx', '踩过的雷', badList(''), 1]].forEach(function (g) {   
+        var all = g[2], lim = tasteMore[g[0]] || all.length <= 10 ? all.length : 8;
+        if (!all.length) return;
+        h += '<section class="fd-sec"><div class="fd-sh"><h2>' + g[1] + '</h2></div><div class="fd-list">' + all.slice(0, lim).map(function (x) { return sayRow(x, g[3] ? x.tag : ''); }).join('') + '</div>' +
+          (all.length > lim ? '<button class="fd-link" data-tmore="' + g[0] + '">还有 ' + (all.length - lim) + ' 样 ›</button>' : tasteMore[g[0]] && all.length > 10 ? '<button class="fd-link" data-tmore="' + g[0] + '">收起</button>' : '') + '</section>';
+      });
       return h;
     }
     var e = '<section class="fd-sec"><div class="fd-sh"><h2>改口味</h2></div>';   
@@ -751,11 +789,23 @@
     Object.keys(by).forEach(function (k) { var ls = by[k], m = X.meal[ls[ls.length - 1].meal_id]; out.push({ name: ls[ls.length - 1].name, shop: null, where: (m && m.place) || '没挂店的', st: stat(ls) }); });
     return out;
   }
-  function oftenItems() {
-    return items().filter(function (x) { return x.st.n >= 2 && x.st.last !== 'bad' && !(x.shop && x.shop.verdict === 'bad'); })
-      .sort(function (a, b) { return b.st.n - a.st.n || (a.st.date < b.st.date ? 1 : -1); }).slice(0, 5);
+  function goodList() {    
+    var out = [], seen = {};
+    items().forEach(function (x) { if (x.st.last === 'good' && !(x.shop && black(x.shop))) out.push({ shop: x.shop, name: x.name, why: [x.shop ? x.shop.name : x.where, x.st.note].filter(Boolean).join(' · '), date: x.st.date }); });
+    D.meals.slice().sort(function (a, b) { return mealKey(a) < mealKey(b) ? 1 : -1; }).forEach(function (m) {
+      var s = shopOfMeal(m);
+      if (m.verdict !== 'good' || !s || seen[s.id] || black(s) || (X.byMeal[m.id] || []).some(function (l) { return l.verdict === 'good'; })) return;
+      seen[s.id] = 1;
+      out.push({ shop: s, name: s.name + ' · 这顿整体', why: m.note || '', date: m.eaten_on });
+    });
+    return out.sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
   }
-
+  function sayRow(x, tag) {   
+    var tg = x.shop ? 'button' : 'div';
+    return '<' + tg + ' class="fd-row"' + (x.shop ? ' data-shop="' + x.shop.id + '"' : '') + '><span class="fd-main"><span class="t">' + esc(x.name) + '</span>' +
+      '<span class="s">' + esc([short(x.date), x.why && x.why.indexOf(short(x.date)) !== 0 ? x.why : ''].filter(Boolean).join(' · ')) + '</span></span>' +
+      (tag ? '<span class="fd-tag bad">' + tag + '</span>' : '') + (x.shop ? '<svg class="fd-chev" viewBox="0 0 24 24" aria-hidden="true">' + IC.chev + '</svg>' : '') + '</' + tg + '>';
+  }
   
   function drawSearch() {
     var k = low(q), h = '';
@@ -808,18 +858,18 @@
     if (!s) { closeSub(shopP); return false; }
     $('fdshopname').textContent = shopEdit ? '改这家店' : s.name;   
     setTimeout(shopTitle, 0);
-    $('fdagain').className = (s.verdict === 'bad' ? 'fd-btn' : 'fd-primary') + ' fd-wide';
-    $('fdagain').textContent = s.verdict === 'bad' ? '又吃了一次，记一笔' : '在这家再记一顿';
+    $('fdagain').className = (black(s) ? 'fd-btn' : 'fd-primary') + ' fd-wide';
+    $('fdagain').textContent = black(s) ? '又吃了一次，记一笔' : '在这家再记一顿';
     $('fdshopedit').textContent = shopEdit ? '完成' : '编辑';
     $('fdshopdock').hidden = shopEdit;
     var i = shopInfo(s, ''), brs = X.branchesOf[s.id] || [], h;
     if (!shopEdit) {
       var where = brs.map(function (b) { return [b.city, b.area].filter(Boolean).join(' '); }).filter(function (v, k, a) { return v && a.indexOf(v) === k; }).join('、');
-      h = (s.verdict === 'bad' ? '<div class="fd-banner"><p><b>整家拉黑了。</b>下回别点它，我也会替你挡着。</p></div>' : '') +
-        '<div class="fd-head"><h2>' + esc(s.name) + '</h2><p>' + [s.cuisine, where, i.ms.length ? '来过 ' + i.ms.length + ' 次' : '', s.verdict === 'good' ? '认准这家' : ''].filter(Boolean).map(esc).join(' · ') + '</p>' +
+      h = (black(s) ? '<div class="fd-banner"><p><b>整家拉黑了。</b>下回别点它，我也会替你挡着。</p></div>' : '') +
+        '<div class="fd-head"><h2>' + esc(s.name) + '</h2><p>' + [s.cuisine, where, i.ms.length ? '来过 ' + i.ms.length + ' 次' : '', rec(s) ? '认准这家' : ''].filter(Boolean).map(esc).join(' · ') + '</p>' +
         (s.note ? '<p class="fd-note">' + esc(s.note) + '</p>' : '') + '</div>';
       if (i.ds.length) {
-        h += '<section class="fd-sec"><div class="fd-sh"><h2>点过的菜</h2></div><div class="fd-list">' + i.ds.sort(function (a, b) { return b.st.n - a.st.n; }).map(function (x) {
+        h += '<section class="fd-sec"><div class="fd-sh"><h2>点过的菜</h2></div><div class="fd-list">' + i.ds.sort(function (a, b) { return a.st.date < b.st.date ? 1 : a.st.date > b.st.date ? -1 : b.st.n - a.st.n; }).map(function (x) {
           var bits = ['吃过 ' + x.st.n + ' 次'].concat(['good', 'meh', 'bad'].filter(function (v) { return x.st[v]; }).map(function (v) { return V[v] + ' ' + x.st[v] + ' 次'; }));
           if (x.st.price != null) bits.push(money(x.st.price, curFor(Object.keys(x.st.cities)[0])));
           return '<div class="fd-row"><span class="fd-main"><span class="t">' + esc(x.d.name) + '</span><span class="s">' + esc(bits.join(' · ')) + (x.st.mixed ? '<br>时好时坏：' + x.st.trail.slice(-4).map(function (t) { return '<span class="fd-nw">' + esc(short(t[0]) + V[t[1]]) + '</span>'; }).join('、') : '')     + (x.st.note ? '<br>' + esc(x.st.note) : '') + '</span></span>' +
@@ -838,7 +888,7 @@
       }).join('') + '</div></section>';
     } else {
       h = '<h3 class="fd-fs" style="margin-top:4px">这一家</h3><div class="chips chips2" style="margin:0 0 6px;padding:0;overflow:visible">' +
-        [['good', '认准'], ['', '普通'], ['bad', '拉黑']].map(function (p) { return '<button class="chip' + ((s.verdict || '') === p[0] ? ' on' : '') + '" data-sv="' + s.id + ':' + p[0] + '">' + p[1] + '</button>'; }).join('') + '</div>' +
+        [['good', '认准'], ['', '普通'], ['bad', '拉黑']].map(function (p) { return '<button class="chip' + ((black(s) ? 'bad' : rec(s) ? 'good' : '') === p[0] ? ' on' : '') + '" data-sv="' + s.id + ':' + p[0] + '">' + p[1] + '</button>'; }).join('') + '</div>' +   
         '<h3 class="fd-fs">店名、菜系、想说的</h3>' +
         fl('店名', '<input class="fd-in" data-se="name" value="' + esc(s.name) + '">') +
         fl('菜系', '<input class="fd-in" data-se="cuisine" value="' + esc(s.cuisine || '') + '" list="fdlCuis">') +
@@ -897,6 +947,8 @@
   function renderCities() {
     var cs = cities(), c = curCity();
     var h = '<div class="fd-list"><button class="fd-row" data-city=""><span class="fd-main"><span class="t">哪座城都算</span></span>' + (c === '' ? svg('check', 'fd-check') : '') + '</button>' +
+      (isRegion(here().city) ? '<button class="fd-row" data-city="' + esc(here().city) + '"><span class="fd-main"><span class="t">' + esc(here().city) + '</span><span class="s">我现在在这儿 · ' +
+        D.meals.filter(function (m) { return inC(m.city, here().city); }).length + ' 顿</span></span>' + (c === here().city ? svg('check', 'fd-check') : '') + '</button>' : '') +
       cs.map(function (x) {
         return '<button class="fd-row" data-city="' + esc(x.city) + '"><span class="fd-main"><span class="t">' + esc(x.city) + '</span><span class="s">' + (x.city === here().city ? '我现在在这儿' + (here().spot ? ' · ' + esc(here().spot) : '') + ' · ' : '') + x.n + ' 顿</span></span>' +
           (c === x.city ? svg('check', 'fd-check') : '') + '</button>';
@@ -983,8 +1035,9 @@
     if ((b = e.target.closest('[data-newshop]'))) { openForm(null, b.dataset.newshop); return; }
     if ((b = e.target.closest('[data-newdish]'))) { openForm(null, '', b.dataset.newdish); return; }
     if ((b = e.target.closest('[data-histmore]'))) { histLimit += 30; renderHist(); return; }
+    if (e.target.closest('[data-tlmore]')) { tlDays += 14; render(false); return; }   
     if (e.target.closest('#fdshopedit')) { shopEdit = !shopEdit; renderShop(); return; }
-    if ((b = e.target.closest('[data-sv]'))) { var sv = b.dataset.sv.split(':'); edit('shop', +sv[0], { verdict: sv[1] || null }, sv[1] === 'bad' ? '拉黑了，下回替你挡' : sv[1] === 'good' ? '记住了，认准这家' : '好'); return; }
+    if ((b = e.target.closest('[data-sv]'))) { var sv = b.dataset.sv.split(':'); edit('shop', +sv[0], { verdict: sv[1] || 'meh' }, sv[1] === 'bad' ? '拉黑了，下回替你挡' : sv[1] === 'good' ? '记住了，认准这家' : '好'); return; }
     if (e.target.closest('#fdagain')) { openForm(X.shop[shopId]); return; }
     if (e.target.closest('#fdmealedit')) { mealEdit = !mealEdit; renderMeal(); return; }
     if ((b = e.target.closest('[data-ms]'))) { edit('meal', mealId, { slot: b.dataset.ms }); return; }
@@ -1201,10 +1254,10 @@
     return d;
   }
   function recentShops() {
-    var c = $('fnCity').value.trim() || here().city, seen = {}, out = [];
+    var c = $('fnCity').value.trim() || here().city, seen = {}, out = [];   
     D.meals.slice().sort(function (a, b) { return a.created_at < b.created_at ? 1 : -1; }).forEach(function (m) {
       var s = shopOfMeal(m);
-      if (s && !seen[s.id] && s.verdict !== 'bad' && (!c || m.city === c)) { seen[s.id] = 1; out.push(s); }
+      if (s && !seen[s.id] && !black(s) && inC(m.city, c)) { seen[s.id] = 1; out.push(s); }
     });
     return out.slice(0, 6);
   }
@@ -1297,7 +1350,7 @@
     pick('fnSlot', slotNow());
     pick('fnFrom', 'deliver');
     pick('fnVerdict', '');
-    $('fnCity').value = here().city || '';
+    $('fnCity').value = realCity();   
     setCur(curFor($('fnCity').value));
     if (shop) { $('fnShop').value = shop.name; var b = latestBranch(shop); if (b) useBranch(b); }
     refreshLists();
