@@ -1797,6 +1797,26 @@ h3{font-size:15.5px;font-weight:600;margin:0 0 3px;line-height:1.45}
   background:var(--card2);border-radius:11px;padding:9px 11px;color:var(--ink);
   font-family:inherit;font-size:16px;line-height:1.6;outline:none;resize:none}
 /* 每条底下那行「回一句」，和展开后的输入 */
+#spacepage .top .iconbtn.on{color:var(--maple)}
+#spacefind{flex:none;padding:0 16px}
+#spacefind[hidden],#spacefind [hidden]{display:none!important}
+.sfat[hidden]{display:none}
+#spacefind .sfbox{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:12px 13px;margin:2px 0 10px}
+#spacefind input{width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--card2);border-radius:99px;
+  min-height:44px;padding:0 15px;color:var(--ink);font-family:inherit;font-size:16px;outline:none;-webkit-appearance:none}
+#spacefind input:focus{border-color:color-mix(in srgb,var(--maple) 45%,var(--line))}
+#spacefind .sfmon{display:flex;align-items:center;justify-content:space-between;margin:-6px -6px 4px;font-size:14px;font-weight:600;color:var(--ink)}
+#spacefind .sfmon button{width:44px;height:44px;border:0;background:none;color:var(--sub);display:grid;place-items:center;cursor:pointer}
+#spacefind .sfmon button:disabled{opacity:.25;cursor:default}
+#spacefind .sfmon svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#spacefind .calgrid .heatcell{aspect-ratio:auto;height:42px;width:100%;font-family:inherit}
+#spacefind .calgrid .heatcell:not(.has):not(.void){background:none;color:var(--hint);cursor:default}
+#spacefind .sfat{display:flex;align-items:center;gap:10px;margin:0 2px 8px;font-size:12.5px;color:var(--sub)}
+#spacefind .sfat span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#spacefind .sfat button{flex:none;border:0;background:none;color:var(--maple);font:inherit;font-weight:600;min-height:44px;padding:0 4px;cursor:pointer}
+#spacemore{display:block;width:100%;min-height:52px;margin:6px 0 0;border:0;background:none;color:var(--hint);font-family:inherit;font-size:12.5px;cursor:pointer}
+#spacemore[hidden]{display:none}
+#spacemore:disabled{cursor:default}
 .dit .rep{margin-top:9px;display:flex;gap:8px;align-items:center}
 .dit .rep button{flex:none;white-space:nowrap;border:1px solid var(--line);background:transparent;
   color:var(--sub);border-radius:99px;padding:5px 13px;font-size:12px;font-family:inherit;
@@ -4210,6 +4230,17 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline-offset:1
         <svg class="i" viewBox="0 0 24 24"><path d="M5 12l14 0"/><path d="M5 12l6 6"/><path d="M5 12l6 -6"/></svg>
       </button>
       <div class="stamp">空间</div>
+      <button class="iconbtn" id="spacecalbtn" aria-label="按日子找" aria-expanded="false" aria-controls="spacecal">
+        <svg class="i" viewBox="0 0 24 24"><path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z"/><path d="M16 3v4"/><path d="M8 3v4"/><path d="M4 11h16"/></svg>
+      </button>
+      <button class="iconbtn" id="spaceqbtn" aria-label="搜关键词" aria-expanded="false" aria-controls="spaceqbox">
+        <svg class="i" viewBox="0 0 24 24"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/><path d="M21 21l-6 -6"/></svg>
+      </button>
+    </div>
+    <div id="spacefind">
+      <div class="sfbox" id="spaceqbox" hidden><input type="search" id="spaceq" enterkeyhint="search" autocomplete="off" maxlength="60" placeholder="搜空间里的字，底下的话也算" aria-label="搜关键词"></div>
+      <div class="sfbox" id="spacecal" hidden></div>
+      <div class="sfat" id="spaceat" hidden><span></span><button type="button">回到最新</button></div>
     </div>
     <div class="subwrap">
       <!-- 用户自己贴一条。发出去之后伙伴会在楼里接话（后端自动回帖）。 -->
@@ -4235,6 +4266,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline-offset:1
       <div class="chips" id="spacechips"></div>
       <p class="dhint" id="spacehint"></p>
       <div id="spacelist"><p class="lede" style="margin:8px 2px">翻一下…</p></div>
+      <button type="button" id="spacemore" hidden></button>
     </div>
   </div>
 
@@ -6990,6 +7022,8 @@ const EP = {
   health     : '/api/health_recent?days=3',
   letters    : '/api/letters',
   moments    : '/api/moments',
+  momentPage : '/api/moments/page',        /* ?limit=&after=&who=ai|me|cmt&q=&to=YYYY-MM-DD&at=id&id= → {items,more,next,n} */
+  momentDays : '/api/moments/days',        /* {days:{YYYY-MM-DD: n}} */
   momentMine : '/api/moments/mine',        /* POST {content} → 用户自己贴一条，我随后在楼里接话 */
   momentNew  : '/api/moments/new',         /* POST → 戳我发一条（后端同步跑，最长三分钟） */
   momentComment: '/api/moments/',          /* + {mid}/comment，POST {content} */
@@ -8939,24 +8973,109 @@ const W = (function(){
     '你发的'  : '你贴上去的',
     '有评论'  : '底下接过话的那些',
   };
-  let all = [], filt = '全部';
-
-  function match(x){
-    if (filt === '全部') return true;
-    if (filt === '有评论') return x.hasCmt;
-    if (filt === '他发的') return x.mine;
-    return !x.mine;
+  /* 一批一批取：头一批 10 条，快滑到底才取下一批、接在后面，前面的不重画。
+     筛选、关键词、挑日子都由后端挑，没加载到的旧条目也找得到。 */
+  const PAGE = 10, WHO = {'他发的': 'ai', '你发的': 'me', '有评论': 'cmt'};
+  const more  = document.getElementById('spacemore'),
+        box   = list.closest('.subwrap');
+  let rows = [], filt = '全部', q = '', to = '', at = '',
+      next = '', nums = {}, top0 = '', turn = 0, busy = false, first = null;
+  function ask(x){
+    const o = {limit: PAGE};
+    if (WHO[filt]) o.who = WHO[filt];
+    if (q) o.q = q;
+    if (to) o.to = to;
+    if (at) o.at = at;
+    return call('momentPage', {query: Object.assign(o, x || {}), fallback: null, timeout: 15000});
   }
-  function paint(){
-    const n = {'他发的': 0, '你发的': 0, '有评论': 0};
-    all.forEach(x => { n[x.mine ? '他发的' : '你发的']++; if (x.hasCmt) n['有评论']++; });
-    W.chips(chips, hint, TABS.map(t => [t, t === '全部' ? all.length : n[t]]), filt, HINT);
-    W.draw(list, all.filter(match), '这一档还空着。');
+  function foot(t){
+    more.hidden = !rows.length;
+    more.disabled = !next && !t;
+    more.textContent = t || (next ? '再往前' : '最早的一条就是这儿');
+    if (io){ io.unobserve(more); if (next && !t) io.observe(more); }
+  }
+  function draw(){
+    const n = {'全部': nums.all, '他发的': nums.ai, '你发的': nums.me, '有评论': nums.cmt};
+    W.chips(chips, hint, TABS.map(t => [t, n[t] || 0]), filt, HINT);
+    W.draw(list, rows, q ? '没翻到「' + q + '」。换个字试试？' : to ? '这天往前没有了。' : '这一档还空着。');
+    foot();
+    if (window.__spaceSay) window.__spaceSay({q: q, to: to, at: at, n: nums.all || 0});
+  }
+  function start(){
+    const my = ++turn;
+    first = (async function(){
+      const d = await ask();
+      if (my !== turn) return true;
+      if (!d || !d.items){
+        if (!rows.length){ list.innerHTML = '<p class="dnone">没取到，点底下再试一次。</p>'; }
+        more.hidden = false; more.disabled = false; more.textContent = '再试一次';
+        return false;
+      }
+      rows = shape(d.items); next = d.next || ''; nums = d.n || nums;
+      top0 = JSON.stringify(d.items);
+      if (!q && !to && !at && filt === '全部' && typeof _home === 'object' && _home){
+        const got = {}; d.items.forEach(x => { got[x.id] = 1; });
+        _home.moments = d.items.concat((_home.moments || []).filter(x => !got[x.id]));
+      }
+      draw();
+      return true;
+    })();
+    return first;
+  }
+  async function older(){
+    if (busy || !next) return;
+    busy = true; more.textContent = '翻着…';
+    const my = turn, d = await ask({after: next});
+    busy = false;
+    if (my !== turn){ foot(); return; }
+    if (!d || !d.items){ foot('没翻出来，点一下再试'); return; }
+    const add = shape(d.items), tmp = document.createElement('div');
+    next = d.next || '';
+    if (add.length){
+      const same = rows.length && rows[rows.length - 1].day === add[0].day;
+      W.draw(tmp, add);
+      still(tmp);
+      const last = list.lastElementChild;
+      if (same && last) tmp.firstElementChild.querySelectorAll('.dit').forEach(x => last.appendChild(x));
+      if (same && last) tmp.firstElementChild.remove();
+      while (tmp.firstElementChild) list.appendChild(tmp.firstElementChild);
+      rows = rows.concat(add);
+    }
+    foot();
+  }
+  function still(el){ el.querySelectorAll('.dit.in').forEach(x => { x.classList.remove('in'); x.style.animationDelay = ''; }); }
+  async function one(id){
+    const d = await call('momentPage', {query: {id: id}, fallback: null}), x = d && d.items && d.items[0];
+    const b = list.querySelector('[data-reply="' + id + '"],[data-send="' + id + '"]'), card = b && b.closest('.dit');
+    if (!x || !card) return;
+    const inp = card.querySelector('.rep input');
+    if (inp && !inp.dataset.sent && (inp.value.trim() || document.activeElement === inp)) return;
+    const r = shape([x])[0], tmp = document.createElement('div');
+    W.draw(tmp, [r]); still(tmp);
+    const i = rows.findIndex(y => y.id === r.id); if (i >= 0) rows[i] = r;
+    card.replaceWith(tmp.querySelector('.dit'));
+  }
+  const io = window.IntersectionObserver ? new IntersectionObserver(function(es){
+    if (es.some(e => e.isIntersecting)) older();
+  }, {root: box, rootMargin: '0px 0px 500px 0px'}) : null;
+  more.addEventListener('click', function(){ if (next) older(); else start(); });
+  function reset(){
+    const p = box.querySelector('.poster'), y = p ? p.offsetTop + p.offsetHeight - box.offsetTop : 0;
+    if (box.scrollTop > y) box.scrollTop = y;
+    return start();
   }
   chips.addEventListener('click', function(e){
     const b = e.target.closest('.chip'); if (!b) return;
-    filt = b.dataset.f; paint();
+    filt = b.dataset.f; at = ''; reset();
   });
+  window.__spaceGo = function(o){ q = o.q || ''; to = o.to || ''; at = ''; return reset(); };
+  window.__spaceTo = async function(id){
+    if (first) await first;
+    id = +id;
+    if (rows.some(x => x.id === id)){ turn++; return one(id); }
+    filt = '全部'; q = ''; to = ''; at = String(id);
+    await start();
+  };
   function shape(rows){
     return (rows || []).map(x => {
       const mine = !x.author || x.author === 'ai';
@@ -8968,6 +9087,7 @@ const W = (function(){
         day  : x.day || '',
         t    : String(x.t || '').slice(6),
         name : mine ? '他' : (x.author || '你'),
+        id   : x.id || 0,
         text : x.content || '',
         extra: (x.image ? '<div class="pic">' + (/\.(mp4|m4v|mov|webm)(?:[?#]|$)/i.test(x.image)
                  ? '<video src="' + W.esc(W.imgUrl(x.image)) + '" preload="none" controls playsinline></video>'
@@ -8983,18 +9103,17 @@ const W = (function(){
   /* 发过、回过之后重新取一次 —— 顺手把主页那份缓存也换掉，
      不然退回主页「空间 · 最近一条」还是旧的。 */
   async function refresh(){
-    const d = await call('moments', {fallback: null});
-    if (!d || !d.items) return false;
-    if (typeof _home === 'object' && _home) _home.moments = d.items;
-    all = shape(d.items);
-    paint();
-    return true;
+    filt = '全部'; q = ''; to = ''; at = '';
+    box.scrollTop = 0;
+    return start();
   }
   W.door('[data-sub="空间"]', 'spacepage', async function(){
-    const d = await loadHome();
-    all = shape(d.moments);
-    if (!all.length){ list.innerHTML = '<p class="dnone">空间里还空着。</p>'; return; }
-    paint();
+    if (!rows.length){ await start(); return false; }
+    if (!q && !to && !at){
+      const my = turn, d = await ask();
+      if (d && d.items && my === turn && JSON.stringify(d.items) !== top0){ box.scrollTop = 0; await start(); }
+    }
+    return false;
   });
 
   /* ── 用户自己贴一条 ── */
@@ -9064,8 +9183,8 @@ const W = (function(){
     picClear();
     tell('贴上去了 · 我这就去看');
     await refresh();
-    /* 我的回复是后端起了个后台任务在写，得等一会儿才落库 —— 到点了自己再取一次 */
-    setTimeout(refresh, 12000);
+    const mineNew = rows.find(x => !x.mine);
+    if (mineNew) setTimeout(function(){ one(mineNew.id); }, 12000);
   });
   /* 戳我发一条。后端那边是同步跑 proactive.py，最长三分钟 ——
      不让用户干等：请求发出去就放手，写好了用户下次进来就看见。 */
@@ -9107,9 +9226,69 @@ const W = (function(){
       setTimeout(function(){ b.textContent = '回'; }, 2200);   /* 提示就地，页顶那个看不见 */
       return; }
     tell('回上去了 · 我看见了');
-    await refresh();
-    setTimeout(refresh, 12000);          /* 我接的那句是后台在写，等一等再取 */
+    inp.dataset.sent = '1';
+    await one(mid);
+    setTimeout(function(){ one(mid); }, 12000);
   });
+})();
+
+/* 空间右上两颗小按钮：日历按日子找，放大镜按字找。 */
+(function(){
+  const $ = id => document.getElementById(id);
+  const cb = $('spacecalbtn'), qb = $('spaceqbtn'), cal = $('spacecal'), qbox = $('spaceqbox'), inp = $('spaceq'), bar = $('spaceat');
+  if (!cb || !qb || !cal || !qbox || !inp || !bar || !window.__spaceGo) return;
+  let days = null, ym = '', picked = '', timer = 0;
+  const P = n => String(n).padStart(2, '0');
+  function show(which){
+    cal.hidden = which !== 'cal'; qbox.hidden = which !== 'q';
+    cb.classList.toggle('on', which === 'cal'); cb.setAttribute('aria-expanded', which === 'cal');
+    qb.classList.toggle('on', which === 'q');   qb.setAttribute('aria-expanded', which === 'q');
+  }
+  function grid(){
+    const [y, m] = ym.split('-').map(Number), lead = new Date(y, m - 1, 1).getDay(), n = new Date(y, m, 0).getDate();
+    const ks = Object.keys(days).sort(), lo = (ks[0] || ym).slice(0, 7), hi = W.today().slice(0, 7);
+    let h = '';
+    for (let i = 0; i < lead; i++) h += '<button class="heatcell void" disabled></button>';
+    for (let d = 1; d <= n; d++){
+      const k = ym + '-' + P(d), c = days[k] || 0;
+      h += '<button class="heatcell' + (c ? ' has' : '') + (k === W.today() ? ' today' : '') + (k === picked ? ' on' : '') + '"'
+         + (c ? ' data-d="' + k + '" aria-label="' + m + ' 月 ' + d + ' 日，' + c + ' 条"' : ' disabled') + '>' + d
+         + '<span class="dots">' + (c ? '<i class="class"></i>' : '') + '</span></button>';
+    }
+    cal.innerHTML = '<div class="sfmon"><button data-m="-1" aria-label="上个月"' + (ym <= lo ? ' disabled' : '') + '><svg viewBox="0 0 24 24"><path d="M15 6l-6 6l6 6"/></svg></button>'
+      + '<span>' + y + ' 年 ' + m + ' 月</span>'
+      + '<button data-m="1" aria-label="下个月"' + (ym >= hi ? ' disabled' : '') + '><svg viewBox="0 0 24 24"><path d="M9 6l6 6l-6 6"/></svg></button></div>'
+      + '<div class="heatgrid calgrid">' + h + '</div>';
+  }
+  cb.addEventListener('click', async function(){
+    if (!cal.hidden){ show(''); return; }
+    show('cal');
+    if (!ym) ym = W.today().slice(0, 7);
+    if (days) grid(); else cal.innerHTML = '<p class="dnone" style="margin:4px 2px">翻一下…</p>';
+    const d = await call('momentDays', {fallback: null});
+    if (d && d.days) days = d.days;
+    if (days) grid(); else cal.innerHTML = '<p class="dnone" style="margin:4px 2px">没取到，收起来再点一次。</p>';
+  });
+  cal.addEventListener('click', function(e){
+    const mv = e.target.closest('[data-m]'), d = e.target.closest('[data-d]');
+    if (mv){ const p = ym.split('-').map(Number), t = new Date(p[0], p[1] - 1 + (+mv.dataset.m), 1); ym = t.getFullYear() + '-' + P(t.getMonth() + 1); grid(); }
+    if (d){ picked = d.dataset.d; inp.value = ''; show(''); window.__spaceGo({to: picked}); }
+  });
+  qb.addEventListener('click', function(){
+    if (!qbox.hidden){ show(''); inp.blur(); return; }
+    show('q'); inp.focus();
+  });
+  function find(){ clearTimeout(timer); picked = ''; window.__spaceGo({q: inp.value.trim()}); }
+  inp.addEventListener('input', function(e){ clearTimeout(timer); if (!e.isComposing) timer = setTimeout(find, 350); });
+  inp.addEventListener('compositionend', function(){ clearTimeout(timer); timer = setTimeout(find, 350); });
+  inp.addEventListener('keydown', function(e){ if (e.key === 'Enter' && !e.isComposing){ find(); inp.blur(); } });
+  bar.querySelector('button').addEventListener('click', function(){ inp.value = ''; picked = ''; show(''); window.__spaceGo({}); });
+  window.__spaceSay = function(x){
+    const p = x.to.split('-');
+    bar.hidden = !(x.q || x.to || x.at);
+    bar.firstElementChild.textContent = x.q ? '「' + x.q + '」· 翻到 ' + x.n + ' 条'
+      : x.to ? '从 ' + (+p[0]) + ' 年 ' + (+p[1]) + ' 月 ' + (+p[2]) + ' 日往前看' : x.at ? '从这一条往前看' : '';
+  };
 })();
 
 /* ══ 你的日记 ══ 用户自己写的那本（`/api/diary?who=me`）。单独一路，不跟我的混。 */
@@ -14739,7 +14918,17 @@ var _home = null;
   });
 })();
 
-async function loadHome(){
+
+var _homeJob, _homeJobAt;
+function loadHome(){
+  if (_home) return Promise.resolve(_home);
+  if (_homeJob && Date.now() - _homeJobAt < 1500) return _homeJob;
+  const job = _homeJob = loadHomeOnce(); _homeJobAt = Date.now();
+  const done = function(){ if (_homeJob === job) _homeJob = null; };
+  job.then(done, done);
+  return job;
+}
+async function loadHomeOnce(){
   if (_home) return _home;                 /* 一次取齐，全站共用这一份 */
   /* ★ 兜底值先摆在这儿各留一个引用 —— 下面靠「返回的是不是同一个对象」认出哪几路真取到了。
      0805 栽的：断线时十路全走兜底，`_home` 照样被缓存，之后**这一次会话里再也不重取**。

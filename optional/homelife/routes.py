@@ -11,7 +11,7 @@ from __future__ import annotations
 import asyncio
 import json
 import time
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
@@ -123,20 +123,77 @@ def api_letters():
 
 
 # ── 空间（动态 ＋ 楼中回复，AI 会接话）──────────────────────
+def _moment(r) -> dict:
+    cs = [{"id": c["id"], "author": c["author"], "content": c["content"], "t": _md(c["ts"])}
+          for c in _store.db.execute(
+              "SELECT * FROM moment_comments WHERE mid=? ORDER BY id", (r["id"],))]
+    return {"id": r["id"], "author": r["author"], "content": r["content"],
+            "image": r["image"], "t": _md(r["ts"]), "day": _d(r["ts"]), "comments": cs}
+
+
 def _moments_out():
-    out = []
-    for r in _store.db.execute("SELECT * FROM moments ORDER BY id DESC LIMIT 100"):
-        cs = [{"id": c["id"], "author": c["author"], "content": c["content"], "t": _md(c["ts"])}
-              for c in _store.db.execute(
-                  "SELECT * FROM moment_comments WHERE mid=? ORDER BY id", (r["id"],))]
-        out.append({"id": r["id"], "author": r["author"], "content": r["content"],
-                    "image": r["image"], "t": _md(r["ts"]), "day": _d(r["ts"]), "comments": cs})
-    return out
+    return [_moment(r) for r in _store.db.execute("SELECT * FROM moments ORDER BY id DESC LIMIT 100")]
 
 
 @router.get("/api/moments")
 def api_moments():
     return JSONResponse({"items": _moments_out()})
+
+
+_M_ME = "COALESCE(m.author,'ai')='me'"
+_M_CMT = "EXISTS (SELECT 1 FROM moment_comments x WHERE x.mid=m.id)"
+
+
+@router.get("/api/moments/page")
+def api_moments_page(limit: int = 10, after: int = 0, who: str = "", q: str = "",
+                     to: str = "", at: int = 0, id: int = 0):
+    """空间一批一批取（新的在前）。整份一次画齐，手机上会把网页撑没。
+
+    after 上一批回的 next · who ai/me/cmt · q 正文和底下的话都找 · to 从那天往前看
+    at 从某条看起（上面留两条新一点的）· id 只要这一条
+    """
+    limit = max(1, min(int(limit or 10), 30))
+    find, fp = "1", []
+    q = (q or "").strip()[:60]
+    if q:
+        find = ("(instr(lower(m.content), lower(?)) OR EXISTS (SELECT 1 FROM moment_comments y"
+                " WHERE y.mid=m.id AND instr(lower(y.content), lower(?))))")
+        fp = [q, q]
+    cond, p = [find], list(fp)
+    if who in ("ai", "me", "cmt"):
+        cond.append({"ai": "NOT " + _M_ME, "me": _M_ME, "cmt": _M_CMT}[who])
+    try:
+        end = (datetime.fromisoformat(to) + timedelta(days=1)).timestamp() if to else 0
+    except ValueError:
+        end = 0
+    if id:
+        cond.append("m.id=?"); p.append(id)
+    elif after:
+        cond.append("m.id<?"); p.append(after)
+    elif at:
+        cond.append("m.id<=(SELECT max(id) FROM (SELECT id FROM moments WHERE id>=? AND EXISTS"
+                    " (SELECT 1 FROM moments WHERE id=?) ORDER BY id LIMIT 3))"); p += [at, at]
+    elif end:
+        cond.append("m.ts<?"); p.append(end)
+    rows = _store.db.execute("SELECT m.* FROM moments m WHERE " + " AND ".join(cond)
+                             + " ORDER BY m.id DESC LIMIT ?", p + [limit + 1]).fetchall()
+    more, rows = len(rows) > limit, rows[:limit]
+    out = {"items": [_moment(r) for r in rows], "more": more, "next": str(rows[-1]["id"]) if more else ""}
+    if not id and not after:
+        n = _store.db.execute(
+            f"SELECT count(*), COALESCE(sum({_M_ME}),0), COALESCE(sum({_M_CMT}),0) FROM moments m WHERE {find}", fp).fetchone()
+        out["n"] = {"all": n[0], "ai": n[0] - n[1], "me": n[1], "cmt": n[2]}
+    return JSONResponse(out)
+
+
+@router.get("/api/moments/days")
+def api_moments_days():
+    """哪天贴过几条，给空间那本小日历画点。"""
+    out = {}
+    for r in _store.db.execute("SELECT ts FROM moments ORDER BY ts"):
+        d = _d(r["ts"])
+        out[d] = out.get(d, 0) + 1
+    return JSONResponse({"days": out})
 
 
 async def _ai_reply_to(mid: int, context: str) -> None:

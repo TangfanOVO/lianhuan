@@ -663,6 +663,20 @@
     { m: 'GET', p: '/api/diary', f: (u) => ({ items: Q(u, 'who') === 'me' ? DME : DQF }) },
     { m: 'GET', p: '/api/letters', f: () => ({ items: LETTERS }) },
     { m: 'GET', p: '/api/moments', f: () => ({ items: MOMENTS }) },
+    /* (1228) 空间一批一批取、小日历 */
+    { m: 'GET', p: '/api/moments/days', f: () => ({ days: MOMENTS.reduce((o, m) => { o[m.day] = (o[m.day] || 0) + 1; return o; }, {}) }) },
+    { m: 'GET', p: '/api/moments/page', f: (u) => {
+      const me = (m) => m.author === '幡幡', q = String(Q(u, 'q') || '').trim().toLowerCase(), who = Q(u, 'who'), lim = +(Q(u, 'limit') || 10);
+      const hit = MOMENTS.filter((m) => !q || (m.content + ' ' + (m.comments || []).map((c) => c.content).join(' ')).toLowerCase().indexOf(q) >= 0);
+      let a = hit.filter((m) => who === 'ai' ? !me(m) : who === 'me' ? me(m) : who === 'cmt' ? (m.comments || []).length : true);
+      const at = (k) => a.findIndex((m) => m.id === +Q(u, k));
+      if (Q(u, 'id')) a = a.filter((m) => m.id === +Q(u, 'id'));
+      else if (Q(u, 'after')) a = a.slice(at('after') + 1);
+      else if (Q(u, 'at')) a = at('at') < 0 ? [] : a.slice(Math.max(0, at('at') - 2));
+      else if (Q(u, 'to')) a = a.filter((m) => m.day <= Q(u, 'to'));
+      const items = a.slice(0, lim), more = a.length > lim;
+      return { items, more, next: more ? String(items[lim - 1].id) : '', n: { all: hit.length, ai: hit.filter((m) => !me(m)).length, me: hit.filter(me).length, cmt: hit.filter((m) => (m.comments || []).length).length } };
+    } },
     { m: 'GET', p: '/api/timeline', f: (u) => ({ items: TIMELINE.slice(0, Math.max(1, Math.min(200, +(Q(u, 'limit') || 80)))) }) },
     { m: 'GET', p: '/api/travel', f: () => TRAVEL },
     { m: 'GET', p: '/api/journeys', f: () => JOURNEYS },
